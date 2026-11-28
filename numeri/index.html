@@ -1118,7 +1118,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 19:51';
+const APP_VERSIONE = '2026-11-28 19:52';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -4638,8 +4638,8 @@ $('#pfFile').addEventListener('change', e => {
   img.src = url; e.target.value = '';
 });
 $('#pfSave').onclick = () => {
-  // nome, data di nascita, scuola, classe e sesso servono tutti: dicono che giochi mostrare e come parlare
-  const manca = [!draft.info.nome && 'il nome', !draft.info.nascita && 'la data di nascita', !$('#pfScuola').value && 'la scuola', !draft.info.classe && 'la classe', !draft.info.genere && 'il sesso'].filter(Boolean);
+  // nome, data di nascita, scuola, classe, sesso e foto servono tutti: dicono che giochi mostrare e come parlare
+  const manca = [!draft.info.nome && 'il nome', !draft.info.nascita && 'la data di nascita', !$('#pfScuola').value && 'la scuola', !draft.info.classe && 'la classe', !draft.info.genere && 'il sesso', !draft.info.foto && 'la foto'].filter(Boolean);
   if (manca.length) { msgOn('#pfMsg', 'Manca ' + manca.join(', ')); return; }
   let p = draft.id && store.profiles.find(x => x.id === draft.id);
   const nuovo = !p;
