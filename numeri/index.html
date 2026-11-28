@@ -94,6 +94,10 @@
 :root[data-hero="lettere"],.hero-lettere{--sun:#FFB347;--sun-deep:#A65A00}
 :root[data-hero="italiano"],.hero-italiano{--sun:#F28CE0;--sun-deep:#9B1F8A}
 :root[data-hero="treno"],.hero-treno{--sun:#FFA000;--sun-deep:#7A4A00}
+:root[data-hero="frazioni"],.hero-frazioni{--sun:#8E6BE0;--sun-deep:#4E2FA6}
+.fraz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .15em;font-weight:700}
+.fraz b{padding:0 .2em;border-bottom:.09em solid currentColor}.fraz i{font-style:normal;padding:0 .2em}
+.fr-fig{width:100%;max-width:560px;margin:0 auto}.fr-n{white-space:nowrap}.fr-v{display:inline-flex;flex-direction:column;align-items:center;line-height:1}.fr-v small{font-size:.4em;font-weight:700}.fr-n small{font-size:.45em;font-weight:700}.fr-fig svg{width:100%;height:auto;display:block}
 :root[data-hero="sillabe"],.hero-sillabe{--sun:#FF7A45;--sun-deep:#B23E0E}
 :root[data-hero="leggo"],.hero-leggo{--sun:#FFE03A;--sun-deep:#8F6A00}
 /* i colori di chi gioca: celeste e azzurro per i bambini, fucsia per le bambine */
@@ -988,8 +992,8 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
       <div class="row2">
         <label for="pfNome">Nome<input type="text" id="pfNome" maxlength="20" autocomplete="off"></label>
         <label for="pfCognome">Cognome<input type="text" id="pfCognome" maxlength="30" autocomplete="off"></label>
-        <label for="pfEta">Età<select id="pfEta"><option value="">–</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></label>
-        <label for="pfClasse">Classe<select id="pfClasse"><option value="">–</option><option>Scuola dell'infanzia</option><option>1ª primaria</option><option>2ª primaria</option><option>3ª primaria</option><option>4ª primaria</option><option>5ª primaria</option></select></label>
+        <label for="pfEta">Età<select id="pfEta"><option value="">–</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></label>
+        <label for="pfClasse">Classe<select id="pfClasse"><option value="">–</option><option>Scuola dell'infanzia</option><option>1ª primaria</option><option>2ª primaria</option><option>3ª primaria</option><option>4ª primaria</option><option>5ª primaria</option><option>1ª media</option><option>2ª media</option><option>3ª media</option></select></label>
       </div>
       <div><b>Sei un bambino o una bambina?</b><div class="seg" id="pfGen" style="margin-top:8px"><button class="btn" type="button" data-gen="m">Bambino</button><button class="btn" type="button" data-gen="f">Bambina</button></div></div>
       <div id="pfVoices" hidden></div>
@@ -1094,7 +1098,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-10-23 09:00';
+const APP_VERSIONE = '2026-11-28 18:18';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1193,7 +1197,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1891,9 +1895,11 @@ function decisi(svg) {
   const xs = occhi.map(o => o[0]).sort((a, b) => a - b), mid = (xs[0] + xs[xs.length - 1]) / 2;
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
+// un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
+const ARTE_COME = { frazioni: 'sillabe' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
-Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && A[k]) || ANIMALI_ART[k]; } }));
-const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && MONDI[m].art[k]) || ANIMALI_ART[k]}</svg>`;
+Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
+const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
 // le cose dentro le domande: due volte su tre vengono dall'ambientazione, se ce n'e' una adatta
 function dalMondo(pool, key) {
   const m = mondo(), t = pool.filter(x => x.m && x.m.includes(m) && !run.recent.includes(key(x)));
@@ -2428,6 +2434,10 @@ const GAMES = {
   forme: { cat: 'mat', name: 'Le Forme di Tina', desc: 'Le figure geometriche e dove stanno le cose',
     types: [['ftrova', 'Trova la forma'], ['fnome', 'Come si chiama?'], ['flati', 'Quanti lati?'], ['fconta', 'Conta le forme'], ['posizione', 'Sopra, sotto, dentro']],
     diffs: ['4 forme', '8 forme', '10 forme, girate'] },
+  // scuola media: si vede solo ai profili di prima, seconda o terza media (allaMedia)
+  frazioni: { cat: 'mat', name: 'Le Frazioni di Sofia', desc: 'Segmenti, frazioni e volte: un mezzo, un terzo, un quarto, un quinto',
+    types: [['parte', 'Che parte è? (disegno)'], ['volte', 'Quante volte? (disegno)'], ['dellafraz', 'La frazione di un segmento'], ['dellevolte', 'Le volte di un segmento'], ['inverso', 'Dal pezzo al tutto']],
+    diffs: ['1/2 e 1/3, 2 e 3 volte', 'Fino a 1/5 e 5 volte', 'Numeri più grandi'] },
 };
 const DIFF = ['Facile', 'Medio', 'Difficile'];
 const ART = {
@@ -2467,6 +2477,7 @@ function remember(v) {
 }
 function Q(o) { o.say = o.say || o.text; o.html = o.html || colorNums(o.text); o.subHtml = o.sub ? colorNums(o.sub) : ''; return o; }
 function makeQ(g, d, type) {
+  if (g === 'frazioni') return ({ parte: qFrParte, volte: qFrVolte, dellafraz: qFrDellaFraz, dellevolte: qFrDelleVolte, inverso: qFrInverso })[type](d);
   if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione })[type](d);
   if (g === 'lettere') return ({ iniziale: qIniziale, vocale: qVocale, maiusc: qMaiusc, suono: qSuono })[type](d);
   if (g === 'frasi') return ({ frasi: qFrase, ordina: qOrdina, completa: qCompleta, vero: qVero, treno: qTreno, intruso: q => qTreno(q, true), senso: qSenso, pezzi: qPezzi })[type](d);
@@ -2607,7 +2618,8 @@ function finish() {
   if (run.comete) news = `<div class="news"><span class="comets">${COMET_BIG.replace('class="ic"', 'class="ic comet-ic"').repeat(run.comete)}</span><span>Hai vinto <b>${run.comete === 1 ? 'una stella cometa' : run.comete + ' stelle comete'}</b>!</span></div>` + news;
   $('#resNews').innerHTML = news;
   SND.win();
-  if (save.settings.voice) say(title);
+  // il complimento finale con il nome, poi gli applausi forti (festa: prima la voce, poi il suono)
+  festa(`${title} ${prof.info.nome ? prof.info.nome + ', hai' : 'Hai'} finito la partita!`, true);
   if (st >= 2 || li.lvl > before) confetti();
   run = null;
 }
@@ -3656,6 +3668,99 @@ function qFConta(d) {
     reveal() { op.reveal(); $$('.sc.t', st0).forEach(e => e.classList.add('hl')); } });
 }
 
+/* ---------- frazioni (scuola media) ---------- */
+// due segmenti, uno n volte l'altro: «AB = 1/3 di CD» e «CD = 3 volte AB» sono la stessa figura
+const FR_PARTE = { 2: 'la metà', 3: 'un terzo', 4: 'un quarto', 5: 'un quinto' };
+const frazHTML = (a, b) => `<span class="fraz" aria-label="${a} su ${b}"><b>${a}</b><i>${b}</i></span>`;
+const frDen = d => d === 0 ? [2, 3] : [2, 3, 4, 5];
+const frK = d => d === 0 ? rnd(1, 5) : d === 1 ? rnd(2, 10) : rnd(4, 15);
+// sceglie n e k senza ripetere le ultime domande
+function frScegli(d, tipo) {
+  let n, k, i = 0;
+  do { n = pick(frDen(d)); k = frK(d); i++; } while (giaVisto(i, `${tipo}:${n}:${k}`) && i < 30);
+  remember(`${tipo}:${n}:${k}`); return { n, k };
+}
+// il disegno: il segmento corto (arancio) e quello lungo (viola) diviso in n parti uguali
+function segmentiSVG(o) {
+  const W = 420, x0 = 34, u = Math.min(90, Math.floor((W - 2 * x0) / o.n)), yA = 58, yB = 138;
+  const seg = (y, len, c, lettere, lab, parti) => {
+    let t = `<line x1="${x0}" x2="${x0 + len}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`;
+    for (let j = 1; parti && j < o.n; j++) t += `<line x1="${x0 + j * u}" x2="${x0 + j * u}" y1="${y - 14}" y2="${y + 14}" stroke="#1E1838" stroke-width="3"/>`;
+    t += `<line x1="${x0}" x2="${x0}" y1="${y - 16}" y2="${y + 16}" stroke="#1E1838" stroke-width="4"/><line x1="${x0 + len}" x2="${x0 + len}" y1="${y - 16}" y2="${y + 16}" stroke="#1E1838" stroke-width="4"/>`;
+    t += `<text x="${x0 - 8}" y="${y + 9}" text-anchor="end" class="lab" style="font-size:26px">${lettere[0]}</text><text x="${x0 + len + 12}" y="${y + 9}" class="lab" style="font-size:26px">${lettere[1]}</text>`;
+    if (lab) t += `<text x="${x0 + len / 2}" y="${y - 22}" text-anchor="middle" class="lab" style="font-size:26px;font-weight:700;fill:${lab === '?' ? '#C2050F' : '#1E1838'}">${lab}</text>`;
+    return t;
+  };
+  const sopra = o.cortoSopra ? [u, '#FF8A00', o.corto, o.labCorto, false] : [u * o.n, '#7B4FD0', o.lungo, o.labLungo, o.parti];
+  const sotto = o.cortoSopra ? [u * o.n, '#7B4FD0', o.lungo, o.labLungo, o.parti] : [u, '#FF8A00', o.corto, o.labCorto, false];
+  return `<div class="fr-fig"><svg viewBox="0 0 ${W} 180" role="img" aria-label="Due segmenti">${seg(yA, ...sopra)}${seg(yB, ...sotto)}</svg></div>`;
+}
+// risposte multiple: tre bottoni, con un testo o una frazione dentro
+function scelteUI(ct, voci, giusta) {
+  ct.innerHTML = `<div class="opts">${voci.map(v => `<button class="btn opt" data-k="${v.k}">${v.html}</button>`).join('')}</div>`;
+  const bs = $$('.opt', ct);
+  bs.forEach(b => b.onclick = () => {
+    if (run.locked) return;
+    if (b.dataset.k === String(giusta)) { bs.forEach(x => x.disabled = true); b.classList.add('good'); judge(true); }
+    else { b.classList.add('bad'); b.disabled = true; judge(false); }
+  });
+  return { reveal() { bs.forEach(x => { x.disabled = true; if (x.dataset.k === String(giusta)) x.classList.add('good'); }); } };
+}
+// tre numeri diversi e positivi: quello giusto e due sbagli «da ragionamento»
+function frTre(v, sbagli) {
+  const c = [...new Set(sbagli.filter(x => Number.isInteger(x) && x > 0 && x !== v))].slice(0, 2);
+  for (let j = 1; c.length < 2 && j < 20; j++) [v + j, v - j].forEach(x => { if (c.length < 2 && x > 0 && x !== v && !c.includes(x)) c.push(x); });
+  return shuffle([v, ...c]).map(x => ({ k: x, html: `<span class="fr-n">${x}<small>&nbsp;cm</small></span>` }));
+}
+const frNomi = () => pick([[['A', 'B'], ['C', 'D']], [['C', 'D'], ['A', 'B']]]);
+function qFrParte(d) {
+  const { n } = frScegli(d, 'parte'), [corto, lungo] = frNomi(); let op;
+  const opz = shuffle([n, ...shuffle(frDen(Math.max(d, 1)).filter(x => x !== n)).slice(0, 2)]);
+  return Q({ text: `${corto.join('')} è quale parte di ${lungo.join('')}?`,     say: `Guarda i due segmenti. ${corto.join(' ')} è quale parte di ${lungo.join(' ')}?`,
+    mount(st, ct) { st.innerHTML = segmentiSVG({ n, corto, lungo, cortoSopra: true, parti: true }); op = scelteUI(ct, opz.map(x => ({ k: x, html: frazHTML(1, x) })), n); },
+    reveal() { op.reveal(); } });
+}
+function qFrVolte(d) {
+  const { n } = frScegli(d, 'volte'), [corto, lungo] = frNomi(); let op;
+  const opz = shuffle([n, ...shuffle([2, 3, 4, 5].filter(x => x !== n)).slice(0, 2)]);
+  return Q({ text: `${lungo.join('')} è quante volte ${corto.join('')}?`,     say: `Guarda i due segmenti. ${lungo.join(' ')} è quante volte ${corto.join(' ')}?`,
+    mount(st, ct) { st.innerHTML = segmentiSVG({ n, corto, lungo, cortoSopra: false, parti: true }); op = scelteUI(ct, opz.map(x => ({ k: x, html: `<span class="fr-v">${x}<small>volte</small></span>` })), n); },
+    reveal() { op.reveal(); } });
+}
+function qFrDellaFraz(d) {
+  const { n, k } = frScegli(d, 'dellafraz'), [corto, lungo] = frNomi(), L = n * k; let op;
+  const c = corto.join(''), l = lungo.join('');
+  return Q({ text: `${c} = 1/${n} di ${l}. Se ${l} è lungo ${L} cm, quanto è lungo ${c}?`,
+    html: `${c} = ${frazHTML(1, n)} di ${l}<br><small>Se ${l} è lungo ${L} cm, quanto è lungo ${c}?</small>`,
+    say: `${corto.join(' ')} è ${FR_PARTE[n]} di ${lungo.join(' ')}. Se ${lungo.join(' ')} è lungo ${L} centimetri, quanto è lungo ${corto.join(' ')}?`,
+    mount(st, ct) { st.innerHTML = segmentiSVG({ n, corto, lungo, cortoSopra: true, parti: d === 0, labCorto: '?', labLungo: `${L} cm` }); op = scelteUI(ct, frTre(k, [L * n, L - n, k + n]), k); },
+    reveal() { op.reveal(); } });
+}
+function qFrDelleVolte(d) {
+  const { n, k } = frScegli(d, 'dellevolte'), [corto, lungo] = frNomi(), L = n * k; let op;
+  const c = corto.join(''), l = lungo.join('');
+  return Q({ text: `${l} = ${n} volte ${c}. Se ${c} è lungo ${k} cm, quanto è lungo ${l}?`,
+    html: `${l} = ${n} volte ${c}<br><small>Se ${c} è lungo ${k} cm, quanto è lungo ${l}?</small>`,
+    say: `${lungo.join(' ')} è ${n} volte ${corto.join(' ')}. Se ${corto.join(' ')} è lungo ${k} centimetri, quanto è lungo ${lungo.join(' ')}?`,
+    mount(st, ct) { st.innerHTML = segmentiSVG({ n, corto, lungo, cortoSopra: false, parti: d === 0, labCorto: `${k} cm`, labLungo: '?' }); op = scelteUI(ct, frTre(L, [k + n, L + k, Math.round(k / n)]), L); },
+    reveal() { op.reveal(); } });
+}
+// dal pezzo al tutto, e il contrario: «AB = 2 volte CD, AB e' 8: CD?» -> 4 (lo sbaglio tipico e' 16)
+function qFrInverso(d) {
+  const { n, k } = frScegli(d, 'inverso'), [corto, lungo] = frNomi(), L = n * k; let op;
+  const c = corto.join(''), l = lungo.join(''), conFraz = pick([true, false]);
+  if (conFraz) return Q({ text: `${c} = 1/${n} di ${l}. Se ${c} è lungo ${k} cm, quanto è lungo ${l}?`,
+    html: `${c} = ${frazHTML(1, n)} di ${l}<br><small>Se ${c} è lungo ${k} cm, quanto è lungo ${l}?</small>`,
+    say: `${corto.join(' ')} è ${FR_PARTE[n]} di ${lungo.join(' ')}. Se ${corto.join(' ')} è lungo ${k} centimetri, quanto è lungo ${lungo.join(' ')}?`,
+    mount(st, ct) { st.innerHTML = segmentiSVG({ n, corto, lungo, cortoSopra: true, parti: false, labCorto: `${k} cm`, labLungo: '?' }); op = scelteUI(ct, frTre(L, [Math.round(k / n), k + n]), L); },
+    reveal() { op.reveal(); } });
+  return Q({ text: `${l} = ${n} volte ${c}. Se ${l} è lungo ${L} cm, quanto è lungo ${c}?`,
+    html: `${l} = ${n} volte ${c}<br><small>Se ${l} è lungo ${L} cm, quanto è lungo ${c}?</small>`,
+    say: `${lungo.join(' ')} è ${n} volte ${corto.join(' ')}. Se ${lungo.join(' ')} è lungo ${L} centimetri, quanto è lungo ${corto.join(' ')}?`,
+    mount(st, ct) { st.innerHTML = segmentiSVG({ n, corto, lungo, cortoSopra: false, parti: false, labCorto: '?', labLungo: `${L} cm` }); op = scelteUI(ct, frTre(k, [L * n, L - n]), k); },
+    reveal() { op.reveal(); } });
+}
+
 /* ---------- schermate ---------- */
 function show(id) { if (typeof guida === 'function') guida(id); $('#toast').hidden = true; const R = document.documentElement; if (['lista', 'cat', 'game', 'result'].includes(id)) R.dataset.cat = save.last.cat || 'mat'; else delete R.dataset.cat; if (!['cat', 'game', 'result'].includes(id)) delete R.dataset.hero; $$('#app > section').forEach(s => s.hidden = s.id !== id); window.scrollTo(0, 0); }
 const miniStars = n => [1, 2, 3].map(i => `<svg class="ic${i <= n ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-star"/></svg>`).join('');
@@ -3782,10 +3887,15 @@ function toyBlocks(ch, kind) {
       <text x="${x + S / 2}" y="${y + S / 2 + 11}" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="31" fill="${kind === 'mat' ? 'var(--u)' : '#1E1838'}">${ch[k]}</text></g>`; };
   return `<svg class="toys" viewBox="0 0 140 128" aria-hidden="true">${cube(12, 76, 0)}${cube(68, 76, 1)}${cube(40, 26, 2)}</svg>`;
 }
+// la scuola media si legge dalla classe del profilo («1ª media»...)
+const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
+// i giochi di una categoria per il profilo che gioca: le frazioni solo alla media, e li' per prime
+const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && (k !== 'frazioni' || allaMedia(prof)))
+  .sort(([a], [b]) => (b === 'frazioni') - (a === 'frazioni'));
 function renderList() {
   const c = save.last.cat || 'mat';
   $('#listTitle').textContent = c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
-  $('#gamesList').innerHTML = Object.entries(GAMES).filter(([, G]) => G.cat === c).map(gameCard).join('');
+  $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
 function welcomeMsg() {
@@ -3795,7 +3905,7 @@ function welcomeMsg() {
 const openGame = k => { $('#typeChips').hidden = true; save.last.game = k; save.last.cat = GAMES[k].cat; persist(); renderCat(); show('cat'); };
 function openCat(c) {
   save.last.cat = c; save.last.gameBy = save.last.gameBy || {};
-  if (!GAMES[save.last.game] || GAMES[save.last.game].cat !== c) save.last.game = save.last.gameBy[c] || Object.keys(GAMES).find(k => GAMES[k].cat === c);
+  if (!GAMES[save.last.game] || GAMES[save.last.game].cat !== c) save.last.game = save.last.gameBy[c] || giochiDi(c)[0][0];
   persist(); renderCat(); show('cat');
 }
 function renderCat() {
@@ -3812,7 +3922,7 @@ function renderCat() {
 $$('[data-cat]').forEach(b => b.onclick = () => {
   SND.tick(); const c = b.dataset.cat; openList(c);
   if (!save.settings.voice) return;
-  const nomi = Object.values(GAMES).filter(G => G.cat === c).map(G => G.name);
+  const nomi = giochiDi(c).map(([, G]) => G.name);
   say(`Con cosa vuoi giocare${prof.info.nome ? ', ' + prof.info.nome : ''}? Ci sono: ${nomi.slice(0, -1).join(', ')}, e ${nomi[nomi.length - 1]}. Tocca il gioco che vuoi.`);
 });
 $('#catBack').onclick = () => { renderList(); show('lista'); };
@@ -3878,7 +3988,7 @@ function paintDraft() {
 $('#pfEta').addEventListener('change', e => draft.info.eta = e.target.value);
 $('#pfClasse').addEventListener('change', e => draft.info.classe = e.target.value);
 $('#pfGen').addEventListener('click', e => { const b = e.target.closest('[data-gen]'); if (b) { draft.info.genere = b.dataset.gen; paintDraft(); } });
-$('#pfVoices').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; draft.persona = b.dataset.p; paintDraft(); const P = PERSONAS[b.dataset.p], old = save.settings.persona; save.settings.persona = b.dataset.p; say(`Ciao! Sono ${P.name}.`); save.settings.persona = old; });
+$('#pfVoices').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; draft.persona = b.dataset.p; draft.personaScelta = true; paintDraft(); const P = PERSONAS[b.dataset.p], old = save.settings.persona; save.settings.persona = b.dataset.p; say(`Ciao! Sono ${P.name}.`); save.settings.persona = old; });
 $('#pfNoPhoto').onclick = () => { draft.info.foto = ''; paintDraft(); };
 // la foto si rimpicciolisce a 200 pixel quadrati prima di salvarla
 $('#pfFile').addEventListener('change', e => {
@@ -3895,7 +4005,9 @@ $('#pfFile').addEventListener('change', e => {
 });
 $('#pfSave').onclick = () => {
   let p = draft.id && store.profiles.find(x => x.id === draft.id);
+  const nuovo = !p;
   if (!p) { p = { id: uid(), info: {}, data: clone(DEF) }; store.profiles.push(p); }
+  if (nuovo && !draft.personaScelta && /media/i.test(draft.info.classe || '') && draft.info.genere !== 'm') draft.persona = 'maestra';
   p.info = { ...draft.info }; p.data = normalize(p.data); p.data.settings.persona = draft.persona;
   switchTo(p.id);
   if (!persist()) { toast('Spazio pieno: prova con una foto più piccola', '', 'help'); return; }
