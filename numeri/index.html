@@ -95,6 +95,12 @@
 :root[data-hero="italiano"],.hero-italiano{--sun:#F28CE0;--sun-deep:#9B1F8A}
 :root[data-hero="treno"],.hero-treno{--sun:#FFA000;--sun-deep:#7A4A00}
 :root[data-hero="frazioni"],.hero-frazioni{--sun:#8E6BE0;--sun-deep:#4E2FA6}
+:root[data-hero="numeri"],.hero-numeri,:root[data-hero="potenze"],.hero-potenze{--sun:#3FA9D6;--sun-deep:#17698E}
+:root[data-hero="divisibilita"],.hero-divisibilita,:root[data-hero="geometria"],.hero-geometria{--sun:#4FB477;--sun-deep:#226B40}
+:root[data-hero="grammatica"],.hero-grammatica,:root[data-hero="verbi"],.hero-verbi,:root[data-hero="ortografia"],.hero-ortografia{--sun:#F07A9A;--sun-deep:#A3304F}
+.opts.opts-testo{grid-template-columns:1fr!important;max-width:32rem;margin:0 auto}.opts-testo .opt{font-size:1.35rem;padding:12px 14px;line-height:1.25}
+.media-eroe{width:5rem;margin:0 auto}.media-eroe svg{width:100%;height:auto}
+mark.parola{background:#FFE08A;border-radius:4px;padding:0 .15em}.buco{display:inline-block;min-width:2.5em;border-bottom:3px solid currentColor}
 .fraz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .15em;font-weight:700}
 .fraz b{padding:0 .2em;border-bottom:.09em solid currentColor}.fraz i{font-style:normal;padding:0 .2em}
 .fr-fig{width:100%;max-width:560px;margin:0 auto}.fr-n{white-space:nowrap}.fr-v{display:inline-flex;flex-direction:column;align-items:center;line-height:1}.fr-v small{font-size:.4em;font-weight:700}.fr-n small{font-size:.45em;font-weight:700}.fr-fig svg{width:100%;height:auto;display:block}
@@ -1098,7 +1104,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 18:18';
+const APP_VERSIONE = '2026-11-28 18:28';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1197,7 +1203,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1896,7 +1902,7 @@ function decisi(svg) {
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
 // un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
-const ARTE_COME = { frazioni: 'sillabe' };
+const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
 Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
 const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
@@ -2435,9 +2441,30 @@ const GAMES = {
     types: [['ftrova', 'Trova la forma'], ['fnome', 'Come si chiama?'], ['flati', 'Quanti lati?'], ['fconta', 'Conta le forme'], ['posizione', 'Sopra, sotto, dentro']],
     diffs: ['4 forme', '8 forme', '10 forme, girate'] },
   // scuola media: si vede solo ai profili di prima, seconda o terza media (allaMedia)
-  frazioni: { cat: 'mat', name: 'Le Frazioni di Sofia', desc: 'Segmenti, frazioni e volte: un mezzo, un terzo, un quarto, un quinto',
+  frazioni: { cat: 'mat', media: true, name: 'Le Frazioni di Sofia', desc: 'Segmenti, frazioni e volte: un mezzo, un terzo, un quarto, un quinto',
     types: [['parte', 'Che parte è? (disegno)'], ['volte', 'Quante volte? (disegno)'], ['dellafraz', 'La frazione di un segmento'], ['dellevolte', 'Le volte di un segmento'], ['inverso', 'Dal pezzo al tutto']],
     diffs: ['1/2 e 1/3, 2 e 3 volte', 'Fino a 1/5 e 5 volte', 'Numeri più grandi'] },
+  numeri: { cat: 'mat', media: true, name: 'I Numeri di Marco', desc: 'Operazioni, espressioni, proprietà e valore delle cifre',
+    types: [['operazioni', 'Le quattro operazioni'], ['espressioni', 'Le espressioni'], ['proprieta', 'Le proprietà'], ['valore', 'Il valore delle cifre']],
+    diffs: ['Numeri piccoli', 'Numeri grandi', 'Con le parentesi'] },
+  potenze: { cat: 'mat', media: true, name: 'Le Potenze di Nina', desc: 'Calcolare le potenze, le loro proprietà, quadrati e cubi',
+    types: [['calcola', 'Quanto fa la potenza?'], ['proprieta', 'Le proprietà'], ['speciali', 'Esponente 0 e 1'], ['quadrati', 'Quadrati e cubi']],
+    diffs: ['Basi piccole', 'Fino al 10', 'Potenze grandi'] },
+  divisibilita: { cat: 'mat', media: true, name: 'Multipli e Divisori di Teo', desc: 'Divisibilità, numeri primi, M.C.D. e m.c.m.',
+    types: [['criteri', 'Criteri di divisibilità'], ['multidivi', 'Multipli e divisori'], ['primi', 'I numeri primi'], ['mcdmcm', 'M.C.D. e m.c.m.'], ['scomponi', 'Scomposizione in fattori']],
+    diffs: ['Per 2, 5 e 10', 'Per 3, 4 e 9', 'Anche per 11 e 25'] },
+  geometria: { cat: 'mat', media: true, name: 'La Geometria di Ada', desc: 'Angoli, rette, segmenti e perimetri',
+    types: [['angoli', 'Gli angoli'], ['rette', 'Le rette'], ['perimetri', 'I perimetri'], ['segmenti', 'I segmenti']],
+    diffs: ['Le basi', 'Medio', 'Difficile'] },
+  grammatica: { cat: 'let', media: true, name: "L'Analisi di Dante", desc: 'Le parti del discorso e i nomi',
+    types: [['parte', 'Che parte del discorso è?'], ['trova', 'Trova la parola'], ['nomi', 'Genere, numero e tipo del nome']],
+    diffs: ['Tre risposte', 'Quattro risposte', 'Tutto'] },
+  verbi: { cat: 'let', media: true, name: 'I Verbi di Bea', desc: 'Modi, tempi, persone e ausiliari',
+    types: [['tempo', 'Che modo e tempo è?'], ['persona', 'Che persona è?'], ['coniug', 'Coniugazione, ausiliare e forma']],
+    diffs: ['I tempi più usati', 'Anche il passato remoto', 'Tutti i modi'] },
+  ortografia: { cat: 'let', media: true, name: "L'Ortografia di Gaia", desc: 'Accenti, acca e apostrofi',
+    types: [['spazi', 'Completa la frase'], ['parole', 'Come si scrive?']],
+    diffs: ['Facile', 'Medio', 'Difficile'] },
 };
 const DIFF = ['Facile', 'Medio', 'Difficile'];
 const ART = {
@@ -2477,6 +2504,13 @@ function remember(v) {
 }
 function Q(o) { o.say = o.say || o.text; o.html = o.html || colorNums(o.text); o.subHtml = o.sub ? colorNums(o.sub) : ''; return o; }
 function makeQ(g, d, type) {
+  if (g === 'numeri') return ({ operazioni: mOperazioni, espressioni: mEspressioni, proprieta: mProprieta, valore: mValore })[type](d);
+  if (g === 'potenze') return ({ calcola: mPotenza, proprieta: mProprPotenze, speciali: mPotenzeSpeciali, quadrati: mQuadrati })[type](d);
+  if (g === 'divisibilita') return ({ criteri: mCriteri, multidivi: mMultiDivi, primi: mPrimi, mcdmcm: mMcdMcm, scomponi: mScomponi })[type](d);
+  if (g === 'geometria') return ({ angoli: gAngoli, rette: gRette, perimetri: gPerimetri, segmenti: gSegmenti })[type](d);
+  if (g === 'grammatica') return ({ parte: iParte, trova: iTrova, nomi: iNomi })[type](d);
+  if (g === 'verbi') return ({ tempo: iTempo, persona: iPersona, coniug: iConiug })[type](d);
+  if (g === 'ortografia') return ({ spazi: oSpazi, parole: oParole })[type](d);
   if (g === 'frazioni') return ({ parte: qFrParte, volte: qFrVolte, dellafraz: qFrDellaFraz, dellevolte: qFrDelleVolte, inverso: qFrInverso })[type](d);
   if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione })[type](d);
   if (g === 'lettere') return ({ iniziale: qIniziale, vocale: qVocale, maiusc: qMaiusc, suono: qSuono })[type](d);
@@ -2498,7 +2532,7 @@ function nextQ() {
   $('#qSub').innerHTML = q.subHtml; $('#qSub').hidden = !q.subHtml;
   $('#nextRow').hidden = true;
   const st = $('#stage'), ct = $('#controls');
-  st.innerHTML = ''; ct.innerHTML = '';
+  st.innerHTML = ''; ct.innerHTML = ''; st.hidden = false;
   q.mount(st, ct); requestAnimationFrame(adatta);
   renderDots(); hud();
   if (save.settings.voice) say(run.i === 0 && !run.hello ? (run.hello = true, `${persona().hello(HEROES[run.game].name)} ${q.say}`) : q.say);
@@ -3761,6 +3795,333 @@ function qFrInverso(d) {
     reveal() { op.reveal(); } });
 }
 
+/* ---------- scuola media: italiano e matematica ---------- */
+// una domanda a scelta: il testo, le risposte (la giusta e gli sbagli) e, se serve, un disegno
+const nIt = n => { const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (n < 0 ? '−' : '') + s; };
+const sup = (b, e) => `${b}<sup>${e}</sup>`;
+// tira fuori una domanda nuova, senza ripetere le ultime (la chiave dice che cosa e' «uguale»)
+function nuova(fn) { let c, i = 0; do { c = fn(); i++; } while (giaVisto(i, c.chiave) && i < 30); remember(c.chiave); return c; }
+function qScelta(c) {
+  const giusta = String(c.giusta), sb = [...new Set(c.sbagliate.map(String))].filter(x => x !== giusta).slice(0, (c.quante || 3) - 1);
+  const voci = shuffle([giusta, ...sb]).map(v => ({ k: v, html: c.formato ? c.formato(v) : v }));
+  let op;
+  return Q({ text: c.text, html: c.html, say: c.say,
+    mount(st, ct) { st.innerHTML = c.fig || ''; st.hidden = !c.fig; op = scelteUI(ct, voci, giusta); if (c.parole) ct.firstElementChild.classList.add('opts-testo'); },
+    reveal() { op.reveal(); } });
+}
+const cm = v => `<span class="fr-n">${v}<small>&nbsp;cm</small></span>`;
+const numF = v => `<span class="fr-n">${nIt(+v)}</span>`;
+
+// ---- matematica: numeri e operazioni
+function mOperazioni(d) {
+  return qScelta(nuova(() => {
+    const t = pick(d === 0 ? ['x', ':'] : d === 1 ? ['+', '-', 'x', ':'] : ['x', ':', 'x']);
+    let a, b, r;
+    if (t === 'x') { a = d === 0 ? rnd(12, 99) : d === 1 ? rnd(101, 999) : rnd(12, 99); b = d === 2 ? rnd(12, 49) : rnd(2, 9); r = a * b; }
+    else if (t === ':') { b = rnd(2, 9); r = d === 0 ? rnd(3, 30) : rnd(21, 250); a = b * r; }
+    else if (t === '+') { a = rnd(1000, 8999); b = rnd(100, 999); r = a + b; }
+    else { a = rnd(2000, 9999); b = rnd(100, 1999); r = a - b; }
+    const seg = { x: '×', ':': ':', '+': '+', '-': '−' }[t], par = { x: 'per', ':': 'diviso', '+': 'più', '-': 'meno' }[t];
+    return { chiave: `op${a}${t}${b}`, text: `Quanto fa ${nIt(a)} ${seg} ${nIt(b)}?`, say: `Quanto fa ${a} ${par} ${b}?`,
+      giusta: r, sbagliate: [r + 10, r - 10, r + 1, r - 1, r + b].filter(x => x > 0), formato: numF };
+  }));
+}
+function mEspressioni(d) {
+  return qScelta(nuova(() => {
+    const T = pick(d === 0 ? [1, 2] : d === 1 ? [3, 4] : [4, 5]);
+    let a, b, c, e, testo, r, sbaglio;
+    if (T === 1) { a = rnd(2, 20); b = rnd(2, 9); c = rnd(2, 9); testo = `${a} + ${b} × ${c}`; r = a + b * c; sbaglio = (a + b) * c; }
+    else if (T === 2) { a = rnd(3, 12); b = rnd(3, 9); c = rnd(1, a * b - 1); testo = `${a} × ${b} − ${c}`; r = a * b - c; sbaglio = a * (b - c); }
+    else if (T === 3) { a = rnd(2, 12); b = rnd(2, 12); c = rnd(2, 9); testo = `(${a} + ${b}) × ${c}`; r = (a + b) * c; sbaglio = a + b * c; }
+    else if (T === 4) { a = rnd(2, 9); b = rnd(5, 15); c = rnd(1, b - 1); e = rnd(1, 20); testo = `${a} × (${b} − ${c}) + ${e}`; r = a * (b - c) + e; sbaglio = a * b - c + e; }
+    else { a = rnd(2, 9); b = rnd(2, 9); c = rnd(2, 6); e = pick([2, 3, 4, 5]); const v = (a + b) * c, fl = Math.floor(v / e), kk = v % e === 0 ? rnd(1, Math.max(1, Math.min(2, fl - 1))) : rnd(0, Math.min(2, fl - 1)); const dd = v % e + e * kk; testo = `[(${a} + ${b}) × ${c} − ${dd}] : ${e}`; r = (v - dd) / e; sbaglio = v - dd; }
+    return { chiave: `es${testo}`, text: `Quanto fa ${testo}?`, say: `Risolvi l'espressione: ${testo.replace(/×/g, 'per').replace(/−/g, 'meno').replace(/:/g, 'diviso').replace(/[()[\]]/g, ' ')}.`,
+      giusta: r, sbagliate: [sbaglio, r + 1, r - 1, r + 2].filter(x => x > 0 && Number.isInteger(x)), formato: numF };
+  }));
+}
+const PROPR = ['commutativa', 'associativa', 'distributiva', 'dissociativa', 'invariantiva'];
+function mProprieta(d) {
+  return qScelta(nuova(() => {
+    const p = pick(d === 0 ? ['commutativa', 'associativa', 'distributiva'] : PROPR), a = rnd(2, 9), b = rnd(2, 9), c = rnd(2, 9);
+    const es = {
+      commutativa: pick([`${a} + ${b} = ${b} + ${a}`, `${a} × ${b} = ${b} × ${a}`]),
+      associativa: pick([`(${a} + ${b}) + ${c} = ${a} + (${b} + ${c})`, `(${a} × ${b}) × ${c} = ${a} × (${b} × ${c})`]),
+      distributiva: `${a} × (${b} + ${c}) = ${a} × ${b} + ${a} × ${c}`,
+      dissociativa: `${a} × ${b * c} = ${a} × ${b} × ${c}`,
+      invariantiva: pick([`${a * 10 + b} − ${c} = ${a * 10 + b + 10} − ${c + 10}`, `${a * b * 10} : ${a * 10} = ${a * b} : ${a}`]) }[p];
+    return { chiave: `pr${p}${a}${b}${c}`, text: `Quale proprietà vedi? ${es}`, html: `Quale proprietà vedi?<br><b>${es}</b>`,
+      say: `Quale proprietà vedi in questa uguaglianza?`, giusta: p, sbagliate: shuffle(PROPR.filter(x => x !== p)), parole: true };
+  }));
+}
+function mValore(d) {
+  return qScelta(nuova(() => {
+    const cifre = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, d === 0 ? 5 : 7);
+    const n = +cifre.join(''), pos = rnd(1, cifre.length - 1), c = cifre[cifre.length - 1 - pos], v = c * 10 ** pos;
+    return { chiave: `va${n}${pos}`, text: `In ${nIt(n)} quanto vale la cifra ${c}?`, say: `Nel numero ${n}, quanto vale la cifra ${c}?`,
+      giusta: v, sbagliate: [v * 10, v / 10, c].filter(x => Number.isInteger(x) && x !== v), formato: numF };
+  }));
+}
+// ---- matematica: potenze
+function mPotenza(d) {
+  return qScelta(nuova(() => {
+    let b, e;
+    if (d === 0) { b = rnd(2, 5); e = rnd(2, 3); } else if (d === 1) { [b, e] = pick([[rnd(2, 10), 2], [rnd(2, 6), 3], [10, rnd(3, 6)]]); } else { [b, e] = pick([[2, rnd(4, 8)], [3, rnd(3, 5)], [rnd(11, 15), 2], [10, rnd(4, 7)]]); }
+    const r = b ** e;
+    return { chiave: `po${b}^${e}`, text: `Quanto fa ${b} alla ${e}?`, html: `Quanto fa ${sup(b, e)}?`, say: `Quanto fa ${b} elevato alla ${e}?`,
+      giusta: r, sbagliate: [b * e, b ** (e + 1), b ** (e - 1), r + b].filter(x => x !== r && x > 0), formato: numF };
+  }));
+}
+function mProprPotenze(d) {
+  return qScelta(nuova(() => {
+    const a = rnd(2, 9), m = rnd(2, 7), n = rnd(2, 5), t = pick(d === 0 ? ['prod', 'quoz'] : ['prod', 'quoz', 'pot']);
+    let es, r, alt;
+    if (t === 'prod') { es = `${sup(a, m)} × ${sup(a, n)}`; r = m + n; alt = [m * n, m - n]; }
+    else if (t === 'quoz') { const mm = m + n; es = `${sup(a, mm)} : ${sup(a, n)}`; r = m; alt = [mm + n, mm * n]; }
+    else { es = `(${sup(a, m)})<sup>${n}</sup>`; r = m * n; alt = [m + n, m ** n]; }
+    return { chiave: `pp${t}${a}${m}${n}`, text: `Scrivi come una potenza sola: qual è l'esponente?`, html: `${es} = ${sup(a, '?')}<br><small>Qual è l'esponente?</small>`,
+      say: `Scrivi come una potenza sola. Qual è l'esponente?`, giusta: r, sbagliate: alt.filter(x => x > 0 && x !== r).concat([r + 1, r - 1]) };
+  }));
+}
+function mPotenzeSpeciali() {
+  return qScelta(nuova(() => {
+    const a = rnd(2, 99), n = rnd(2, 9), t = pick(['zero', 'uno', 'unoalla', 'zeroalla']);
+    const [html, r, alt] = { zero: [sup(a, 0), 1, [0, a]], uno: [sup(a, 1), a, [1, 0]], unoalla: [sup(1, n), 1, [n, 0]], zeroalla: [sup(0, n), 0, [1, n]] }[t];
+    return { chiave: `ps${t}${a}${n}`, text: `Quanto fa?`, html: `Quanto fa ${html}?`, say: `Quanto fa questa potenza?`, giusta: r, sbagliate: alt, formato: numF };
+  }));
+}
+function mQuadrati(d) {
+  return qScelta(nuova(() => {
+    const cubo = d > 0 && pick([false, true]), x = cubo ? rnd(2, 6) : rnd(d === 0 ? 2 : 4, d === 0 ? 10 : 20), v = cubo ? x ** 3 : x * x;
+    return { chiave: `qu${cubo}${x}`, text: cubo ? `Quale numero al cubo fa ${nIt(v)}?` : `Quale numero al quadrato fa ${nIt(v)}?`, html: `${sup('?', cubo ? 3 : 2)} = ${nIt(v)}`,
+      say: cubo ? `Quale numero, elevato al cubo, fa ${v}?` : `Quale numero, elevato al quadrato, fa ${v}?`, giusta: x, sbagliate: [x + 1, x - 1, v / 2, cubo ? x * 3 : x * 2].filter(y => Number.isInteger(y) && y > 0), formato: numF };
+  }));
+}
+// ---- matematica: divisibilita'
+const primo = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+const mcd = (a, b) => b ? mcd(b, a % b) : a;
+function fattori(n) { const f = {}; for (let p = 2; n > 1; p++) while (n % p === 0) { f[p] = (f[p] || 0) + 1; n /= p; } return f; }
+const fattoriHTML = f => Object.entries(f).map(([p, e]) => e > 1 ? sup(p, e) : p).join(' × ');
+function nonMultiplo(k, lo, hi) { let x; do { x = rnd(lo, hi); } while (x % k === 0); return x; }
+function mCriteri(d) {
+  return qScelta(nuova(() => {
+    const k = pick(d === 0 ? [2, 5, 10] : d === 1 ? [3, 4, 9] : [3, 4, 9, 11, 25]), lo = d === 0 ? 20 : 100, hi = d === 0 ? 199 : 9999;
+    const g = k * rnd(Math.ceil(lo / k), Math.floor(hi / k));
+    return { chiave: `cr${k}${g}`, text: `Quale di questi numeri è divisibile per ${k}?`, say: `Quale di questi numeri è divisibile per ${k}?`,
+      giusta: g, sbagliate: [nonMultiplo(k, lo, hi), nonMultiplo(k, lo, hi), nonMultiplo(k, lo, hi)], formato: numF };
+  }));
+}
+function mMultiDivi(d) {
+  return qScelta(nuova(() => {
+    if (pick([true, false])) {
+      const k = rnd(3, d === 0 ? 9 : 15), g = k * rnd(2, 12);
+      return { chiave: `mu${k}${g}`, text: `Quale di questi è un multiplo di ${k}?`, say: `Quale di questi numeri è un multiplo di ${k}?`, giusta: g, sbagliate: [g + 1, g - 1, g + k - 1].filter(x => x % k !== 0), formato: numF };
+    }
+    const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48, 56, 60, 72, 84, 90, 96]), div = []; for (let i = 2; i < n; i++) if (n % i === 0) div.push(i);
+    const g = pick(div), no = []; for (let i = 2; i < n; i++) if (n % i !== 0) no.push(i);
+    return { chiave: `di${n}${g}`, text: `Quale di questi è un divisore di ${n}?`, say: `Quale di questi numeri è un divisore di ${n}?`, giusta: g, sbagliate: shuffle(no).slice(0, 3), formato: numF };
+  }));
+}
+function mPrimi(d) {
+  return qScelta(nuova(() => {
+    const hi = d === 0 ? 50 : d === 1 ? 100 : 200, pr = [], comp = [];
+    for (let i = 11; i <= hi; i++) (primo(i) ? pr : (i % 2 && i % 5 ? comp : [])).push(i);
+    const g = pick(pr);
+    return { chiave: `pr${g}`, text: 'Quale di questi numeri è primo?', say: 'Quale di questi numeri è un numero primo?', giusta: g, sbagliate: shuffle(comp).slice(0, 3), formato: numF };
+  }));
+}
+function mMcdMcm(d) {
+  return qScelta(nuova(() => {
+    let g, x, y; do { g = rnd(2, d === 0 ? 6 : 12); x = rnd(2, 7); y = rnd(2, 9); } while (x === y || mcd(x, y) !== 1);
+    const a = g * x, b = g * y, m = a * b / g, chiedoMcd = pick([true, false]);
+    if (chiedoMcd) return { chiave: `mcd${a},${b}`, text: `Qual è il M.C.D. di ${a} e ${b}?`, say: `Qual è il massimo comune divisore di ${a} e ${b}?`, giusta: g, sbagliate: [m, Math.min(a, b), g * 2].filter(z => z !== g && (a % z !== 0 || b % z !== 0 || z > g)), formato: numF };
+    return { chiave: `mcm${a},${b}`, text: `Qual è il m.c.m. di ${a} e ${b}?`, say: `Qual è il minimo comune multiplo di ${a} e ${b}?`, giusta: m, sbagliate: [a * b, g, m * 2].filter(z => z !== m), formato: numF };
+  }));
+}
+function mScomponi(d) {
+  return qScelta(nuova(() => {
+    const ps = d === 0 ? [2, 3, 5] : [2, 3, 5, 7]; let f = {}, n;
+    do { f = {}; n = 1; for (const p of ps) { const e = rnd(0, p === 2 ? 3 : 2); if (e) { f[p] = e; n *= p ** e; } } } while (Object.keys(f).length < 2 || n > (d === 0 ? 200 : 1000));
+    const giusta = fattoriHTML(f), pi = { ...f }; const k0 = Object.keys(pi)[0]; pi[k0] += 1;
+    // stesso valore, ma con un fattore che primo non e': il due primi piu' piccoli moltiplicati fra loro
+    const ks = Object.keys(f), meno = { ...f }; ks.slice(0, 2).forEach(p => { meno[p] -= 1; if (!meno[p]) delete meno[p]; });
+    const nonPrimo = [fattoriHTML(meno), ks[0] * ks[1]].filter(Boolean).join(' × ');
+    return { chiave: `sc${n}`, text: `Qual è la scomposizione in fattori primi di ${n}?`, say: `Qual è la scomposizione in fattori primi di ${n}?`, giusta, sbagliate: [fattoriHTML(pi), nonPrimo], parole: true };
+  }));
+}
+// ---- matematica: geometria
+function angoloSVG(g) {
+  const r = 120, cx = 150, cy = 170, rad = g * Math.PI / 180, x = cx + r * Math.cos(-rad), y = cy + r * Math.sin(-rad);
+  const arco = g >= 360 ? `<circle cx="${cx}" cy="${cy}" r="34" fill="none" stroke="#7B4FD0" stroke-width="4"/>` : `<path d="M${cx + 34} ${cy} A34 34 0 ${g > 180 ? 1 : 0} 0 ${cx + 34 * Math.cos(-rad)} ${cy + 34 * Math.sin(-rad)}" fill="none" stroke="#7B4FD0" stroke-width="4"/>`;
+  const retto = g === 90 ? `<path d="M${cx + 24} ${cy} L${cx + 24} ${cy - 24} L${cx} ${cy - 24}" fill="none" stroke="#7B4FD0" stroke-width="3"/>` : arco;
+  return `<div class="fr-fig"><svg viewBox="0 0 300 200" role="img" aria-label="Un angolo"><line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#1E1838" stroke-width="5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#FF8A00" stroke-width="5" stroke-linecap="round"/>${retto}<circle cx="${cx}" cy="${cy}" r="5" fill="#1E1838"/></svg></div>`;
+}
+const TIPI_ANG = ['acuto', 'retto', 'ottuso', 'piatto'];
+function gAngoli(d) {
+  return qScelta(nuova(() => {
+    if (d === 0 || pick([true, false])) {
+      const t = pick(TIPI_ANG), g = { acuto: rnd(2, 8) * 10, retto: 90, ottuso: rnd(10, 17) * 10, piatto: 180 }[t];
+      return { chiave: `an${g}`, text: `Un angolo di ${g}° è:`, say: `Un angolo di ${g} gradi è`, fig: angoloSVG(g), giusta: t, sbagliate: shuffle(TIPI_ANG.filter(x => x !== t)), parole: true };
+    }
+    const sup2 = d === 2 && pick([true, false]) ? 'supplementare' : pick(['complementare', 'supplementare']), tot = sup2 === 'complementare' ? 90 : 180, g = rnd(1, tot / 10 - 1) * 10 + pick([0, 5]);
+    if (g >= tot) return { chiave: 'x', text: 'Un angolo di 90° è:', fig: angoloSVG(90), giusta: 'retto', sbagliate: ['acuto', 'ottuso'], parole: true };
+    return { chiave: `${sup2}${g}`, text: `Qual è l'angolo ${sup2} di un angolo di ${g}°?`, say: `Qual è l'angolo ${sup2} di un angolo di ${g} gradi?`, fig: angoloSVG(g),
+      giusta: tot - g, sbagliate: [(tot === 90 ? 180 : 90) - g, 360 - g, tot - g + 10].filter(x => x > 0), formato: v => `<span class="fr-n">${v}°</span>` };
+  }));
+}
+function retteSVG(t) {
+  const L = (x1, y1, x2, y2, c, n, nx, ny) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><text x="${nx}" y="${ny}" class="lab" style="font-size:24px;font-style:italic">${n}</text>`;
+  const a = rnd(-20, 20);
+  const s = t === 'parallele' ? L(30, 60 + a, 300, 60 - a, '#7B4FD0', 'r', 305, 60 - a) + L(30, 140 + a, 300, 140 - a, '#FF8A00', 's', 305, 140 - a)
+    : t === 'perpendicolari' ? L(40, 100, 290, 100, '#7B4FD0', 'r', 295, 105) + L(165, 20, 165, 185, '#FF8A00', 's', 172, 30) + `<path d="M165 80 L185 80 L185 100" fill="none" stroke="#1E1838" stroke-width="2.5"/>`
+    : L(40, 160, 290, 50, '#7B4FD0', 'r', 292, 50) + L(60, 40, 280, 170, '#FF8A00', 's', 284, 178);
+  return `<div class="fr-fig"><svg viewBox="0 0 340 200" role="img" aria-label="Due rette">${s}</svg></div>`;
+}
+function gRette() {
+  return qScelta(nuova(() => { const t = pick(['parallele', 'perpendicolari', 'incidenti']);
+    return { chiave: `re${t}${rnd(1, 3)}`, text: 'Come sono le rette r e s?', say: 'Guarda il disegno. Come sono le rette erre ed esse?', fig: retteSVG(t), giusta: t, sbagliate: ['parallele', 'perpendicolari', 'incidenti'].filter(x => x !== t), parole: true }; }));
+}
+function gPerimetri(d) {
+  return qScelta(nuova(() => {
+    const t = pick(d === 0 ? ['quadrato', 'rettangolo'] : ['quadrato', 'rettangolo', 'triangolo', 'lato']);
+    const l = rnd(3, d === 2 ? 40 : 15), h = rnd(2, l - 1 || 2);
+    if (t === 'quadrato') return { chiave: `pq${l}`, text: `Un quadrato ha il lato di ${l} cm. Qual è il suo perimetro?`, say: `Un quadrato ha il lato di ${l} centimetri. Qual è il suo perimetro?`, giusta: 4 * l, sbagliate: [l * l, 2 * l, 4 * l + 4], formato: cm };
+    if (t === 'rettangolo') return { chiave: `pr${l}${h}`, text: `Un rettangolo è lungo ${l} cm e alto ${h} cm. Qual è il suo perimetro?`, say: `Un rettangolo è lungo ${l} centimetri e alto ${h} centimetri. Qual è il suo perimetro?`, giusta: 2 * (l + h), sbagliate: [l + h, l * h, 2 * l + h], formato: cm };
+    if (t === 'triangolo') return { chiave: `pt${l}`, text: `Un triangolo equilatero ha il lato di ${l} cm. Qual è il suo perimetro?`, say: `Un triangolo equilatero ha il lato di ${l} centimetri. Qual è il suo perimetro?`, giusta: 3 * l, sbagliate: [2 * l, 4 * l, 3 * l + 3], formato: cm };
+    return { chiave: `pl${l}`, text: `Un quadrato ha il perimetro di ${4 * l} cm. Quanto misura il lato?`, say: `Un quadrato ha il perimetro di ${4 * l} centimetri. Quanto misura il lato?`, giusta: l, sbagliate: [2 * l, 4 * l, l + 4], formato: cm };
+  }));
+}
+function gSegmenti(d) {
+  return qScelta(nuova(() => {
+    const x = rnd(3, d === 0 ? 15 : 40), y = rnd(3, d === 0 ? 15 : 40), t = pick(d === 0 ? ['somma', 'medio'] : ['somma', 'differenza', 'medio']), sp = t === 'medio' ? 210 : 30 + 360 * x / (x + y);
+    const fig = `<div class="fr-fig"><svg viewBox="0 0 420 90" role="img" aria-label="Segmenti consecutivi"><line x1="30" y1="50" x2="${sp}" y2="50" stroke="#FF8A00" stroke-width="11" stroke-linecap="round"/><line x1="${sp}" y1="50" x2="390" y2="50" stroke="#7B4FD0" stroke-width="11" stroke-linecap="round"/>${[[30, 'A'], [sp, t === 'medio' ? 'M' : 'B'], [390, t === 'medio' ? 'B' : 'C']].map(([px, n]) => `<line x1="${px}" x2="${px}" y1="34" y2="66" stroke="#1E1838" stroke-width="4"/><text x="${px}" y="26" text-anchor="middle" class="lab" style="font-size:24px">${n}</text>`).join('')}</svg></div>`;
+    if (t === 'somma') return { chiave: `ss${x}${y}`, text: `AB e BC sono consecutivi e adiacenti. AB = ${x} cm, BC = ${y} cm. Quanto misura AC?`, say: `A B misura ${x} centimetri e B C misura ${y}. Quanto misura A C?`, fig, giusta: x + y, sbagliate: [Math.abs(x - y) || x + 1, x * y, x + y + 1], formato: cm };
+    if (t === 'differenza') return { chiave: `sd${x}${y}`, text: `AC = ${x + y} cm e AB = ${x} cm. Quanto misura BC?`, say: `A C misura ${x + y} centimetri e A B misura ${x}. Quanto misura B C?`, fig, giusta: y, sbagliate: [x + y + x, x, y + 1].filter(v => v !== y), formato: cm };
+    const ab = 2 * x;
+    return { chiave: `sm${ab}`, text: `M è il punto medio di AB, che misura ${ab} cm. Quanto misura AM?`, say: `M è il punto medio di A B, che misura ${ab} centimetri. Quanto misura A M?`, fig, giusta: x, sbagliate: [ab * 2, ab, x + 2], formato: cm };
+  }));
+}
+
+// ---- italiano: analisi grammaticale (frasi scritte a mano, una parola per volta)
+const PARTI = ['nome', 'articolo', 'aggettivo', 'verbo', 'pronome', 'avverbio', 'preposizione', 'congiunzione'];
+const FRASI_GR = [
+  ['Il gatto nero dorme sul divano.', { Il: 'articolo', gatto: 'nome', nero: 'aggettivo', dorme: 'verbo', sul: 'preposizione' }],
+  ['Luca corre velocemente verso casa.', { Luca: 'nome', corre: 'verbo', velocemente: 'avverbio', verso: 'preposizione' }],
+  ['Noi mangiamo la pizza e beviamo il succo.', { Noi: 'pronome', mangiamo: 'verbo', la: 'articolo', pizza: 'nome', e: 'congiunzione' }],
+  ['Quella ragazza legge un libro molto bello.', { ragazza: 'nome', legge: 'verbo', un: 'articolo', molto: 'avverbio', bello: 'aggettivo' }],
+  ['Domani andremo al mare con i nonni.', { Domani: 'avverbio', andremo: 'verbo', con: 'preposizione', nonni: 'nome' }],
+  ['Ieri Marta mi ha regalato una penna rossa.', { Ieri: 'avverbio', mi: 'pronome', penna: 'nome', rossa: 'aggettivo', una: 'articolo' }],
+  ['Il cane abbaia ma il gatto dorme.', { cane: 'nome', abbaia: 'verbo', ma: 'congiunzione' }],
+  ['La maestra spiega la lezione con pazienza.', { maestra: 'nome', spiega: 'verbo', con: 'preposizione', pazienza: 'nome' }],
+  ['Le stelle brillano nel cielo scuro.', { Le: 'articolo', brillano: 'verbo', nel: 'preposizione', scuro: 'aggettivo' }],
+  ['Lui arriva sempre in ritardo.', { Lui: 'pronome', arriva: 'verbo', sempre: 'avverbio', in: 'preposizione' }],
+  ['Anna è felice perché ha vinto la gara.', { Anna: 'nome', felice: 'aggettivo', perché: 'congiunzione', gara: 'nome' }],
+  ['Mio fratello gioca a calcio ogni sabato.', { fratello: 'nome', gioca: 'verbo', a: 'preposizione', calcio: 'nome' }],
+  ['Gli alberi del parco sono altissimi.', { Gli: 'articolo', alberi: 'nome', del: 'preposizione', altissimi: 'aggettivo' }],
+  ['Vi aspettiamo dopo la scuola.', { Vi: 'pronome', aspettiamo: 'verbo', dopo: 'preposizione', scuola: 'nome' }],
+  ['Sara e Paolo studiano insieme.', { Sara: 'nome', e: 'congiunzione', studiano: 'verbo', insieme: 'avverbio' }],
+  ['Il treno veloce partirà presto.', { treno: 'nome', veloce: 'aggettivo', partirà: 'verbo', presto: 'avverbio' }],
+  ['Loro abitano in una casa grande.', { Loro: 'pronome', abitano: 'verbo', casa: 'nome', grande: 'aggettivo' }],
+  ['Il sole tramonta lentamente dietro le colline.', { sole: 'nome', tramonta: 'verbo', lentamente: 'avverbio', colline: 'nome' }],
+  ['Prendo l’ombrello perché piove.', { Prendo: 'verbo', perché: 'congiunzione', piove: 'verbo' }],
+  ['Ti telefono stasera o domani.', { Ti: 'pronome', telefono: 'verbo', o: 'congiunzione', domani: 'avverbio' }],
+];
+const fraseHTML = (f, w) => f.split(' ').map(x => x.replace(/[.,]$/, '') === w ? `<mark class="parola">${x}</mark>` : x).join(' ');
+function iParte(d) {
+  return qScelta(nuova(() => {
+    const [f, tag] = pick(FRASI_GR), w = pick(Object.keys(tag)), p = tag[w];
+    return { chiave: `gp${w}${f}`, text: `Nella frase «${f}», che parte del discorso è «${w}»?`, html: `«${fraseHTML(f, w)}»<br><small>Che parte del discorso è «${w}»?</small>`,
+      say: `Nella frase: ${f} Che parte del discorso è ${w}?`, giusta: p, sbagliate: shuffle(PARTI.filter(x => x !== p)), parole: true, quante: d === 0 ? 3 : 4 };
+  }));
+}
+function iTrova() {
+  return qScelta(nuova(() => {
+    let f, tag, p, cand;
+    do { [f, tag] = pick(FRASI_GR); p = pick([...new Set(Object.values(tag))]); cand = Object.keys(tag).filter(w => tag[w] === p); } while (cand.length !== 1 || Object.keys(tag).length < 3);
+    const art = { nome: 'il nome', articolo: "l'articolo", aggettivo: "l'aggettivo", verbo: 'il verbo', pronome: 'il pronome', avverbio: "l'avverbio", preposizione: 'la preposizione', congiunzione: 'la congiunzione' }[p];
+    return { chiave: `gt${p}${f}`, text: `Trova ${art} nella frase: «${f}»`, html: `Trova <b>${art}</b><br><small>«${f}»</small>`, say: `Trova ${art} nella frase: ${f}`,
+      giusta: cand[0], sbagliate: Object.keys(tag).filter(w => tag[w] !== p), parole: true };
+  }));
+}
+const NOMI_GN = [['gatti', 'maschile plurale'], ['casa', 'femminile singolare'], ['alberi', 'maschile plurale'], ['mani', 'femminile plurale'], ['mano', 'femminile singolare'], ['problema', 'maschile singolare'], ['problemi', 'maschile plurale'], ['braccia', 'femminile plurale'], ['uova', 'femminile plurale'], ['dita', 'femminile plurale'], ['pianeta', 'maschile singolare'], ['poeta', 'maschile singolare'], ['ali', 'femminile plurale'], ['sedie', 'femminile plurale'], ['tema', 'maschile singolare'], ['libro', 'maschile singolare'], ['ragazze', 'femminile plurale'], ['pianeti', 'maschile plurale']];
+const NOMI_TIPO = [['gregge', 'collettivo'], ['folla', 'collettivo'], ['squadra', 'collettivo'], ['sciame', 'collettivo'], ['flotta', 'collettivo'], ['coraggio', 'astratto'], ['amicizia', 'astratto'], ['paura', 'astratto'], ['felicità', 'astratto'], ['gentilezza', 'astratto'], ['Sicilia', 'proprio'], ['Tevere', 'proprio'], ['Etna', 'proprio'], ['Palermo', 'proprio']];
+const ALT_TIPO = { collettivo: ['astratto', 'proprio'], astratto: ['proprio', 'collettivo'], proprio: ['astratto', 'collettivo'] };
+function iNomi(d) {
+  return qScelta(nuova(() => {
+    if (d > 0 && pick([true, false])) { const [n, t] = pick(NOMI_TIPO); return { chiave: `nt${n}`, text: `Il nome «${n}» è un nome:`, say: `Il nome ${n} è un nome`, giusta: t, sbagliate: ALT_TIPO[t], parole: true }; }
+    const [n, g] = pick(NOMI_GN);
+    return { chiave: `ng${n}`, text: `Il nome «${n}» è:`, say: `Il nome ${n} è`, giusta: g, sbagliate: shuffle(['maschile singolare', 'maschile plurale', 'femminile singolare', 'femminile plurale'].filter(x => x !== g)), parole: true };
+  }));
+}
+// ---- italiano: i verbi (le forme si costruiscono dalle desinenze dei verbi regolari)
+const PRON = ['io', 'tu', 'lui', 'noi', 'voi', 'loro'];
+const PERSONE = ['prima persona singolare', 'seconda persona singolare', 'terza persona singolare', 'prima persona plurale', 'seconda persona plurale', 'terza persona plurale'];
+const VERBI_REG = [['parlare', 'parl', 1, 'parlato'], ['cantare', 'cant', 1, 'cantato'], ['guardare', 'guard', 1, 'guardato'], ['credere', 'cred', 2, 'creduto'], ['vendere', 'vend', 2, 'venduto'], ['ricevere', 'ricev', 2, 'ricevuto'], ['dormire', 'dorm', 3, 'dormito'], ['sentire', 'sent', 3, 'sentito'], ['servire', 'serv', 3, 'servito']];
+const DES = {
+  'indicativo presente': { 1: 'o i a iamo ate ano', 2: 'o i e iamo ete ono', 3: 'o i e iamo ite ono' },
+  'indicativo imperfetto': { 1: 'avo avi ava avamo avate avano', 2: 'evo evi eva evamo evate evano', 3: 'ivo ivi iva ivamo ivate ivano' },
+  'indicativo passato remoto': { 1: 'ai asti ò ammo aste arono', 2: 'ei esti é emmo este erono', 3: 'ii isti ì immo iste irono' },
+  'indicativo futuro semplice': { 1: 'erò erai erà eremo erete eranno', 2: 'erò erai erà eremo erete eranno', 3: 'irò irai irà iremo irete iranno' },
+  'condizionale presente': { 1: 'erei eresti erebbe eremmo ereste erebbero', 2: 'erei eresti erebbe eremmo ereste erebbero', 3: 'irei iresti irebbe iremmo ireste irebbero' },
+  'congiuntivo presente': { 1: 'i i i iamo iate ino', 2: 'a a a iamo iate ano', 3: 'a a a iamo iate ano' },
+};
+const AUX = { 'indicativo passato prossimo': 'ho hai ha abbiamo avete hanno', 'indicativo trapassato prossimo': 'avevo avevi aveva avevamo avevate avevano', 'indicativo futuro anteriore': 'avrò avrai avrà avremo avrete avranno' };
+const TEMPI_D = [['indicativo presente', 'indicativo imperfetto', 'indicativo futuro semplice', 'indicativo passato prossimo'], ['indicativo presente', 'indicativo imperfetto', 'indicativo futuro semplice', 'indicativo passato prossimo', 'indicativo passato remoto', 'indicativo trapassato prossimo'], Object.keys(DES).concat(Object.keys(AUX))];
+function formaVerbo(v, tempo, p) {
+  const [, rad, c, part] = v;
+  if (AUX[tempo]) return `${AUX[tempo].split(' ')[p]} ${part}`;
+  return rad + DES[tempo][c].split(' ')[p];
+}
+// tutte le forme, con il pronome (e «che» nel congiuntivo): la stessa scritta non deve voler dire due cose
+const FORME_V = (() => { const out = []; for (const v of VERBI_REG) for (const t of Object.keys(DES).concat(Object.keys(AUX))) for (let p = 0; p < 6; p++) out.push({ v, t, p, nuda: formaVerbo(v, t, p), conPron: `${t.startsWith('congiuntivo') ? 'che ' : ''}${PRON[p]} ${formaVerbo(v, t, p)}` }); return out; })();
+function iTempo(d) {
+  return qScelta(nuova(() => {
+    const pool = TEMPI_D[d]; let f;
+    do { f = pick(FORME_V.filter(x => pool.includes(x.t))); } while (FORME_V.filter(x => x.conPron === f.conPron && x.t !== f.t).length);
+    return { chiave: `vt${f.conPron}`, text: `«${f.conPron}»: che modo e che tempo è?`, html: `«<b>${f.conPron}</b>»<br><small>Che modo e che tempo è?</small>`, say: `${f.conPron}. Che modo e che tempo è?`,
+      giusta: f.t, sbagliate: shuffle(pool.filter(t => t !== f.t)), parole: true };
+  }));
+}
+function iPersona(d) {
+  return qScelta(nuova(() => {
+    const pool = TEMPI_D[Math.min(d, 1)]; let f;
+    do { f = pick(FORME_V.filter(x => pool.includes(x.t))); } while (new Set(FORME_V.filter(x => x.nuda === f.nuda).map(x => x.p)).size > 1);
+    return { chiave: `vp${f.nuda}`, text: `«${f.nuda}»: che persona è?`, html: `«<b>${f.nuda}</b>»<br><small>Che persona è?</small>`, say: `${f.nuda}. Che persona è?`,
+      giusta: PERSONE[f.p], sbagliate: shuffle(PERSONE.filter((x, i) => i !== f.p)), parole: true };
+  }));
+}
+const INFINITI = [['amare', 'prima'], ['saltare', 'prima'], ['ballare', 'prima'], ['pensare', 'prima'], ['camminare', 'prima'], ['correre', 'seconda'], ['leggere', 'seconda'], ['scrivere', 'seconda'], ['vedere', 'seconda'], ['temere', 'seconda'], ['ridere', 'seconda'], ['partire', 'terza'], ['finire', 'terza'], ['aprire', 'terza'], ['salire', 'terza'], ['capire', 'terza'], ['servire', 'terza']];
+const AUSIL = [['mangiare', 'avere'], ['scrivere', 'avere'], ['leggere', 'avere'], ['studiare', 'avere'], ['giocare', 'avere'], ['vedere', 'avere'], ['comprare', 'avere'], ['dormire', 'avere'], ['andare', 'essere'], ['venire', 'essere'], ['partire', 'essere'], ['nascere', 'essere'], ['cadere', 'essere'], ['tornare', 'essere'], ['rimanere', 'essere'], ['uscire', 'essere'], ['diventare', 'essere'], ['arrivare', 'essere']];
+const FORMA_AP = [['Marta accarezza il gatto.', 'attiva'], ['Il gatto è accarezzato da Marta.', 'passiva'], ['Il vento spezza i rami.', 'attiva'], ['I rami sono spezzati dal vento.', 'passiva'], ['La maestra corregge i compiti.', 'attiva'], ['I compiti sono corretti dalla maestra.', 'passiva'], ['Il libro fu scritto da un poeta.', 'passiva'], ['Un poeta scrisse il libro.', 'attiva'], ['La torta è stata mangiata da Luca.', 'passiva'], ['Luca ha mangiato la torta.', 'attiva']];
+function iConiug(d) {
+  return qScelta(nuova(() => {
+    const t = pick(d === 0 ? ['coniug'] : ['coniug', 'ausil', 'forma']);
+    if (t === 'coniug') { const [v, c] = pick(INFINITI); return { chiave: `ic${v}`, text: `Il verbo «${v}» a quale coniugazione appartiene?`, say: `Il verbo ${v}, a quale coniugazione appartiene?`, giusta: `${c} coniugazione`, sbagliate: ['prima', 'seconda', 'terza'].filter(x => x !== c).map(x => `${x} coniugazione`), parole: true }; }
+    if (t === 'ausil') { const [v, a] = pick(AUSIL); return { chiave: `ia${v}`, text: `Nei tempi composti, «${v}» vuole l'ausiliare:`, say: `Nei tempi composti, il verbo ${v} vuole l'ausiliare`, giusta: a, sbagliate: [a === 'avere' ? 'essere' : 'avere'], parole: true }; }
+    const [f, fo] = pick(FORMA_AP); return { chiave: `if${f}`, text: `«${f}» Il verbo è in forma:`, html: `«${f}»<br><small>Il verbo è in forma:</small>`, say: `${f} Il verbo è in forma attiva o passiva?`, giusta: fo, sbagliate: [fo === 'attiva' ? 'passiva' : 'attiva'], parole: true };
+  }));
+}
+// ---- italiano: ortografia (frase con lo spazio, e le tre scritture possibili)
+const ORTO_SPAZI = [
+  ['Marco ___ molto alto.', 'è', ['e', 'é']], ['Mangio pane ___ formaggio.', 'e', ['è', 'é']], ['Metti il libro ___, sul tavolo.', 'là', ['la', 'lá']],
+  ['Hai detto di ___?', 'sì', ['si', 'sí']], ['Lui ___ lava le mani.', 'si', ['sì', 'sí']], ['Non ___ voglio più.', 'ne', ['né', 'nè']],
+  ['Lui mi ___ sempre ragione.', 'dà', ['da', "da'"]], ['Vengo ___ Palermo.', 'da', ['dà', "da'"]], ['Bevo un ___ caldo.', 'tè', ['te', 'té']],
+  ['Questo regalo è per ___.', 'te', ['tè', 'té']], ['___ sei triste?', 'Perché', ['Perchè', 'Perche']], ['Palermo è una bella ___.', 'città', ['citta', 'cittá']],
+  ['Io ___ fame.', 'ho', ['o', 'hò']], ['Vuoi il gelato ___ la torta?', 'o', ['ho', 'hò']], ['Lei ___ un cane.', 'ha', ['a', 'à']],
+  ['Vado ___ scuola.', 'a', ['ha', 'à']], ['Loro ___ vinto la gara.', 'hanno', ['anno', 'ànno']], ['Quest’___ andrò in Francia.', 'anno', ['hanno', 'ano']],
+  ['Tu ___ ragione.', 'hai', ['ai', 'ahi']], ['Ho dato il libro ___ ragazzi.', 'ai', ['hai', 'ahi']],
+];
+const ORTO_PAROLE = [['un’amica', 'un amica', 'un’ amica'], ['un amico', 'un’amico', 'unamico'], ['qual è', 'qual’è', 'quale’è'], ['un po’', 'un pò', 'un po'], ['dov’è', 'dove’è', 'dovè'], ['c’era', 'c era', 'cè ra'], ['un’altra', 'un altra', 'unaltra'], ['un altro', 'un’altro', 'unaltro'], ['l’albero', 'lo albero', 'la albero'],
+  ['acqua', 'aqua', 'acua'], ['cuore', 'quore', 'qcuore'], ['quaderno', 'cuaderno', 'quadderno'], ['scuola', 'squola', 'scola'], ['soqquadro', 'soquadro', 'socquadro'], ['scienza', 'scenza', 'sciensa'], ['coscienza', 'coscenza', 'conscienza'], ['famiglia', 'familia', 'fameglia'],
+  ['efficiente', 'efficente', 'eficiente'], ['sufficiente', 'sufficente', 'suficiente'], ['taccuino', 'taquino', 'taccquino'], ['igiene', 'igene', 'iggiene'], ['eccezione', 'eccezzione', 'ecezione'], ['pazienza', 'pazzienza', 'pacienza'], ['azione', 'azzione', 'asione'], ['qualche', 'cualche', 'qualke'], ['aereo', 'areo', 'aerio']];
+function oSpazi() {
+  return qScelta(nuova(() => { const [f, g, alt] = pick(ORTO_SPAZI);
+    return { chiave: `os${f}`, text: `Completa: «${f}»`, html: `Completa:<br>«${f.replace('___', '<span class="buco">___</span>')}»`, say: `Completa la frase: ${f.replace('___', 'puntini')}`, giusta: g, sbagliate: alt, parole: true }; }));
+}
+function oParole() {
+  return qScelta(nuova(() => { const [g, ...alt] = pick(ORTO_PAROLE);
+    return { chiave: `op${g}`, text: 'Quale è scritto in modo corretto?', say: 'Quale parola è scritta in modo corretto?', giusta: g, sbagliate: alt, parole: true }; }));
+}
+
 /* ---------- schermate ---------- */
 function show(id) { if (typeof guida === 'function') guida(id); $('#toast').hidden = true; const R = document.documentElement; if (['lista', 'cat', 'game', 'result'].includes(id)) R.dataset.cat = save.last.cat || 'mat'; else delete R.dataset.cat; if (!['cat', 'game', 'result'].includes(id)) delete R.dataset.hero; $$('#app > section').forEach(s => s.hidden = s.id !== id); window.scrollTo(0, 0); }
 const miniStars = n => [1, 2, 3].map(i => `<svg class="ic${i <= n ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-star"/></svg>`).join('');
@@ -3852,6 +4213,11 @@ document.addEventListener('click', e => { if (e.target.closest('[data-aggiorna]'
 function applicaTesto() { document.documentElement.style.setProperty('--testo', String(TESTO[save.settings.testo] || TESTO.piu)); }
 function renderHome() {
   applicaMondo(); applicaTesto();
+  // alla scuola media le due porte si chiamano Italiano e Matematica
+  const med = allaMedia(prof);
+  $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
+  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano o matematica' : 'Lettere o numeri'; }
+  $('.cat-mat .cat-name').textContent = med ? 'Matematica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Numeri, frazioni, potenze, divisibilità e geometria' : 'Contare, conti e forme';
   if (prof.info.genere) document.documentElement.dataset.gen = prof.info.genere; else delete document.documentElement.dataset.gen;
   const li = lvlInfo(save.xp), g = save.last.game;
   $('#hiName').textContent = prof.info.nome || gx('campione', 'campionessa');
@@ -3889,12 +4255,11 @@ function toyBlocks(ch, kind) {
 }
 // la scuola media si legge dalla classe del profilo («1ª media»...)
 const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
-// i giochi di una categoria per il profilo che gioca: le frazioni solo alla media, e li' per prime
-const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && (k !== 'frazioni' || allaMedia(prof)))
-  .sort(([a], [b]) => (b === 'frazioni') - (a === 'frazioni'));
+// alla media si vedono solo i giochi della media, alla primaria solo gli altri
+const giochiDi = c => Object.entries(GAMES).filter(([, G]) => G.cat === c && !!G.media === allaMedia(prof));
 function renderList() {
   const c = save.last.cat || 'mat';
-  $('#listTitle').textContent = c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
+  $('#listTitle').textContent = allaMedia(prof) ? (c === 'let' ? 'Italiano' : 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
   $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
