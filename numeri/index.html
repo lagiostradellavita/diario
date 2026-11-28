@@ -96,7 +96,7 @@
 :root[data-hero="treno"],.hero-treno{--sun:#FFA000;--sun-deep:#7A4A00}
 :root[data-hero="frazioni"],.hero-frazioni{--sun:#8E6BE0;--sun-deep:#4E2FA6}
 :root[data-hero="numeri"],.hero-numeri,:root[data-hero="potenze"],.hero-potenze{--sun:#3FA9D6;--sun-deep:#17698E}
-:root[data-hero="insiemi"],.hero-insiemi,:root[data-hero="grafici"],.hero-grafici,:root[data-hero="misure"],.hero-misure,:root[data-hero="divisibilita"],.hero-divisibilita,:root[data-hero="geometria"],.hero-geometria{--sun:#4FB477;--sun-deep:#226B40}
+:root[data-hero="angoli"],.hero-angoli,:root[data-hero="figure"],.hero-figure,:root[data-hero="insiemi"],.hero-insiemi,:root[data-hero="grafici"],.hero-grafici,:root[data-hero="misure"],.hero-misure,:root[data-hero="divisibilita"],.hero-divisibilita,:root[data-hero="geometria"],.hero-geometria{--sun:#4FB477;--sun-deep:#226B40}
 :root[data-hero="grammatica"],.hero-grammatica,:root[data-hero="verbi"],.hero-verbi,:root[data-hero="ortografia"],.hero-ortografia{--sun:#F07A9A;--sun-deep:#A3304F}
 .opts.opts-testo{grid-template-columns:1fr!important;max-width:32rem;margin:0 auto}.opts-testo .opt{font-size:1.35rem;padding:12px 14px;line-height:1.25}
 .opts-num .opt{font-size:1.9rem;padding:10px 6px}.opts-num .fr-n small{font-size:.5em}
@@ -116,7 +116,7 @@ mark.parola{background:#FFE08A;border-radius:4px;padding:0 .15em}.buco{display:i
 :root[data-theme="dark"][data-gen="m"]{--bg:#0E1C27;--dot:#16303F;--band1:#1D5F86;--bandm:#1A7FB8;--band2:#1567A6;--grid:#132633;--rule:#132633}
 :root[data-theme="dark"][data-gen="f"]{--bg:#2A0F20;--dot:#40172F;--band1:#8A1F66;--bandm:#B0237E;--band2:#8A1468;--grid:#33142A;--rule:#33142A}
 /* quaderno a quadretti per la matematica, a righe per la lettura */
-:root[data-cat="mat"] body{background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:28px 28px}
+:root[data-cat="mat"] body,:root[data-cat="geo"] body{background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:28px 28px}
 :root[data-cat="let"] body{background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 33px,transparent 33px),linear-gradient(transparent 34px,var(--rule) 34px,var(--rule) 36px);background-size:100% 100%,100% 36px}
 :root[data-hero] body{background-color:color-mix(in srgb,var(--sun) 42%,var(--bg))}
 :root[data-hero] .stage{background:color-mix(in srgb,var(--sun) 12%,var(--paper))}
@@ -432,6 +432,7 @@ h2{font-size:1.6rem}
 .cat:active{transform:scale(.97)}
 @keyframes hop{to{transform:translateY(-8px)}}
 .cat-let{background-color:#FFB37A!important;background-image:linear-gradient(transparent 30px,rgba(30,24,56,.06) 30px,rgba(30,24,56,.06) 32px)!important}
+.cat-geo{background-color:#A8E0B2!important;background-image:linear-gradient(rgba(30,24,56,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,24,56,.05) 1.5px,transparent 1.5px)!important;background-size:22px 22px!important}
 .cat-mat{background-color:#FFE066!important;background-image:linear-gradient(rgba(30,24,56,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,24,56,.05) 1.5px,transparent 1.5px)!important}
 .cat .cat-name,.cat .cat-desc{color:#1E1838}
 .cat-art svg{width:4.667rem;height:auto}
@@ -688,7 +689,7 @@ h2{font-size:1.75rem}
 :root[data-gen="m"]{--band1:#E6F6FF;--bandm:#CDEDFF;--band2:#AEDFFF}
 :root[data-gen="f"]{--band1:#FFE9F6;--bandm:#FFD3EE;--band2:#FFB5DE}
 body{background-image:none!important;background-color:var(--bg)!important;min-height:100vh}
-:root[data-cat="mat"] body{background-image:linear-gradient(#DDEAF6 1.5px,transparent 1.5px),linear-gradient(90deg,#DDEAF6 1.5px,transparent 1.5px)!important;background-size:28px 28px!important}
+:root[data-cat="mat"] body,:root[data-cat="geo"] body{background-image:linear-gradient(#DDEAF6 1.5px,transparent 1.5px),linear-gradient(90deg,#DDEAF6 1.5px,transparent 1.5px)!important;background-size:28px 28px!important}
 :root[data-cat="let"] body{background-image:linear-gradient(90deg,transparent 22px,#FFD6E7 22px,#FFD6E7 24px,transparent 24px),linear-gradient(transparent 34px,#DDEAF6 34px,#DDEAF6 36px)!important;background-size:100% 100%,100% 36px!important}
 #scena{position:fixed;left:0;right:0;bottom:0;height:7.222rem;pointer-events:none;z-index:0;opacity:.5}
 #scena svg{width:100%;height:100%;display:block}
@@ -828,6 +829,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
     <div class="cats" style="margin-top:16px">
       <button class="cat cat-let" data-cat="let"><span class="cat-art" id="artLet"></span><span class="cat-name">Lettere</span><span class="cat-desc">Leggere, sillabe, parole e frasi</span></button>
       <button class="cat cat-mat" data-cat="mat"><span class="cat-art" id="artMat"></span><span class="cat-name">Numeri</span><span class="cat-desc">Contare, conti e forme</span></button>
+      <button class="cat cat-geo" data-cat="geo" hidden><span class="cat-art" id="artGeo"></span><span class="cat-name">Geometria</span><span class="cat-desc">Misure, punti e rette, angoli, triangoli</span></button>
     </div>
   </section>
 
@@ -1105,7 +1107,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 19:44';
+const APP_VERSIONE = '2026-11-28 19:46';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1204,7 +1206,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1903,7 +1905,7 @@ function decisi(svg) {
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
 // un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
-const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi' };
+const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
 Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
 const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
@@ -2454,8 +2456,14 @@ const GAMES = {
   divisibilita: { cat: 'mat', media: true, name: 'Multipli e Divisori di Teo', desc: 'Divisibilità, numeri primi, M.C.D. e m.c.m.',
     types: [['criteri', 'Criteri di divisibilità'], ['multidivi', 'Multipli e divisori'], ['primi', 'I numeri primi'], ['mcdmcm', 'M.C.D. e m.c.m.'], ['scomponi', 'Scomposizione in fattori']],
     diffs: ['Per 2, 5 e 10', 'Per 3, 4 e 9', 'Anche per 11 e 25'] },
-  geometria: { cat: 'mat', media: true, name: 'La Geometria di Ada', desc: 'Enti geometrici, angoli, rette, triangoli e perimetri',
-    types: [['enti', 'Punto, retta, segmento: le definizioni'], ['angoli', 'Gli angoli'], ['rette', 'Le rette'], ['segmenti', 'I segmenti'], ['triangoli', 'I triangoli'], ['perimetri', 'I perimetri']],
+  geometria: { cat: 'geo', media: true, name: 'Punti, Rette e Segmenti di Ada', desc: 'Gli enti geometrici e le loro definizioni, le rette, i segmenti',
+    types: [['enti', 'Punto, retta, segmento: le definizioni'], ['rette', 'Le rette'], ['segmenti', 'I segmenti']],
+    diffs: ['Le basi', 'Medio', 'Difficile'] },
+  angoli: { cat: 'geo', media: true, name: 'Gli Angoli di Ezio', desc: 'Acuto, retto, ottuso, piatto; complementari e supplementari',
+    types: [['angoli', 'Gli angoli']],
+    diffs: ['Riconoscerli', 'Complementari e supplementari', 'Difficile'] },
+  figure: { cat: 'geo', media: true, name: 'Triangoli e Perimetri di Fede', desc: 'I triangoli per lati e per angoli, il terzo angolo, i perimetri',
+    types: [['triangoli', 'I triangoli'], ['perimetri', 'I perimetri']],
     diffs: ['Le basi', 'Medio', 'Difficile'] },
   insiemi: { cat: 'mat', media: true, name: 'Gli Insiemi di Ivo', desc: 'Appartenenza, intersezione, unione e differenza',
     types: [['insiemi', 'Gli insiemi']],
@@ -2463,7 +2471,7 @@ const GAMES = {
   grafici: { cat: 'mat', media: true, name: 'I Grafici di Greta', desc: 'Ortogrammi, ideogrammi, aerogrammi, diagrammi e statistica',
     types: [['ortogramma', "L'ortogramma"], ['ideogramma', "L'ideogramma"], ['aerogramma', "L'aerogramma"], ['cartesiano', 'Il diagramma cartesiano'], ['tipo', 'Che grafico è?'], ['statistica', 'Media, moda e frequenza']],
     diffs: ['Righe di 2 in 2', 'Righe di 5 in 5', 'Valori a metà fra le righe'] },
-  misure: { cat: 'mat', media: true, name: 'Le Misure di Max', desc: 'Il Sistema Internazionale (MKS), i prefissi e le equivalenze',
+  misure: { cat: 'geo', media: true, name: 'Le Misure di Max', desc: 'Sistema metrico, prefissi ed equivalenze',
     types: [['si', 'Sistema Internazionale e MKS'], ['equivalenze', 'Le equivalenze']],
     diffs: ['Numeri interi', 'Con un decimale', 'Con due decimali'] },
   grammatica: { cat: 'let', media: true, name: "L'Analisi di Dante", desc: 'Le parti del discorso e i nomi',
@@ -2520,7 +2528,9 @@ function makeQ(g, d, type) {
   if (g === 'insiemi') return inInsiemi(d);
   if (g === 'grafici') return ({ ortogramma: grOrtogramma, ideogramma: grIdeogramma, aerogramma: grAerogramma, cartesiano: grCartesiano, tipo: grTipo, statistica: grStatistica })[type](d);
   if (g === 'misure') return ({ si: msSI, equivalenze: msEquivalenze })[type](d);
-  if (g === 'geometria') return ({ enti: geEnti, triangoli: geTriangoli, angoli: gAngoli, rette: gRette, perimetri: gPerimetri, segmenti: gSegmenti })[type](d);
+  if (g === 'geometria') return ({ enti: geEnti, rette: gRette, segmenti: gSegmenti })[type](d);
+  if (g === 'angoli') return gAngoli(d);
+  if (g === 'figure') return ({ triangoli: geTriangoli, perimetri: gPerimetri })[type](d);
   if (g === 'grammatica') return ({ parte: iParte, trova: iTrova, nomi: iNomi })[type](d);
   if (g === 'verbi') return ({ tempo: iTempo, persona: iPersona, coniug: iConiug })[type](d);
   if (g === 'ortografia') return ({ spazi: oSpazi, parole: oParole })[type](d);
@@ -4441,8 +4451,9 @@ function renderHome() {
   // alla scuola media le due porte si chiamano Italiano e Matematica
   const med = allaMedia(prof);
   $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
-  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano o matematica' : 'Lettere o numeri'; }
-  $('.cat-mat .cat-name').textContent = med ? 'Matematica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Numeri, insiemi, frazioni, grafici, misure e geometria' : 'Contare, conti e forme';
+  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria' : 'Lettere o numeri'; }
+  $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : 'Contare, conti e forme';
+  $('.cat-geo').hidden = !med; $('.cat-geo .cat-desc').textContent = 'Misure, punti e rette, angoli, triangoli e perimetri';
   if (prof.info.genere) document.documentElement.dataset.gen = prof.info.genere; else delete document.documentElement.dataset.gen;
   const li = lvlInfo(save.xp), g = save.last.game;
   $('#hiName').textContent = prof.info.nome || gx('campione', 'campionessa');
@@ -4461,8 +4472,9 @@ function renderHome() {
   $$('#velBtns [data-vel]').forEach(b => b.setAttribute('aria-pressed', String((save.settings.vel || 'normale') === b.dataset.vel)));
   $('#welcome').textContent = welcomeMsg();
   window.gameCard = ([k, G]) => `<button class="gcard gc-row hero-${k}" data-g="${k}"><span class="gc-ic">${heroSvg(k)}</span><span class="gc-txt"><b>${G.name}</b><small>${G.desc}</small><span class="gbest" aria-label="Stelle migliori per difficoltà">${[0, 1, 2].map(d => `<span title="${DIFF[d]}">${miniStars(statOf(k, d).best)}</span>`).join('')}</span></span><span class="gc-go" aria-hidden="true">›</span></button>`;
-  const minis = c => `<span class="mini">${Object.keys(GAMES).filter(k => GAMES[k].cat === c).map(heroSvg).join('')}</span>`;
+  const minis = c => `<span class="mini">${giochiDi(c).map(([k]) => heroSvg(k)).join('')}</span>`;
   $('#artLet').innerHTML = toyBlocks(['A', 'B', 'C'], 'let') + minis('let'); $('#artMat').innerHTML = toyBlocks(['1', '2', '3'], 'mat') + minis('mat');
+  $('#artGeo').innerHTML = toyBlocks(['▲', '●', '■'], 'mat') + minis('geo');
   $('#mPlayArt').innerHTML = heroSvg('cifre') + heroSvg('sillabe');
   $('#mVoiceArt').innerHTML = persSvg(pc); $('#mVoiceName').textContent = PERSONAS[pc].name;
   $('#mPrizeTxt').textContent = `${sl} stelline · ${nc} comete`;
@@ -4482,12 +4494,12 @@ function toyBlocks(ch, kind) {
 const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
 // alla media si vedono solo i giochi della media, alla primaria solo gli altri
 // alla media nell'ordine del programma di prima media
-const ORDINE_MEDIA = ['insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'misure', 'grafici', 'geometria', 'grammatica', 'verbi', 'ortografia'];
+const ORDINE_MEDIA = ['insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia'];
 const giochiDi = c => Object.entries(GAMES).filter(([, G]) => G.cat === c && !!G.media === allaMedia(prof))
   .sort(([a], [b]) => (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
 function renderList() {
   const c = save.last.cat || 'mat';
-  $('#listTitle').textContent = allaMedia(prof) ? (c === 'let' ? 'Italiano' : 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
+  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
   $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
@@ -4554,7 +4566,7 @@ function guidaTesto(k) {
   if (k === 'accesso') return "Ciao! Questa è Leggo e Conto: tanti giochi per imparare a leggere e a contare. Per cominciare, un grande scrive la sua email e la sua password, e tocca Entra. Se non avete ancora l'accesso, toccate: Chiedi l'accesso.";
   if (k === 'mondo') return `Dove vuoi giocare${prof.info.nome ? ', ' + prof.info.nome : ''}? Con i dinosauri, nello spazio, con gli eroi dei cartoni, con gli animali, con le bambole o con le cantanti del kei pop? Tocca il tuo mondo.`;
   if (k === 'who') return 'Ciao! Chi gioca oggi? Tocca la tua foto. Se sei nuovo, tocca Aggiungi.';
-  if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare con le lettere o con i numeri. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
+  if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare ${allaMedia(prof) ? "con l'italiano, l'aritmetica o la geometria" : 'con le lettere o con i numeri'}. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
   return '';
 }
 function guida(k) {
@@ -4629,7 +4641,7 @@ $('#nextBtn').onclick = () => nextQ();
 $('#again').onclick = () => startRound();
 $('#menu').onclick = () => { renderCat(); show('cat'); };
 $$('.back').forEach(b => b.onclick = () => { renderHome(); show('home'); });
-$('#mPlay').onclick = () => { SND.tick(); show('scelta'); if (save.settings.voice) say('Con cosa vuoi giocare? Con le lettere o con i numeri?'); };
+$('#mPlay').onclick = () => { SND.tick(); show('scelta'); if (save.settings.voice) say(allaMedia(prof) ? 'Con cosa vuoi giocare? Italiano, aritmetica o geometria?' : 'Con cosa vuoi giocare? Con le lettere o con i numeri?'); };
 $('#mVoice').onclick = () => { SND.tick(); renderHome(); show('voce'); };
 $('#grVoce').onclick = () => { SND.tick(); renderHome(); show('voce'); };
 $('#mPrizes').onclick = () => { SND.tick(); renderHome(); renderAlbum(); show('album'); };
