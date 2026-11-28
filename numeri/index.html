@@ -96,9 +96,10 @@
 :root[data-hero="treno"],.hero-treno{--sun:#FFA000;--sun-deep:#7A4A00}
 :root[data-hero="frazioni"],.hero-frazioni{--sun:#8E6BE0;--sun-deep:#4E2FA6}
 :root[data-hero="numeri"],.hero-numeri,:root[data-hero="potenze"],.hero-potenze{--sun:#3FA9D6;--sun-deep:#17698E}
-:root[data-hero="divisibilita"],.hero-divisibilita,:root[data-hero="geometria"],.hero-geometria{--sun:#4FB477;--sun-deep:#226B40}
+:root[data-hero="angoli"],.hero-angoli,:root[data-hero="figure"],.hero-figure,:root[data-hero="insiemi"],.hero-insiemi,:root[data-hero="grafici"],.hero-grafici,:root[data-hero="misure"],.hero-misure,:root[data-hero="divisibilita"],.hero-divisibilita,:root[data-hero="geometria"],.hero-geometria{--sun:#4FB477;--sun-deep:#226B40}
 :root[data-hero="grammatica"],.hero-grammatica,:root[data-hero="verbi"],.hero-verbi,:root[data-hero="ortografia"],.hero-ortografia{--sun:#F07A9A;--sun-deep:#A3304F}
 .opts.opts-testo{grid-template-columns:1fr!important;max-width:32rem;margin:0 auto}.opts-testo .opt{font-size:1.35rem;padding:12px 14px;line-height:1.25}
+.opts-num .opt{font-size:1.9rem;padding:10px 6px}.opts-num .fr-n small{font-size:.5em}
 .media-eroe{width:5rem;margin:0 auto}.media-eroe svg{width:100%;height:auto}
 mark.parola{background:#FFE08A;border-radius:4px;padding:0 .15em}.buco{display:inline-block;min-width:2.5em;border-bottom:3px solid currentColor}
 .fraz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .15em;font-weight:700}
@@ -115,7 +116,7 @@ mark.parola{background:#FFE08A;border-radius:4px;padding:0 .15em}.buco{display:i
 :root[data-theme="dark"][data-gen="m"]{--bg:#0E1C27;--dot:#16303F;--band1:#1D5F86;--bandm:#1A7FB8;--band2:#1567A6;--grid:#132633;--rule:#132633}
 :root[data-theme="dark"][data-gen="f"]{--bg:#2A0F20;--dot:#40172F;--band1:#8A1F66;--bandm:#B0237E;--band2:#8A1468;--grid:#33142A;--rule:#33142A}
 /* quaderno a quadretti per la matematica, a righe per la lettura */
-:root[data-cat="mat"] body{background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:28px 28px}
+:root[data-cat="mat"] body,:root[data-cat="geo"] body{background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:28px 28px}
 :root[data-cat="let"] body{background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 33px,transparent 33px),linear-gradient(transparent 34px,var(--rule) 34px,var(--rule) 36px);background-size:100% 100%,100% 36px}
 :root[data-hero] body{background-color:color-mix(in srgb,var(--sun) 42%,var(--bg))}
 :root[data-hero] .stage{background:color-mix(in srgb,var(--sun) 12%,var(--paper))}
@@ -431,6 +432,7 @@ h2{font-size:1.6rem}
 .cat:active{transform:scale(.97)}
 @keyframes hop{to{transform:translateY(-8px)}}
 .cat-let{background-color:#FFB37A!important;background-image:linear-gradient(transparent 30px,rgba(30,24,56,.06) 30px,rgba(30,24,56,.06) 32px)!important}
+.cat-geo{background-color:#A8E0B2!important;background-image:linear-gradient(rgba(30,24,56,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,24,56,.05) 1.5px,transparent 1.5px)!important;background-size:22px 22px!important}
 .cat-mat{background-color:#FFE066!important;background-image:linear-gradient(rgba(30,24,56,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,24,56,.05) 1.5px,transparent 1.5px)!important}
 .cat .cat-name,.cat .cat-desc{color:#1E1838}
 .cat-art svg{width:4.667rem;height:auto}
@@ -687,7 +689,7 @@ h2{font-size:1.75rem}
 :root[data-gen="m"]{--band1:#E6F6FF;--bandm:#CDEDFF;--band2:#AEDFFF}
 :root[data-gen="f"]{--band1:#FFE9F6;--bandm:#FFD3EE;--band2:#FFB5DE}
 body{background-image:none!important;background-color:var(--bg)!important;min-height:100vh}
-:root[data-cat="mat"] body{background-image:linear-gradient(#DDEAF6 1.5px,transparent 1.5px),linear-gradient(90deg,#DDEAF6 1.5px,transparent 1.5px)!important;background-size:28px 28px!important}
+:root[data-cat="mat"] body,:root[data-cat="geo"] body{background-image:linear-gradient(#DDEAF6 1.5px,transparent 1.5px),linear-gradient(90deg,#DDEAF6 1.5px,transparent 1.5px)!important;background-size:28px 28px!important}
 :root[data-cat="let"] body{background-image:linear-gradient(90deg,transparent 22px,#FFD6E7 22px,#FFD6E7 24px,transparent 24px),linear-gradient(transparent 34px,#DDEAF6 34px,#DDEAF6 36px)!important;background-size:100% 100%,100% 36px!important}
 #scena{position:fixed;left:0;right:0;bottom:0;height:7.222rem;pointer-events:none;z-index:0;opacity:.5}
 #scena svg{width:100%;height:100%;display:block}
@@ -827,6 +829,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
     <div class="cats" style="margin-top:16px">
       <button class="cat cat-let" data-cat="let"><span class="cat-art" id="artLet"></span><span class="cat-name">Lettere</span><span class="cat-desc">Leggere, sillabe, parole e frasi</span></button>
       <button class="cat cat-mat" data-cat="mat"><span class="cat-art" id="artMat"></span><span class="cat-name">Numeri</span><span class="cat-desc">Contare, conti e forme</span></button>
+      <button class="cat cat-geo" data-cat="geo" hidden><span class="cat-art" id="artGeo"></span><span class="cat-name">Geometria</span><span class="cat-desc">Misure, punti e rette, angoli, triangoli</span></button>
     </div>
   </section>
 
@@ -1104,7 +1107,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 18:28';
+const APP_VERSIONE = '2026-11-28 19:46';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1203,7 +1206,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1902,7 +1905,7 @@ function decisi(svg) {
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
 // un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
-const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi' };
+const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
 Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
 const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
@@ -2453,9 +2456,24 @@ const GAMES = {
   divisibilita: { cat: 'mat', media: true, name: 'Multipli e Divisori di Teo', desc: 'Divisibilità, numeri primi, M.C.D. e m.c.m.',
     types: [['criteri', 'Criteri di divisibilità'], ['multidivi', 'Multipli e divisori'], ['primi', 'I numeri primi'], ['mcdmcm', 'M.C.D. e m.c.m.'], ['scomponi', 'Scomposizione in fattori']],
     diffs: ['Per 2, 5 e 10', 'Per 3, 4 e 9', 'Anche per 11 e 25'] },
-  geometria: { cat: 'mat', media: true, name: 'La Geometria di Ada', desc: 'Angoli, rette, segmenti e perimetri',
-    types: [['angoli', 'Gli angoli'], ['rette', 'Le rette'], ['perimetri', 'I perimetri'], ['segmenti', 'I segmenti']],
+  geometria: { cat: 'geo', media: true, name: 'Punti, Rette e Segmenti di Ada', desc: 'Gli enti geometrici e le loro definizioni, le rette, i segmenti',
+    types: [['enti', 'Punto, retta, segmento: le definizioni'], ['rette', 'Le rette'], ['segmenti', 'I segmenti']],
     diffs: ['Le basi', 'Medio', 'Difficile'] },
+  angoli: { cat: 'geo', media: true, name: 'Gli Angoli di Ezio', desc: 'Acuto, retto, ottuso, piatto; complementari e supplementari',
+    types: [['angoli', 'Gli angoli']],
+    diffs: ['Riconoscerli', 'Complementari e supplementari', 'Difficile'] },
+  figure: { cat: 'geo', media: true, name: 'Triangoli e Perimetri di Fede', desc: 'I triangoli per lati e per angoli, il terzo angolo, i perimetri',
+    types: [['triangoli', 'I triangoli'], ['perimetri', 'I perimetri']],
+    diffs: ['Le basi', 'Medio', 'Difficile'] },
+  insiemi: { cat: 'mat', media: true, name: 'Gli Insiemi di Ivo', desc: 'Appartenenza, intersezione, unione e differenza',
+    types: [['insiemi', 'Gli insiemi']],
+    diffs: ['Appartiene o no', 'Intersezione e unione', 'Anche la differenza'] },
+  grafici: { cat: 'mat', media: true, name: 'I Grafici di Greta', desc: 'Ortogrammi, ideogrammi, aerogrammi, diagrammi e statistica',
+    types: [['ortogramma', "L'ortogramma"], ['ideogramma', "L'ideogramma"], ['aerogramma', "L'aerogramma"], ['cartesiano', 'Il diagramma cartesiano'], ['tipo', 'Che grafico è?'], ['statistica', 'Media, moda e frequenza']],
+    diffs: ['Righe di 2 in 2', 'Righe di 5 in 5', 'Valori a metà fra le righe'] },
+  misure: { cat: 'geo', media: true, name: 'Le Misure di Max', desc: 'Sistema metrico, prefissi ed equivalenze',
+    types: [['si', 'Sistema Internazionale e MKS'], ['equivalenze', 'Le equivalenze']],
+    diffs: ['Numeri interi', 'Con un decimale', 'Con due decimali'] },
   grammatica: { cat: 'let', media: true, name: "L'Analisi di Dante", desc: 'Le parti del discorso e i nomi',
     types: [['parte', 'Che parte del discorso è?'], ['trova', 'Trova la parola'], ['nomi', 'Genere, numero e tipo del nome']],
     diffs: ['Tre risposte', 'Quattro risposte', 'Tutto'] },
@@ -2507,7 +2525,12 @@ function makeQ(g, d, type) {
   if (g === 'numeri') return ({ operazioni: mOperazioni, espressioni: mEspressioni, proprieta: mProprieta, valore: mValore })[type](d);
   if (g === 'potenze') return ({ calcola: mPotenza, proprieta: mProprPotenze, speciali: mPotenzeSpeciali, quadrati: mQuadrati })[type](d);
   if (g === 'divisibilita') return ({ criteri: mCriteri, multidivi: mMultiDivi, primi: mPrimi, mcdmcm: mMcdMcm, scomponi: mScomponi })[type](d);
-  if (g === 'geometria') return ({ angoli: gAngoli, rette: gRette, perimetri: gPerimetri, segmenti: gSegmenti })[type](d);
+  if (g === 'insiemi') return inInsiemi(d);
+  if (g === 'grafici') return ({ ortogramma: grOrtogramma, ideogramma: grIdeogramma, aerogramma: grAerogramma, cartesiano: grCartesiano, tipo: grTipo, statistica: grStatistica })[type](d);
+  if (g === 'misure') return ({ si: msSI, equivalenze: msEquivalenze })[type](d);
+  if (g === 'geometria') return ({ enti: geEnti, rette: gRette, segmenti: gSegmenti })[type](d);
+  if (g === 'angoli') return gAngoli(d);
+  if (g === 'figure') return ({ triangoli: geTriangoli, perimetri: gPerimetri })[type](d);
   if (g === 'grammatica') return ({ parte: iParte, trova: iTrova, nomi: iNomi })[type](d);
   if (g === 'verbi') return ({ tempo: iTempo, persona: iPersona, coniug: iConiug })[type](d);
   if (g === 'ortografia') return ({ spazi: oSpazi, parole: oParole })[type](d);
@@ -3806,7 +3829,7 @@ function qScelta(c) {
   const voci = shuffle([giusta, ...sb]).map(v => ({ k: v, html: c.formato ? c.formato(v) : v }));
   let op;
   return Q({ text: c.text, html: c.html, say: c.say,
-    mount(st, ct) { st.innerHTML = c.fig || ''; st.hidden = !c.fig; op = scelteUI(ct, voci, giusta); if (c.parole) ct.firstElementChild.classList.add('opts-testo'); },
+    mount(st, ct) { st.innerHTML = c.fig || ''; st.hidden = !c.fig; op = scelteUI(ct, voci, giusta); ct.firstElementChild.classList.add(c.parole ? 'opts-testo' : 'opts-num'); },
     reveal() { op.reveal(); } });
 }
 const cm = v => `<span class="fr-n">${v}<small>&nbsp;cm</small></span>`;
@@ -4122,6 +4145,218 @@ function oParole() {
     return { chiave: `op${g}`, text: 'Quale è scritto in modo corretto?', say: 'Quale parola è scritta in modo corretto?', giusta: g, sbagliate: alt, parole: true }; }));
 }
 
+/* ---------- scuola media: grafici e statistica, misure, insiemi, enti geometrici, triangoli ---------- */
+const COL_G = ['#7B4FD0', '#FF8A00', '#00A3C4', '#E91E63', '#4FB477', '#FFC400'];
+const TEMI_G = [
+  { titolo: 'Frutta preferita dagli alunni', cat: ['mele', 'pere', 'banane', 'uva', 'kiwi'], unita: 'alunni', dom: c => `Quanti alunni preferiscono ${c === 'uva' ? "l'uva" : c === 'kiwi' ? 'i kiwi' : 'le ' + c}?` },
+  { titolo: 'Libri letti in una settimana', cat: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì'], unita: 'libri', dom: c => `Quanti libri sono stati letti ${c}?` },
+  { titolo: 'Sport preferito', cat: ['calcio', 'nuoto', 'danza', 'tennis', 'basket'], unita: 'ragazzi', dom: c => `Quanti ragazzi preferiscono ${c === 'danza' ? 'la danza' : 'il ' + c}?` },
+];
+const corto = c => c.length > 6 ? c.slice(0, 3) + '.' : c;
+// ortogramma: barre verticali staccate, i valori si leggono sull'asse (le righe ogni «passo»)
+function ortogrammaSVG(cat, val, passo, max, titolo) {
+  const W = 420, H = 270, L = 46, R = 410, T = 34, B = 226, ph = B - T, pw = R - L, n = cat.length, bw = pw / n * .58;
+  let s = `<text x="${W / 2}" y="20" text-anchor="middle" class="lab" style="font-size:19px">${titolo}</text>`;
+  for (let v = 0; v <= max; v += passo) { const y = B - v / max * ph; s += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="#C9D3E0" stroke-width="1.5"/><text x="${L - 6}" y="${y + 5}" text-anchor="end" class="lab" style="font-size:17px">${v}</text>`; }
+  cat.forEach((c, i) => { const x = L + pw / n * i + (pw / n - bw) / 2, h = val[i] / max * ph; s += `<rect x="${x}" y="${B - h}" width="${bw}" height="${h}" fill="${COL_G[i]}" stroke="#1E1838" stroke-width="1.5"/><text x="${x + bw / 2}" y="${B + 20}" text-anchor="middle" class="lab" style="font-size:17px">${corto(c)}</text>`; });
+  s += `<line x1="${L}" x2="${L}" y1="${T - 6}" y2="${B}" stroke="#1E1838" stroke-width="2.5"/><line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#1E1838" stroke-width="2.5"/>`;
+  return `<div class="fr-fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ortogramma">${s}</svg></div>`;
+}
+function datiBarre(d) {
+  const passo = d === 0 ? 2 : d === 1 ? 5 : 10, righe = d === 0 ? 6 : 8, max = passo * righe, gr = d === 2 ? passo / 2 : passo, n = d === 0 ? 4 : 5;
+  const t = pick(TEMI_G), cat = t.cat.slice(0, n), val = []; while (val.length < n) { const v = gr * rnd(1, max / gr); if (!val.includes(v)) val.push(v); }
+  return { t, cat, val, passo, max, gr };
+}
+function grOrtogramma(d) {
+  return qScelta(nuova(() => {
+    const D = datiBarre(d), fig = ortogrammaSVG(D.cat, D.val, D.passo, D.max, D.t.titolo), tipo = pick(d === 0 ? ['leggi', 'leggi', 'max'] : ['leggi', 'diff', 'max', 'tot']);
+    const i = rnd(0, D.cat.length - 1), j = (i + 1 + rnd(0, D.cat.length - 2)) % D.cat.length, v = D.val[i];
+    if (tipo === 'leggi') return { chiave: `go${D.val}${i}`, text: D.t.dom(D.cat[i]), say: `Leggi il grafico. ${D.t.dom(D.cat[i])}`, fig, giusta: v, sbagliate: [v + D.gr, v - D.gr, D.val[j]].filter(x => x > 0), formato: numF };
+    if (tipo === 'max') { const m = D.cat[D.val.indexOf(Math.max(...D.val))]; return { chiave: `gm${D.val}`, text: `Quale ha il valore più alto?`, say: 'Leggi il grafico. Quale ha il valore più alto?', fig, giusta: m, sbagliate: shuffle(D.cat.filter(c => c !== m)), parole: true }; }
+    if (tipo === 'tot') { const tt = D.val.reduce((a, b) => a + b, 0); return { chiave: `gt${D.val}`, text: `Quanti ${D.t.unita} in tutto?`, say: `Leggi il grafico. Quanti ${D.t.unita} ci sono in tutto?`, fig, giusta: tt, sbagliate: [tt + D.gr, tt - D.gr, tt - D.val[0]], formato: numF }; }
+    const df = Math.abs(D.val[i] - D.val[j]), [a, b] = D.val[i] >= D.val[j] ? [i, j] : [j, i];
+    return { chiave: `gd${D.val}${i}${j}`, text: `Quanti ${D.t.unita} in più per «${D.cat[a]}» rispetto a «${D.cat[b]}»?`, say: `Leggi il grafico. Quanti ${D.t.unita} in più per ${D.cat[a]} rispetto a ${D.cat[b]}?`, fig, giusta: df, sbagliate: [df + D.gr, D.val[a] + D.val[b], D.val[a]].filter(x => x > 0 && x !== df), formato: numF };
+  }));
+}
+// ideogramma: ogni simbolo vale un certo numero; il mezzo simbolo vale la meta'
+function ideogrammaSVG(cat, val, k, titolo) {
+  const H = 50 + cat.length * 46; let s = `<text x="210" y="20" text-anchor="middle" class="lab" style="font-size:19px">${titolo}</text>`;
+  cat.forEach((c, i) => { const y = 54 + i * 46; s += `<text x="86" y="${y + 6}" text-anchor="end" class="lab" style="font-size:18px">${corto(c)}</text>`;
+    const pieni = Math.floor(val[i] / k), mezzo = val[i] % k !== 0;
+    for (let j = 0; j < pieni + (mezzo ? 1 : 0); j++) { const x = 112 + j * 34; s += j === pieni ? `<path d="M${x} ${y - 13} A13 13 0 0 0 ${x} ${y + 13} Z" fill="${COL_G[i]}" stroke="#1E1838" stroke-width="1.5"/><path d="M${x} ${y - 13} A13 13 0 0 1 ${x} ${y + 13}" fill="none" stroke="#1E1838" stroke-width="1.5" stroke-dasharray="3 3"/>` : `<circle cx="${x}" cy="${y}" r="13" fill="${COL_G[i]}" stroke="#1E1838" stroke-width="1.5"/>`; } });
+  s += `<circle cx="300" cy="${H - 14}" r="9" fill="#999" stroke="#1E1838" stroke-width="1.5"/><text x="314" y="${H - 9}" class="lab" style="font-size:18px">= ${k}</text>`;
+  return `<div class="fr-fig"><svg viewBox="0 0 420 ${H}" role="img" aria-label="Ideogramma">${s}</svg></div>`;
+}
+function grIdeogramma(d) {
+  return qScelta(nuova(() => {
+    const k = pick(d === 0 ? [2, 5] : d === 1 ? [5, 10] : [4, 10]), t = pick(TEMI_G), n = 4, cat = t.cat.slice(0, n), val = [];
+    while (val.length < n) { const v = (d === 2 ? k / 2 : k) * rnd(d === 2 ? 1 : 1, d === 2 ? 14 : 7); if (!val.includes(v) && v / k <= 8) val.push(v); }
+    const i = rnd(0, n - 1), v = val[i];
+    return { chiave: `gi${val}${k}${i}`, text: `Ogni simbolo vale ${k}. ${t.dom(cat[i])}`, say: `Ogni simbolo vale ${k}. ${t.dom(cat[i])}`, fig: ideogrammaSVG(cat, val, k, t.titolo), giusta: v, sbagliate: [Math.ceil(v / k), v + k, v - k / (d === 2 ? 2 : 1)].filter(x => x > 0 && Number.isInteger(x)), formato: numF };
+  }));
+}
+// aerogramma: il cerchio diviso in settori, le percentuali nella legenda
+function aerogrammaSVG(cat, perc, titolo) {
+  let a0 = -Math.PI / 2, s = `<text x="210" y="20" text-anchor="middle" class="lab" style="font-size:19px">${titolo}</text>`; const cx = 100, cy = 140, r = 88;
+  cat.forEach((c, i) => { const a1 = a0 + perc[i] / 100 * 2 * Math.PI, gr = perc[i] > 50 ? 1 : 0;
+    s += `<path d="M${cx} ${cy} L${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + r * Math.sin(a0)).toFixed(1)} A${r} ${r} 0 ${gr} 1 ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)} Z" fill="${COL_G[i]}" stroke="#fff" stroke-width="2"/>`;
+    s += `<rect x="206" y="${60 + i * 38}" width="20" height="20" fill="${COL_G[i]}"/><text x="232" y="${76 + i * 38}" class="lab" style="font-size:18px">${c} ${perc[i]}%</text>`; a0 = a1; });
+  return `<div class="fr-fig"><svg viewBox="0 0 420 250" role="img" aria-label="Aerogramma">${s}</svg></div>`;
+}
+function grAerogramma(d) {
+  return qScelta(nuova(() => {
+    const t = pick(TEMI_G), n = 4, cat = t.cat.slice(0, n); let perc;
+    do { perc = [rnd(1, 9) * 5, rnd(1, 9) * 5, rnd(1, 9) * 5]; } while (perc.reduce((a, b) => a + b, 0) >= 95); perc.push(100 - perc.reduce((a, b) => a + b, 0));
+    const tot = pick(d === 0 ? [100, 200] : [200, 400, 500, 300, 600].filter(x => perc.every(p => x * p % 100 === 0))), i = rnd(0, n - 1), v = tot * perc[i] / 100;
+    return { chiave: `ga${perc}${tot}${i}`, text: `Su ${tot} ${t.unita} intervistati. ${t.dom(cat[i])}`, say: `Sono stati intervistati ${tot} ${t.unita}. ${t.dom(cat[i])}`, fig: aerogrammaSVG(cat, perc, t.titolo),
+      giusta: v, sbagliate: [perc[i], tot - v, v + tot / 20].filter(x => Number.isInteger(x) && x > 0 && x !== v), formato: numF };
+  }));
+}
+// diagramma cartesiano: una linea che unisce i valori mese per mese
+const MESI_G = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno'];
+function cartesianoSVG(val, passo, max, titolo) {
+  const L = 40, R = 408, T = 34, B = 226, ph = B - T, n = val.length, dx = (R - L) / (n - 1 + .6);
+  let s = `<text x="210" y="20" text-anchor="middle" class="lab" style="font-size:19px">${titolo}</text>`;
+  for (let v = 0; v <= max; v += passo) { const y = B - v / max * ph; s += `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="#C9D3E0" stroke-width="1.5"/><text x="${L - 6}" y="${y + 5}" text-anchor="end" class="lab" style="font-size:17px">${v}</text>`; }
+  const pts = val.map((v, i) => [L + dx * (i + .3), B - v / max * ph]);
+  s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#7B4FD0" stroke-width="4"/>` + pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="#FF8A00" stroke="#1E1838" stroke-width="1.5"/><text x="${x}" y="${B + 20}" text-anchor="middle" class="lab" style="font-size:17px">${MESI_G[i].slice(0, 3)}</text>`).join('');
+  s += `<line x1="${L}" x2="${L}" y1="${T - 6}" y2="${B}" stroke="#1E1838" stroke-width="2.5"/><line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#1E1838" stroke-width="2.5"/>`;
+  return `<div class="fr-fig"><svg viewBox="0 0 420 270" role="img" aria-label="Diagramma cartesiano">${s}</svg></div>`;
+}
+function grCartesiano(d) {
+  return qScelta(nuova(() => {
+    const passo = d === 0 ? 5 : 5, max = 40, gr = d === 2 ? 2.5 : 5, n = 6, val = []; while (val.length < n) { const v = gr * rnd(1, max / gr); if (!val.includes(v)) val.push(v); }
+    const fig = cartesianoSVG(val, passo, max, 'Temperatura massima (°C)'), i = rnd(0, n - 1);
+    if (pick([true, false])) { const v = val[i]; return { chiave: `gc${val}${i}`, text: `Quanti gradi a ${MESI_G[i]}?`, say: `Leggi il diagramma. Quanti gradi c'erano a ${MESI_G[i]}?`, fig, giusta: v, sbagliate: [v + gr, v - gr, val[(i + 1) % n]].filter(x => x > 0 && x !== v), formato: v => `<span class="fr-n">${String(v).replace('.', ',')}<small>&nbsp;°C</small></span>` }; }
+    const m = MESI_G[val.indexOf(Math.max(...val))];
+    return { chiave: `gcm${val}`, text: 'In quale mese fa più caldo?', say: 'Leggi il diagramma. In quale mese fa più caldo?', fig, giusta: m, sbagliate: shuffle(MESI_G.filter(x => x !== m)), parole: true };
+  }));
+}
+function istogrammaSVG() {
+  const cls = ['0-10', '10-20', '20-30', '30-40', '40-50'], val = cls.map(() => rnd(2, 9)), L = 40, R = 408, B = 226, T = 34, bw = (R - L) / 5;
+  let s = cls.map((c, i) => `<rect x="${L + bw * i}" y="${B - val[i] / 10 * (B - T)}" width="${bw}" height="${val[i] / 10 * (B - T)}" fill="${COL_G[2]}" stroke="#1E1838" stroke-width="1.5"/><text x="${L + bw * i + bw / 2}" y="${B + 20}" text-anchor="middle" class="lab" style="font-size:16px">${c}</text>`).join('');
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="#1E1838" stroke-width="2.5"/><line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#1E1838" stroke-width="2.5"/><text x="210" y="20" text-anchor="middle" class="lab" style="font-size:19px">Età dei visitatori (anni)</text>`;
+  return `<div class="fr-fig"><svg viewBox="0 0 420 270" role="img" aria-label="Un grafico">${s}</svg></div>`;
+}
+const TIPI_GR = ['ideogramma', 'ortogramma', 'aerogramma', 'diagramma cartesiano', 'istogramma'];
+function grTipo(d) {
+  return qScelta(nuova(() => {
+    const tp = pick(d === 0 ? TIPI_GR.slice(0, 4) : TIPI_GR), D = datiBarre(0), t = D.t;
+    const fig = { ideogramma: () => ideogrammaSVG(D.cat, D.val.map(v => v * 1), 2, t.titolo), ortogramma: () => ortogrammaSVG(D.cat, D.val, D.passo, D.max, t.titolo), aerogramma: () => aerogrammaSVG(D.cat.slice(0, 4), [40, 25, 20, 15], t.titolo), 'diagramma cartesiano': () => cartesianoSVG([10, 15, 20, 25, 30, 35].map(v => v - rnd(0, 1) * 5), 5, 40, 'Temperatura massima (°C)'), istogramma: istogrammaSVG }[tp]();
+    return { chiave: `gtp${tp}${rnd(1, 3)}`, text: 'Come si chiama questo tipo di grafico?', say: 'Come si chiama questo tipo di grafico?', fig, giusta: tp, sbagliate: shuffle(TIPI_GR.filter(x => x !== tp && (d > 0 || x !== 'istogramma'))), parole: true, quante: d === 0 ? 3 : 4 };
+  }));
+}
+function grStatistica(d) {
+  return qScelta(nuova(() => {
+    const tipo = pick(d === 0 ? ['moda', 'media'] : ['moda', 'media', 'frequenza']);
+    if (tipo === 'media') { const n = pick([3, 4, 5]), m = rnd(4, d === 2 ? 40 : 15), dev = Array.from({ length: n - 1 }, () => rnd(-3, 3)); dev.push(-dev.reduce((a, b) => a + b, 0)); const xs = dev.map(x => m + x);
+      if (xs.some(x => x <= 0)) return { chiave: 'm0', text: 'Qual è la media di 2, 4 e 6?', say: 'Qual è la media aritmetica di 2, 4 e 6?', giusta: 4, sbagliate: [12, 6, 3], formato: numF };
+      return { chiave: `sm${xs}`, text: `Qual è la media aritmetica di ${xs.join(', ')}?`, say: `Qual è la media aritmetica di ${xs.join(', ')}?`, giusta: m, sbagliate: [xs.reduce((a, b) => a + b, 0), m + 1, Math.max(...xs)].filter(x => x !== m), formato: numF }; }
+    const base = shuffle([rnd(1, 4), rnd(5, 8), rnd(9, 12), rnd(13, 16)]), moda = base[0], xs = shuffle([moda, moda, moda, base[1], base[1], base[2], base[3]]);
+    if (tipo === 'moda') return { chiave: `mo${xs}`, text: `Voti: ${xs.join(', ')}. Qual è la moda?`, say: `Questi sono dei voti: ${xs.join(', ')}. Qual è la moda?`, giusta: moda, sbagliate: [base[1], Math.max(...xs), xs.length], formato: numF };
+    return { chiave: `fr${xs}`, text: `Dati: ${xs.join(', ')}. Quante volte compare ${base[1]}?`, say: `Nei dati ${xs.join(', ')}, quante volte compare ${base[1]}?`, giusta: 2, sbagliate: [3, 1, base[1]], formato: numF };
+  }));
+}
+// ---- misure: il Sistema Internazionale e le equivalenze
+const SCALE = { lunghezza: ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'], massa: ['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg'], capacità: ['kL', 'hL', 'daL', 'L', 'dL', 'cL', 'mL'] };
+// n / 10^dec scritto all'italiana, senza zeri inutili in coda
+function decIt(n, dec) {
+  let s = String(n), i = s, f = '';
+  if (dec > 0) { s = s.padStart(dec + 1, '0'); i = s.slice(0, -dec); f = s.slice(-dec).replace(/0+$/, ''); }
+  return i.replace(/\B(?=(\d{3})+$)/g, '.') + (f ? ',' + f : '');
+}
+function converti(n, dec, e) { let m = n, nd = dec - e; if (nd < 0) { m = n * 10 ** -nd; nd = 0; } return decIt(m, nd); }
+function msEquivalenze(d) {
+  return qScelta(nuova(() => {
+    const g = pick(Object.keys(SCALE)), sc = SCALE[g]; let ia, ib;
+    do { ia = rnd(0, 6); ib = rnd(0, 6); } while (ia === ib || Math.abs(ia - ib) > (d === 0 ? 2 : 3));
+    const dec = d === 0 ? 0 : rnd(0, d === 1 ? 1 : 2), n = rnd(d === 0 ? 1 : 11, d === 0 ? 99 : 999), e = ib - ia, val = decIt(n, dec);
+    const giusta = converti(n, dec, e), sb = [converti(n, dec, e + 1), converti(n, dec, e - 1), converti(n, dec, -e)];
+    return { chiave: `eq${n}${dec}${sc[ia]}${sc[ib]}`, text: `${val} ${sc[ia]} = ? ${sc[ib]}`, html: `${val} ${sc[ia]} = <span class="buco">?</span> ${sc[ib]}`, say: `${val.replace(',', ' virgola ')} ${sc[ia]} quanti ${sc[ib]} sono?`,
+      giusta, sbagliate: sb, formato: v => `<span class="fr-n">${v}<small>&nbsp;${sc[ib]}</small></span>`, parole: true };
+  }));
+}
+const SI = [['lunghezza', 'metro', 'm'], ['massa', 'chilogrammo', 'kg'], ['tempo', 'secondo', 's'], ['temperatura', 'kelvin', 'K'], ['intensità di corrente elettrica', 'ampere', 'A']];
+function msSI(d) {
+  return qScelta(nuova(() => {
+    const tipo = pick(d === 0 ? ['unita', 'mks'] : ['unita', 'simbolo', 'mks', 'prefisso']);
+    if (tipo === 'mks') return { chiave: `mks${rnd(1, 3)}`, text: 'Il sistema MKS prende il nome dalle unità di misura di:', say: 'Il sistema M K S prende il nome da quali unità di misura?', giusta: 'metro, chilogrammo, secondo', sbagliate: ['metro, chilometro, secondo', 'millimetro, kelvin, secondo', 'metro, chilogrammo, settimana'], parole: true };
+    if (tipo === 'prefisso') { const P = [['kilo', '× 1.000'], ['etto', '× 100'], ['deca', '× 10'], ['deci', ': 10'], ['centi', ': 100'], ['milli', ': 1.000']], [p, v] = pick(P);
+      return { chiave: `pf${p}`, text: `Il prefisso «${p}» significa:`, say: `Il prefisso ${p} che cosa significa?`, giusta: v, sbagliate: shuffle(P.map(x => x[1]).filter(x => x !== v)), parole: true }; }
+    const [gr, u, sim] = pick(d === 0 ? SI.slice(0, 3) : SI);
+    if (tipo === 'simbolo') { const alt = { kg: ['Kg', 'kgr'], m: ['mt', 'M'], s: ['sec', 'S'], K: ['°K', 'k'], A: ['a', 'Amp'] }[sim];
+      return { chiave: `sim${u}`, text: `Qual è il simbolo corretto del ${u}?`, say: `Qual è il simbolo corretto del ${u}?`, giusta: sim, sbagliate: alt, parole: true }; }
+    return { chiave: `si${gr}`, text: `Nel Sistema Internazionale, l'unità di misura della ${gr} è:`, say: `Nel Sistema Internazionale, qual è l'unità di misura della ${gr}?`, giusta: u, sbagliate: shuffle(SI.map(x => x[1]).filter(x => x !== u)).concat(['grammo', 'ora']), parole: true };
+  }));
+}
+// ---- insiemi
+function insiemi() {
+  const A = [], B = []; const pool = shuffle(Array.from({ length: 12 }, (_, i) => i + 1));
+  const com = pool.slice(0, rnd(1, 2)); A.push(...com, ...pool.slice(2, 2 + rnd(2, 3))); B.push(...com, ...pool.slice(6, 6 + rnd(2, 3)));
+  return { A: A.sort((a, b) => a - b), B: B.sort((a, b) => a - b) };
+}
+const setIt = xs => xs.length ? `{ ${xs.join(', ')} }` : '∅';
+function vennSVG(A, B) {
+  const soloA = A.filter(x => !B.includes(x)), soloB = B.filter(x => !A.includes(x)), co = A.filter(x => B.includes(x)), col = (xs, cx) => xs.map((x, i) => `<text x="${cx}" y="${88 + i * 30}" text-anchor="middle" class="lab" style="font-size:20px">${x}</text>`).join('');
+  return `<div class="fr-fig"><svg viewBox="0 0 420 220" role="img" aria-label="Diagramma di Eulero-Venn"><ellipse cx="160" cy="115" rx="120" ry="90" fill="#7B4FD0" fill-opacity=".15" stroke="#7B4FD0" stroke-width="3"/><ellipse cx="260" cy="115" rx="120" ry="90" fill="#FF8A00" fill-opacity=".15" stroke="#FF8A00" stroke-width="3"/><text x="60" y="30" class="lab" style="font-size:22px">A</text><text x="350" y="30" class="lab" style="font-size:22px">B</text>${col(soloA, 105)}${col(co, 210)}${col(soloB, 315)}</svg></div>`;
+}
+function inInsiemi(d) {
+  return qScelta(nuova(() => {
+    const { A, B } = insiemi(), tipo = pick(d === 0 ? ['appartiene', 'cardinalita', 'inters'] : ['inters', 'unione', 'appartiene', 'differenza']), fig = vennSVG(A, B);
+    const inter = A.filter(x => B.includes(x)), unione = [...new Set([...A, ...B])].sort((a, b) => a - b), diff = A.filter(x => !B.includes(x));
+    if (tipo === 'appartiene') { const x = pick([...A, ...B]), vero = A.includes(x);
+      return { chiave: `ap${A}${B}${x}`, text: `Il numero ${x} appartiene all'insieme A?`, say: `Il numero ${x} appartiene all'insieme A?`, fig, giusta: vero ? `${x} ∈ A` : `${x} ∉ A`, sbagliate: [vero ? `${x} ∉ A` : `${x} ∈ A`], parole: true }; }
+    if (tipo === 'cardinalita') return { chiave: `ca${A}`, text: 'Quanti elementi ha l\'insieme A?', say: "Quanti elementi ha l'insieme A?", fig, giusta: A.length, sbagliate: [unione.length, A.length + 1, B.length].filter(x => x !== A.length), formato: numF };
+    const [nome, simb, giusta, alt] = { inters: ['intersezione', '∩', inter, [unione, diff]], unione: ['unione', '∪', unione, [inter, A]], differenza: ['differenza', '−', diff, [inter, B.filter(x => !A.includes(x))]] }[tipo];
+    return { chiave: `${tipo}${A}${B}`, text: `Qual è l'insieme A ${simb} B (${nome})?`, html: `A ${simb} B = ?<br><small>${nome}</small>`, say: `Quali elementi ha l'${nome} fra A e B?`, fig, giusta: setIt(giusta), sbagliate: alt.map(setIt), parole: true };
+  }));
+}
+// ---- geometria: gli enti geometrici e le loro definizioni
+const ENTI = [
+  ['punto', 'Ente geometrico fondamentale senza dimensioni: indica una posizione.'],
+  ['retta', 'Linea illimitata nei due versi, con una sola dimensione: la lunghezza.'],
+  ['piano', 'Ente geometrico fondamentale illimitato, con due dimensioni.'],
+  ['semiretta', 'Ciascuna delle due parti in cui una retta è divisa da un suo punto, detto origine.'],
+  ['segmento', 'Parte di retta limitata da due punti, detti estremi.'],
+  ['segmenti consecutivi', 'Due segmenti che hanno in comune solo un estremo.'],
+  ['segmenti adiacenti', 'Due segmenti consecutivi che stanno sulla stessa retta.'],
+  ['punto medio', 'Il punto che divide un segmento in due parti congruenti.'],
+  ['angolo', 'Ciascuna delle due parti di piano delimitate da due semirette con la stessa origine.'],
+  ['bisettrice', 'La semiretta che divide un angolo in due angoli congruenti.'],
+  ['rette parallele', 'Rette dello stesso piano che non hanno nessun punto in comune.'],
+  ['rette incidenti', 'Rette che hanno un solo punto in comune.'],
+  ['rette perpendicolari', 'Rette incidenti che formano quattro angoli retti.'],
+];
+function entiSVG(k) {
+  const fr = (x, y, dir) => `<path d="M${x} ${y} l${-14 * dir} -8 l0 16 z" fill="#1E1838"/>`, P = (x, y, n) => `<circle cx="${x}" cy="${y}" r="7" fill="#FF8A00" stroke="#1E1838" stroke-width="2"/><text x="${x}" y="${y - 16}" text-anchor="middle" class="lab" style="font-size:22px">${n}</text>`;
+  const s = { punto: P(210, 80, 'P'), retta: `<line x1="40" y1="80" x2="380" y2="80" stroke="#7B4FD0" stroke-width="5"/>${fr(392, 80, 1)}${fr(28, 80, -1)}<text x="360" y="64" class="lab" style="font-size:22px;font-style:italic">r</text>`,
+    semiretta: `<line x1="90" y1="80" x2="380" y2="80" stroke="#7B4FD0" stroke-width="5"/>${fr(392, 80, 1)}${P(90, 80, 'O')}`, segmento: `<line x1="90" y1="80" x2="330" y2="80" stroke="#7B4FD0" stroke-width="5"/>${P(90, 80, 'A')}${P(330, 80, 'B')}` }[k];
+  return `<div class="fr-fig"><svg viewBox="0 0 420 130" role="img" aria-label="Un ente geometrico">${s}</svg></div>`;
+}
+function geEnti(d) {
+  return qScelta(nuova(() => {
+    const tipo = pick(d === 0 ? ['riconosci', 'defin'] : ['riconosci', 'defin', 'nome']);
+    if (tipo === 'riconosci') { const k = pick(['punto', 'retta', 'semiretta', 'segmento']); return { chiave: `ri${k}`, text: 'Che cos\'è questo ente geometrico?', say: "Guarda il disegno. Che cos'è?", fig: entiSVG(k), giusta: k, sbagliate: shuffle(['punto', 'retta', 'semiretta', 'segmento'].filter(x => x !== k)), parole: true }; }
+    const pool = d === 0 ? ENTI.slice(0, 5) : ENTI, [n, def] = pick(pool), altri = shuffle(pool.filter(x => x[0] !== n));
+    if (tipo === 'defin') return { chiave: `de${n}`, text: `Qual è la definizione di «${n}»?`, say: `Qual è la definizione di ${n}?`, giusta: def, sbagliate: altri.map(x => x[1]), parole: true };
+    return { chiave: `no${n}`, text: `«${def}» Di che cosa è la definizione?`, html: `«${def}»<br><small>Di che cosa è la definizione?</small>`, say: `${def} Di che cosa è questa definizione?`, giusta: n, sbagliate: altri.map(x => x[0]), parole: true };
+  }));
+}
+function geTriangoli(d) {
+  return qScelta(nuova(() => {
+    const tipo = pick(d === 0 ? ['lati', 'terzo'] : ['lati', 'terzo', 'angoli']);
+    if (tipo === 'lati') { const k = pick(['equilatero', 'isoscele', 'scaleno']), a = rnd(4, 15); let b = a, c = a;
+      if (k === 'isoscele') { do { c = rnd(3, 2 * a - 1); } while (c === a); } if (k === 'scaleno') { do { b = rnd(3, 15); c = rnd(3, 15); } while (b === a || c === a || b === c || a + b <= c || a + c <= b || b + c <= a); }
+      return { chiave: `tl${a}${b}${c}`, text: `Un triangolo ha i lati di ${a} cm, ${b} cm e ${c} cm. È:`, say: `Un triangolo ha i lati di ${a}, ${b} e ${c} centimetri. Che triangolo è?`, giusta: k, sbagliate: ['equilatero', 'isoscele', 'scaleno'].filter(x => x !== k), parole: true }; }
+    let a, b, c;
+    if (tipo === 'terzo') { do { a = rnd(2, 16) * 5; b = rnd(2, 16) * 5; } while (a + b >= 175); c = 180 - a - b;
+      return { chiave: `tt${a}${b}`, text: `Un triangolo ha due angoli di ${a}° e ${b}°. Quanto misura il terzo?`, say: `Un triangolo ha due angoli di ${a} e ${b} gradi. Quanto misura il terzo angolo?`, giusta: c, sbagliate: [360 - a - b, 90 - Math.min(a, b), a + b, c + 10].filter(x => x > 0 && x !== c), formato: v => `<span class="fr-n">${v}°</span>` }; }
+    const k = pick(['acutangolo', 'rettangolo', 'ottusangolo']);
+    do { a = k === 'rettangolo' ? 90 : k === 'ottusangolo' ? rnd(19, 32) * 5 : rnd(8, 17) * 5; b = rnd(4, 17) * 5; c = 180 - a - b; } while (c <= 0 || (k === 'acutangolo' && (b >= 90 || c >= 90)) || (k !== 'acutangolo' && (b >= 90 || c >= 90)));
+    return { chiave: `ta${a}${b}`, text: `Un triangolo ha gli angoli di ${a}°, ${b}° e ${c}°. È:`, say: `Un triangolo ha gli angoli di ${a}, ${b} e ${c} gradi. Che triangolo è?`, giusta: k, sbagliate: ['acutangolo', 'rettangolo', 'ottusangolo'].filter(x => x !== k), parole: true };
+  }));
+}
+
 /* ---------- schermate ---------- */
 function show(id) { if (typeof guida === 'function') guida(id); $('#toast').hidden = true; const R = document.documentElement; if (['lista', 'cat', 'game', 'result'].includes(id)) R.dataset.cat = save.last.cat || 'mat'; else delete R.dataset.cat; if (!['cat', 'game', 'result'].includes(id)) delete R.dataset.hero; $$('#app > section').forEach(s => s.hidden = s.id !== id); window.scrollTo(0, 0); }
 const miniStars = n => [1, 2, 3].map(i => `<svg class="ic${i <= n ? ' on' : ''}" viewBox="0 0 24 24"><use href="#i-star"/></svg>`).join('');
@@ -4216,8 +4451,9 @@ function renderHome() {
   // alla scuola media le due porte si chiamano Italiano e Matematica
   const med = allaMedia(prof);
   $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
-  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano o matematica' : 'Lettere o numeri'; }
-  $('.cat-mat .cat-name').textContent = med ? 'Matematica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Numeri, frazioni, potenze, divisibilità e geometria' : 'Contare, conti e forme';
+  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria' : 'Lettere o numeri'; }
+  $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : 'Contare, conti e forme';
+  $('.cat-geo').hidden = !med; $('.cat-geo .cat-desc').textContent = 'Misure, punti e rette, angoli, triangoli e perimetri';
   if (prof.info.genere) document.documentElement.dataset.gen = prof.info.genere; else delete document.documentElement.dataset.gen;
   const li = lvlInfo(save.xp), g = save.last.game;
   $('#hiName').textContent = prof.info.nome || gx('campione', 'campionessa');
@@ -4236,8 +4472,9 @@ function renderHome() {
   $$('#velBtns [data-vel]').forEach(b => b.setAttribute('aria-pressed', String((save.settings.vel || 'normale') === b.dataset.vel)));
   $('#welcome').textContent = welcomeMsg();
   window.gameCard = ([k, G]) => `<button class="gcard gc-row hero-${k}" data-g="${k}"><span class="gc-ic">${heroSvg(k)}</span><span class="gc-txt"><b>${G.name}</b><small>${G.desc}</small><span class="gbest" aria-label="Stelle migliori per difficoltà">${[0, 1, 2].map(d => `<span title="${DIFF[d]}">${miniStars(statOf(k, d).best)}</span>`).join('')}</span></span><span class="gc-go" aria-hidden="true">›</span></button>`;
-  const minis = c => `<span class="mini">${Object.keys(GAMES).filter(k => GAMES[k].cat === c).map(heroSvg).join('')}</span>`;
+  const minis = c => `<span class="mini">${giochiDi(c).map(([k]) => heroSvg(k)).join('')}</span>`;
   $('#artLet').innerHTML = toyBlocks(['A', 'B', 'C'], 'let') + minis('let'); $('#artMat').innerHTML = toyBlocks(['1', '2', '3'], 'mat') + minis('mat');
+  $('#artGeo').innerHTML = toyBlocks(['▲', '●', '■'], 'mat') + minis('geo');
   $('#mPlayArt').innerHTML = heroSvg('cifre') + heroSvg('sillabe');
   $('#mVoiceArt').innerHTML = persSvg(pc); $('#mVoiceName').textContent = PERSONAS[pc].name;
   $('#mPrizeTxt').textContent = `${sl} stelline · ${nc} comete`;
@@ -4256,10 +4493,13 @@ function toyBlocks(ch, kind) {
 // la scuola media si legge dalla classe del profilo («1ª media»...)
 const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
 // alla media si vedono solo i giochi della media, alla primaria solo gli altri
-const giochiDi = c => Object.entries(GAMES).filter(([, G]) => G.cat === c && !!G.media === allaMedia(prof));
+// alla media nell'ordine del programma di prima media
+const ORDINE_MEDIA = ['insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia'];
+const giochiDi = c => Object.entries(GAMES).filter(([, G]) => G.cat === c && !!G.media === allaMedia(prof))
+  .sort(([a], [b]) => (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
 function renderList() {
   const c = save.last.cat || 'mat';
-  $('#listTitle').textContent = allaMedia(prof) ? (c === 'let' ? 'Italiano' : 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
+  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
   $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
@@ -4326,7 +4566,7 @@ function guidaTesto(k) {
   if (k === 'accesso') return "Ciao! Questa è Leggo e Conto: tanti giochi per imparare a leggere e a contare. Per cominciare, un grande scrive la sua email e la sua password, e tocca Entra. Se non avete ancora l'accesso, toccate: Chiedi l'accesso.";
   if (k === 'mondo') return `Dove vuoi giocare${prof.info.nome ? ', ' + prof.info.nome : ''}? Con i dinosauri, nello spazio, con gli eroi dei cartoni, con gli animali, con le bambole o con le cantanti del kei pop? Tocca il tuo mondo.`;
   if (k === 'who') return 'Ciao! Chi gioca oggi? Tocca la tua foto. Se sei nuovo, tocca Aggiungi.';
-  if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare con le lettere o con i numeri. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
+  if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare ${allaMedia(prof) ? "con l'italiano, l'aritmetica o la geometria" : 'con le lettere o con i numeri'}. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
   return '';
 }
 function guida(k) {
@@ -4401,7 +4641,7 @@ $('#nextBtn').onclick = () => nextQ();
 $('#again').onclick = () => startRound();
 $('#menu').onclick = () => { renderCat(); show('cat'); };
 $$('.back').forEach(b => b.onclick = () => { renderHome(); show('home'); });
-$('#mPlay').onclick = () => { SND.tick(); show('scelta'); if (save.settings.voice) say('Con cosa vuoi giocare? Con le lettere o con i numeri?'); };
+$('#mPlay').onclick = () => { SND.tick(); show('scelta'); if (save.settings.voice) say(allaMedia(prof) ? 'Con cosa vuoi giocare? Italiano, aritmetica o geometria?' : 'Con cosa vuoi giocare? Con le lettere o con i numeri?'); };
 $('#mVoice').onclick = () => { SND.tick(); renderHome(); show('voce'); };
 $('#grVoce').onclick = () => { SND.tick(); renderHome(); show('voce'); };
 $('#mPrizes').onclick = () => { SND.tick(); renderHome(); renderAlbum(); show('album'); };
