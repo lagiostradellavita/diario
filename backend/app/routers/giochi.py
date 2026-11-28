@@ -115,7 +115,7 @@ def get_giochi_attivo(uid: str = Depends(get_giochi_uid), db: Session = Depends(
 
 class RegistratiIn(BaseModel):
     email: str
-    password: str = Field(min_length=8)
+    password: Optional[str] = Field(default=None, min_length=8)   # le app vecchie la mandano; le nuove no
     nome: str = Field(min_length=2)
     telefono: Optional[str] = None
     messaggio: Optional[str] = None
@@ -169,9 +169,16 @@ def _registra_disp(db, uid, piano, codice, nome, scollega=None):
     db.commit()
 
 
-def _risposta(uid, email, nome, stato, piano=None, scadenza=None):
+def _risposta(uid, email, nome, stato, piano=None, scadenza=None, deve_cambiare=False):
     return {"access_token": create_access_token(uid, scope=SCOPE), "email": email, "nome": nome,
-            "stato": stato, "piano": piano, "scadenza": scadenza.isoformat() if scadenza else None}
+            "stato": stato, "piano": piano, "scadenza": scadenza.isoformat() if scadenza else None,
+            "deve_cambiare": bool(deve_cambiare)}
+
+
+def provvisoria() -> str:
+    """Una password facile da copiare dal telefono: niente 0/O, 1/l/I."""
+    alfa = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alfa) for _ in range(4)) + "-" + "".join(secrets.choice(alfa) for _ in range(4))
 
 
 @router.post("/registrati", status_code=201)
@@ -186,24 +193,42 @@ def registrati(body: RegistratiIn, avvisi: BackgroundTasks, db: Session = Depend
     if db.execute(text("select 1 from giochi_utenti where email = :e"), {"e": email}).first():
         raise HTTPException(409, "Questa email e' gia' registrata: entra con la tua password")
     fine_prova = _ora() + timedelta(days=PROVA_GIORNI)
+    # senza password (app nuova): ne genero una provvisoria, la mando per email e al primo ingresso la cambia
+    temp = None if body.password else provvisoria()
     uid = db.execute(text(
         "insert into giochi_utenti (email, nome, telefono, messaggio, password_hash, stato, piano, scadenza, approvato_il,"
-        " privacy_versione, privacy_il)"
-        " values (:e, :n, :t, :m, :h, 'attivo', 'prova', :s, now(), :pv, now()) returning id"
+        " privacy_versione, privacy_il, deve_cambiare)"
+        " values (:e, :n, :t, :m, :h, 'attivo', 'prova', :s, now(), :pv, now(), :dc) returning id"
     ), {"pv": PRIVACY_VERSIONE, "e": email, "n": body.nome.strip()[:100], "t": (body.telefono or "").strip()[:40] or None,
-        "m": (body.messaggio or "").strip()[:1000] or None, "h": hash_password(body.password), "s": fine_prova}).scalar()
+        "m": (body.messaggio or "").strip()[:1000] or None, "h": hash_password(body.password or temp), "s": fine_prova,
+        "dc": temp is not None}).scalar()
     db.commit()   # confermo prima di rispondere: la schermata rilegge subito lo stato
     _da_odoo(db, uid, email)
     row = db.execute(text("select piano, scadenza from giochi_utenti where id = :i"), {"i": uid}).mappings().first()
-    _registra_disp(db, uid, row["piano"], body.codice, body.nome_dispositivo)
     # avviso all'amministratore, dopo la risposta: la famiglia non aspetta la posta
     avvisi.add_task(posta.manda, settings.admin_email, "Leggo e Conto: nuova iscrizione di " + body.nome.strip(),
                     f"Una nuova famiglia si e' iscritta a Leggo e Conto (piano: {row['piano']}).\n\n"
                     f"Nome: {body.nome.strip()}\nEmail: {email}\nTelefono: {body.telefono or '-'}\n"
                     f"Per chi: {body.messaggio or '-'}\n\nSe e' una famiglia seguita dalla cooperativa, rendila «sociale»"
                     f" dal backoffice: gioca gratis senza scadenza.\n{BACKOFFICE}\n")
-    # e il benvenuto alla famiglia: e' la prova che l'iscrizione e' andata, e ricorda dove si entra
     fino = f" fino al {row['scadenza'].strftime('%d/%m/%Y')}" if row["scadenza"] else ""
+    if temp:
+        # la password provvisoria arriva SOLO per email: e' cosi' che si sa che l'indirizzo e' vero.
+        # Se la posta non e' configurata o non parte, la mostro a schermo: meglio che una famiglia chiusa fuori.
+        inviata = posta.configurata() and posta.manda(
+            email, "Leggo e Conto: la tua password provvisoria",
+            f"Ciao {body.nome.strip()},\n\nla tua iscrizione a Leggo e Conto e' fatta: puoi giocare subito{fino}.\n\n"
+            f"Per entrare apri:\n{APP_URL}\n\nEmail: {email}\nPassword provvisoria: {temp}\n\n"
+            "Al primo ingresso l'app ti chiede di sceglierne una tua.\n\nBuon divertimento!\nLa Giostra della Vita\n")
+        if inviata:
+            return {"inviata": True, "email": email}
+        log.warning("password provvisoria non inviata per email a %s: la mostro a schermo", email)
+        _registra_disp(db, uid, row["piano"], body.codice, body.nome_dispositivo)
+        out = _risposta(uid, email, body.nome.strip(), "attivo", row["piano"], row["scadenza"], True)
+        out.update({"inviata": False, "password": temp})
+        return out
+    _registra_disp(db, uid, row["piano"], body.codice, body.nome_dispositivo)
+    # e il benvenuto alla famiglia: e' la prova che l'iscrizione e' andata, e ricorda dove si entra
     avvisi.add_task(posta.manda, email, "Benvenuti in Leggo e Conto",
                     f"Ciao {body.nome.strip()},\n\nla tua iscrizione a Leggo e Conto e' fatta: puoi giocare subito"
                     f"{fino}.\n\nPer entrare, da telefono, tablet o computer:\n{APP_URL}\n"
@@ -216,7 +241,7 @@ def registrati(body: RegistratiIn, avvisi: BackgroundTasks, db: Session = Depend
 @router.post("/entra")
 def entra(body: EntraIn, db: Session = Depends(get_session)):
     email = (body.email or "").strip().lower()
-    sel = "select id, email, nome, password_hash, stato, piano, scadenza from giochi_utenti where email = :e"
+    sel = "select id, email, nome, password_hash, stato, piano, scadenza, deve_cambiare from giochi_utenti where email = :e"
     row = db.execute(text(sel), {"e": email}).mappings().first()
     if not row or not verify_password(body.password, row["password_hash"]):
         raise HTTPException(401, "Email o password non corretti")
@@ -233,7 +258,7 @@ def entra(body: EntraIn, db: Session = Depends(get_session)):
         db.execute(text("update giochi_utenti set ultimo_accesso = now(), accessi = accessi + 1 where id = :u"),
                    {"u": row["id"]})
         db.commit()
-    return _risposta(row["id"], row["email"], row["nome"], stato, row["piano"], row["scadenza"])
+    return _risposta(row["id"], row["email"], row["nome"], stato, row["piano"], row["scadenza"], row["deve_cambiare"])
 
 
 class RecuperoIn(BaseModel):
@@ -268,7 +293,7 @@ def conferma_recupero(body: ConfermaIn, db: Session = Depends(get_session)):
     uid = recupero.usa(db, "giochi", body.codice)
     if not uid:
         raise HTTPException(400, "Il link non vale piu': chiedine un altro")
-    db.execute(text("update giochi_utenti set password_hash = :h where id = :i"),
+    db.execute(text("update giochi_utenti set password_hash = :h, deve_cambiare = false, password_cambiata_il = now() where id = :i"),
                {"h": hash_password(body.nuova), "i": uid})
     email = db.execute(text("select email from giochi_utenti where id = :i"), {"i": uid}).scalar()
     db.commit()
@@ -300,7 +325,8 @@ def ricorda_email(body: RicordaIn, db: Session = Depends(get_session)):
 
 @router.get("/io")
 def io(uid: str = Depends(get_giochi_uid), db: Session = Depends(get_session)):
-    sel = "select email, nome, stato, piano, scadenza, privacy_versione, privacy_il from giochi_utenti where id = :i"
+    sel = ("select email, nome, stato, piano, scadenza, privacy_versione, privacy_il, deve_cambiare"
+           " from giochi_utenti where id = :i")
     row = db.execute(text(sel), {"i": uid}).mappings().first()
     if not row:
         raise HTTPException(401, "Utente non trovato")
@@ -310,7 +336,7 @@ def io(uid: str = Depends(get_giochi_uid), db: Session = Depends(get_session)):
             "piano": row["piano"], "scadenza": row["scadenza"].isoformat() if row["scadenza"] else None,
             "negozio": NEGOZIO_URL, "max_bambini": BAMBINI.get(row["piano"]), "max_dispositivi": _limite_disp(row["piano"]),
             "privacy": row["privacy_versione"], "privacy_il": row["privacy_il"].isoformat() if row["privacy_il"] else None,
-            "privacy_corrente": PRIVACY_VERSIONE}
+            "privacy_corrente": PRIVACY_VERSIONE, "deve_cambiare": bool(row["deve_cambiare"])}
 
 
 class PrivacyIn(BaseModel):
@@ -496,8 +522,10 @@ def cambia_password(body: PasswordIn, uid: str = Depends(get_giochi_uid), db: Se
     h = db.execute(text("select password_hash from giochi_utenti where id = :i"), {"i": uid}).scalar()
     if not h or not verify_password(body.attuale, h):
         raise HTTPException(400, "La password attuale non e' corretta")
-    db.execute(text("update giochi_utenti set password_hash = :h where id = :i"),
-               {"h": hash_password(body.nuova), "i": uid})
+    if body.nuova == body.attuale:
+        raise HTTPException(400, "Scegli una password diversa da quella provvisoria")
+    db.execute(text("update giochi_utenti set password_hash = :h, deve_cambiare = false, password_cambiata_il = now()"
+                    " where id = :i"), {"h": hash_password(body.nuova), "i": uid})
     db.commit()
     return {"ok": True}
 
@@ -588,6 +616,8 @@ def admin_utenti(db: Session = Depends(get_session), _admin: str = Depends(get_a
     righe = db.execute(text(
         "select u.id, u.email, u.nome, u.telefono, u.messaggio, u.stato, u.creato_il, u.approvato_il,"
         " u.ultimo_accesso, u.accessi, u.piano, u.scadenza, u.odoo_rif, u.tentativi_oltre, u.privacy_il, d.valore,"
+        " u.deve_cambiare, u.password_cambiata_il, d.aggiornato_il as giocato_il,"
+        " (select max(x.ultimo_uso) from giochi_dispositivi x where x.utente_id = u.id) as visto_il,"
         " (select count(*) from giochi_dispositivi x where x.utente_id = u.id) as n_disp"
         " from giochi_utenti u left join giochi_dati d on d.utente_id = u.id"
         " order by (u.stato = 'in_attesa') desc, u.creato_il desc"
@@ -602,6 +632,8 @@ def admin_utenti(db: Session = Depends(get_session), _admin: str = Depends(get_a
         "scaduto": _stato_vero(r["stato"], r["scadenza"]) == "scaduto",
         "dispositivi": r["n_disp"], "max_dispositivi": _limite_disp(r["piano"]), "tentativi_oltre": r["tentativi_oltre"],
         "sospetto": r["tentativi_oltre"] >= SOSPETTO, "privacy_il": iso(r["privacy_il"]),
+        "deve_cambiare": bool(r["deve_cambiare"]), "password_cambiata_il": iso(r["password_cambiata_il"]),
+        "giocato_il": iso(r["giocato_il"]), "visto_il": iso(r["visto_il"]),
     } for r in righe]}
 
 
@@ -686,8 +718,8 @@ def blocca(uid: str, db: Session = Depends(get_session), _admin: str = Depends(g
 @router.post("/admin/utenti/{uid}/password-provvisoria")
 def password_provvisoria(uid: str, db: Session = Depends(get_session), _admin: str = Depends(get_admin)):
     """Per chi ha dimenticato la password: l'amministratore gliela comunica a voce."""
-    nuova = secrets.token_urlsafe(6)
-    n = db.execute(text("update giochi_utenti set password_hash = :h where id = :i"),
+    nuova = provvisoria()
+    n = db.execute(text("update giochi_utenti set password_hash = :h, deve_cambiare = true where id = :i"),
                    {"h": hash_password(nuova), "i": uid}).rowcount
     if not n:
         raise HTTPException(404, "Utente non trovato")
