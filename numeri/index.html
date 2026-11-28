@@ -732,6 +732,15 @@ body{background-image:none!important;background-color:var(--bg)!important;min-he
 :root[data-mondo="dinosauri"]{--bg:#FFF5E4} :root[data-mondo="spazio"]{--bg:#F0ECFF} :root[data-mondo="cartoni"]{--bg:#FFF8E6}
 :root[data-mondo="animali"]{--bg:#F0F8E8} :root[data-mondo="bambole"]{--bg:#FFF0F7} :root[data-mondo="kpop"]{--bg:#F5EEFF}
 #scena{top:0;height:auto!important;background-size:200px 200px;background-repeat:repeat;display:flex;align-items:flex-end;opacity:1!important}
+/* scuola media: niente scenari, personaggi e cubetti; bordi sottili, ombre leggere, caratteri normali */
+:root[data-eta="media"]{--f-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--outline:#C9D1DC;--edge:rgba(30,24,56,.10)}
+:root[data-eta="media"] .bic{border:1.5px solid #C9D1DC;box-shadow:none;width:4.2rem;height:4.2rem}
+:root[data-eta="media"] .hello{font-weight:700}
+:root[data-eta="media"] #scena,:root[data-eta="media"] .cat-art,:root[data-eta="media"] .gc-ic,:root[data-eta="media"] #mPlayArt,:root[data-eta="media"] #pHero,:root[data-eta="media"] #rHero,:root[data-eta="media"] .gbest{display:none!important}
+:root[data-eta="media"] body,:root[data-eta="media"][data-cat] body{background:#F3F5F8!important;background-image:none!important}
+:root[data-eta="media"] .btn,:root[data-eta="media"] .mtile,:root[data-eta="media"] .gcard,:root[data-eta="media"] .cat,:root[data-eta="media"] .opt{border-width:1.5px!important;border-color:#C9D1DC!important;box-shadow:0 1px 3px rgba(30,24,56,.12)!important;border-radius:12px!important}
+:root[data-eta="media"] .gcard,:root[data-eta="media"] .cat{background-image:none!important}
+:root[data-eta="media"] h1,:root[data-eta="media"] #qText{letter-spacing:0;font-weight:700}
 #scena svg{height:8.333rem!important;opacity:.8}
 :root[data-cat] #scena{opacity:.6!important}
 :root[data-cat] #scena svg{opacity:.35}
@@ -1001,10 +1010,12 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
       <div class="row2">
         <label for="pfNome">Nome<input type="text" id="pfNome" maxlength="20" autocomplete="off"></label>
         <label for="pfCognome">Cognome<input type="text" id="pfCognome" maxlength="30" autocomplete="off"></label>
-        <label for="pfEta">Età<select id="pfEta"><option value="">–</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></label>
-        <label for="pfClasse">Classe<select id="pfClasse"><option value="">–</option><option>Scuola dell'infanzia</option><option>1ª primaria</option><option>2ª primaria</option><option>3ª primaria</option><option>4ª primaria</option><option>5ª primaria</option><option>1ª media</option><option>2ª media</option><option>3ª media</option></select></label>
+        <label for="pfNascita">Data di nascita<input type="date" id="pfNascita" min="2005-01-01"></label>
+        <label for="pfScuola">Scuola<select id="pfScuola"><option value="">–</option><option value="infanzia">Scuola dell'infanzia</option><option value="primaria">Primaria (elementari)</option><option value="media">Secondaria di primo grado (media)</option></select></label>
+        <label for="pfClasse">Classe<select id="pfClasse"><option value="">–</option></select></label>
       </div>
-      <div><b>Sei un bambino o una bambina?</b><div class="seg" id="pfGen" style="margin-top:8px"><button class="btn" type="button" data-gen="m">Bambino</button><button class="btn" type="button" data-gen="f">Bambina</button></div></div>
+      <div><b>Sesso</b><div class="seg" id="pfGen" style="margin-top:8px"><button class="btn" type="button" data-gen="m">Maschio</button><button class="btn" type="button" data-gen="f">Femmina</button></div></div>
+      <p class="msg" id="pfMsg" hidden></p>
       <div id="pfVoices" hidden></div>
       <button class="btn go" type="button" id="pfSave" style="font-size:1.6rem">Salva</button>
       <button class="btn danger" type="button" id="pfDel">Elimina questo profilo</button>
@@ -1107,7 +1118,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 19:46';
+const APP_VERSIONE = '2026-11-28 19:51';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1958,7 +1969,16 @@ const normalize = s => s ? nuoveImpostazioni( { ...clone(DEF), ...s, settings: {
 // voce piu' svelta e testo piu' grande per chi non li ha mai scelti a mano
 function nuoveImpostazioni(d) { if (!d.settings.velScelta) d.settings.vel = 'normale'; if (!TESTO_KEYS.includes(d.settings.testo)) d.settings.testo = 'piu'; return d; }
 const TESTO_KEYS = ['base', 'piu', 'max'];
-const newInfo = () => ({ nome: '', cognome: '', eta: '', classe: '', genere: '', foto: '' });
+const newInfo = () => ({ nome: '', cognome: '', nascita: '', eta: '', classe: '', genere: '', foto: '' });
+// la classe resta scritta come prima («2ª primaria», «1ª media»): e' da li' che l'app capisce la scuola
+const scuolaDi = c => /media/i.test(c || '') ? 'media' : /infanzia/i.test(c || '') ? 'infanzia' : /primaria/i.test(c || '') ? 'primaria' : '';
+const classeDi = (sc, n) => sc === 'infanzia' ? "Scuola dell'infanzia" : sc && n ? `${n}ª ${sc}` : '';
+const etaDa = d => { if (!d) return ''; const n = new Date(d + 'T12:00:00'), o = new Date(); let e = o.getFullYear() - n.getFullYear(); if (o.getMonth() < n.getMonth() || (o.getMonth() === n.getMonth() && o.getDate() < n.getDate())) e--; return e > 0 && e < 30 ? String(e) : ''; };
+function classiPer(sc, scelta) {
+  const n = sc === 'primaria' ? 5 : sc === 'media' ? 3 : 0;
+  $('#pfClasse').innerHTML = sc === 'infanzia' ? '<option value="i">—</option>' : '<option value="">–</option>' + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}ª</option>`).join('');
+  $('#pfClasse').disabled = sc === 'infanzia' || !sc; $('#pfClasse').value = sc === 'infanzia' ? 'i' : (scelta || '');
+}
 function loadStore() {
   try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (s && s.profiles && s.profiles.length) return s; } catch (e) {}
   const old = load(), p = { id: uid(), info: { ...newInfo(), nome: old.name || '' }, data: old };
@@ -2201,7 +2221,8 @@ function utter(t, piano) {
 // Il punto in fondo evita che il telefono tagli l'ultima sillaba.
 function pezzi(t) {
   t = String(t || '').trim().replace(/(^|[^\p{L}])(\p{Lu}{2,})(?=[^\p{L}]|$)/gu, (m, a, w) => a + w.toLowerCase()); if (!t) return [];
-  if (!/\s/.test(t) && !/[«»]/.test(t)) return [{ t: t.toLowerCase() + '.', piano: true }];
+  // una parola sola si legge piano, come le parole da imparare; un'esclamazione («Brava!») no
+  if (!/\s/.test(t) && !/[«»]/.test(t) && !/[!?]$/.test(t)) return [{ t: t.toLowerCase() + '.', piano: true }];
   return t.split(/[«»]/).map((x, i) => ({ t: (i % 2 ? x.toLowerCase() : x).trim(), piano: i % 2 === 1 })).filter(x => /[\wàèéìòù]/i.test(x.t)).map(x => ({ ...x, t: /[.!?]$/.test(x.t) ? x.t : x.t.replace(/[:;,]$/, '') + '.' }));
 }
 let karaokeTok = 0;
@@ -2254,7 +2275,7 @@ async function festa(m, forte) {
     await parlaP(primo, u => { esulta(u, 1.25, .2); u.rate = Math.min(1.25, u.rate * 1.06); });
     if (resto && tok === festaTok) await parlaP(resto, u => { esulta(u, 1.12, .1); u.rate = Math.min(1.2, u.rate * 1.05); });
   }
-  if (tok !== festaTok) return;
+  if (tok !== festaTok || forte === null) return;   // null: solo la voce (la scuola media)
   await new Promise(r => setTimeout(r, 150));
   await suonoVittoria(forte);
 }
@@ -2586,7 +2607,11 @@ function judge(ok) {
     // i complimenti cambiano: si pesca a caso, mai uno dei tre detti per ultimi
     const vario = (k, L) => { const st = (vario.st = vario.st || {}), ult = st[k] || [], ok = L.filter(x => !ult.includes(x)), m = pick(ok.length ? ok : L); st[k] = [...ult, m].slice(-3); return m; };
     let p;   // i suoni partono solo dopo la voce: li fa festa()
-    if (sole) {
+    if (allaMedia(prof)) {   // alla media: niente stelle che volano ne' applausi, solo bravo o brava
+      const m = gx('Bravo!', 'Brava!');
+      toast(m, `+${gain} punti`, 'good', 1200);
+      p = festa(m, null);
+    } else if (sole) {
       const m = vario('sole', [`Incredibile${nm}! Hai vinto un sole! Sei ${gx('un fenomeno', 'una fenomena')}!`, `Un sole intero${nm}! Sei ${gx('un vero campione', 'una vera campionessa')}!`,
         `Dieci comete, un sole${nm}! Sei ${gx('leggendario', 'leggendaria')}!`, `Che impresa${nm}! Il sole è tuo!`]);
       toast(`${SUN_BIG}${m}`, `10 stelle comete: ${save.stelline / 200}º sole`, 'sun', 3600);
@@ -2658,7 +2683,7 @@ function finish() {
   const li = lvlInfo(save.xp);
   $('#rHero').innerHTML = heroSvg(run.game);
   show('result');
-  const title = st === 3 ? 'Fantastico!' : st === 2 ? gx('Bravissimo!', 'Bravissima!') : 'Bel lavoro!';
+  const title = allaMedia(prof) ? gx('Bravo!', 'Brava!') : st === 3 ? 'Fantastico!' : st === 2 ? gx('Bravissimo!', 'Bravissima!') : 'Bel lavoro!';
   $('#resTitle').textContent = title;
   $('#resStars').innerHTML = [1, 2, 3].map(i => `<span class="bstar ${i <= st ? 'on' : ''}" style="--d:${i * .25}s">${STAR}</span>`).join('');
   $('#resLine').innerHTML = `${firsts} su ${len} giuste al primo colpo · <b>+${run.stel} stelline</b> · <b>+${gain} punti</b>` + (st === 1 ? `<br>Ogni partita ti fa diventare ${gx('più bravo', 'più brava')}: riprova e vedrai!` : '');
@@ -2674,10 +2699,11 @@ function finish() {
   if (save.days[dk] === 3) news += `<div class="news"><span class="medal" style="width:48px;height:48px">${STAR}</span><span><b>Obiettivo di oggi raggiunto!</b> Tre partite giocate.</span></div>`;
   if (run.comete) news = `<div class="news"><span class="comets">${COMET_BIG.replace('class="ic"', 'class="ic comet-ic"').repeat(run.comete)}</span><span>Hai vinto <b>${run.comete === 1 ? 'una stella cometa' : run.comete + ' stelle comete'}</b>!</span></div>` + news;
   $('#resNews').innerHTML = news;
-  SND.win();
-  // il complimento finale con il nome, poi gli applausi forti (festa: prima la voce, poi il suono)
-  festa(`${title} ${prof.info.nome ? prof.info.nome + ', hai' : 'Hai'} finito la partita!`, true);
-  if (st >= 2 || li.lvl > before) confetti();
+  const media = allaMedia(prof);
+  if (!media) SND.win();
+  // il complimento finale con il nome, poi gli applausi forti (festa: prima la voce, poi il suono); alla media solo la voce
+  festa(media ? `${gx('Bravo', 'Brava')}${prof.info.nome ? ' ' + prof.info.nome : ''}, hai finito la partita.` : `${title} ${prof.info.nome ? prof.info.nome + ', hai' : 'Hai'} finito la partita!`, media ? null : true);
+  if ((st >= 2 || li.lvl > before) && !allaMedia(prof)) confetti();
   run = null;
 }
 
@@ -4448,8 +4474,9 @@ document.addEventListener('click', e => { if (e.target.closest('[data-aggiorna]'
 function applicaTesto() { document.documentElement.style.setProperty('--testo', String(TESTO[save.settings.testo] || TESTO.piu)); }
 function renderHome() {
   applicaMondo(); applicaTesto();
-  // alla scuola media le due porte si chiamano Italiano e Matematica
+  // alla scuola media le due porte si chiamano Italiano e Matematica, e la grafica e' da ragazzi
   const med = allaMedia(prof);
+  if (med) document.documentElement.dataset.eta = 'media'; else delete document.documentElement.dataset.eta;
   $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
   { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria' : 'Lettere o numeri'; }
   $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : 'Contare, conti e forme';
@@ -4579,7 +4606,8 @@ let draft = null, delArm = false;
 function openProfile(p) {
   draft = { id: p ? p.id : null, info: { ...(p ? p.info : newInfo()) }, persona: p ? (p.data.settings.persona || 'cartoon') : 'cartoon' };
   $('#profTitle').textContent = p ? 'Il mio profilo' : 'Nuovo giocatore';
-  $('#pfNome').value = draft.info.nome; $('#pfCognome').value = draft.info.cognome; $('#pfEta').value = draft.info.eta; $('#pfClasse').value = draft.info.classe;
+  $('#pfNome').value = draft.info.nome; $('#pfCognome').value = draft.info.cognome; $('#pfNascita').value = draft.info.nascita || '';
+  const sc = scuolaDi(draft.info.classe); $('#pfScuola').value = sc; classiPer(sc, ((draft.info.classe || '').match(/^(\d)/) || [])[1]); $('#pfMsg').hidden = true;
   $('#pfDel').hidden = !p || store.profiles.length < 2; delArm = false; $('#pfDel').textContent = 'Elimina questo profilo';
   paintDraft(); show('profilo');
 }
@@ -4590,8 +4618,9 @@ function paintDraft() {
   $('#pfVoices').innerHTML = persGrid(draft.persona);
 }
 ['Nome', 'Cognome'].forEach(f => $('#pf' + f).addEventListener('input', e => { draft.info[f.toLowerCase()] = e.target.value.trim(); if (f === 'Nome') paintDraft(); }));
-$('#pfEta').addEventListener('change', e => draft.info.eta = e.target.value);
-$('#pfClasse').addEventListener('change', e => draft.info.classe = e.target.value);
+$('#pfNascita').addEventListener('change', e => { draft.info.nascita = e.target.value; draft.info.eta = etaDa(e.target.value) || draft.info.eta; });
+$('#pfScuola').addEventListener('change', e => { classiPer(e.target.value, ''); draft.info.classe = classeDi(e.target.value, ''); });
+$('#pfClasse').addEventListener('change', e => { draft.info.classe = classeDi($('#pfScuola').value, e.target.value); });
 $('#pfGen').addEventListener('click', e => { const b = e.target.closest('[data-gen]'); if (b) { draft.info.genere = b.dataset.gen; paintDraft(); } });
 $('#pfVoices').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; draft.persona = b.dataset.p; draft.personaScelta = true; paintDraft(); const P = PERSONAS[b.dataset.p], old = save.settings.persona; save.settings.persona = b.dataset.p; say(`Ciao! Sono ${P.name}.`); save.settings.persona = old; });
 $('#pfNoPhoto').onclick = () => { draft.info.foto = ''; paintDraft(); };
@@ -4609,6 +4638,9 @@ $('#pfFile').addEventListener('change', e => {
   img.src = url; e.target.value = '';
 });
 $('#pfSave').onclick = () => {
+  // nome, data di nascita, scuola, classe e sesso servono tutti: dicono che giochi mostrare e come parlare
+  const manca = [!draft.info.nome && 'il nome', !draft.info.nascita && 'la data di nascita', !$('#pfScuola').value && 'la scuola', !draft.info.classe && 'la classe', !draft.info.genere && 'il sesso'].filter(Boolean);
+  if (manca.length) { msgOn('#pfMsg', 'Manca ' + manca.join(', ')); return; }
   let p = draft.id && store.profiles.find(x => x.id === draft.id);
   const nuovo = !p;
   if (!p) { p = { id: uid(), info: {}, data: clone(DEF) }; store.profiles.push(p); }
