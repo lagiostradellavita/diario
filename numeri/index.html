@@ -918,15 +918,14 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
         <p class="lost"><button class="linkbtn" type="button" id="lostPw">Password dimenticata?</button><button class="linkbtn" type="button" id="lostEm">Email dimenticata?</button></p>
       </form>
       <form class="form" data-panel="reg" id="fReg" hidden novalidate>
-        <p class="note" style="margin:0">Registrati e giochi subito: 30 giorni gratis, senza carta e senza aspettare email di conferma. Poi, per continuare, scegli un abbonamento sul sito.</p>
+        <p class="note" style="margin:0">Registrati: ti mandiamo per email una password provvisoria, entri e ne scegli una tua. 30 giorni gratis, senza carta. Poi, per continuare, scegli un abbonamento sul sito.</p>
         <label for="rgNome">Nome e cognome dell'adulto<input type="text" id="rgNome" autocomplete="name" maxlength="100"></label>
         <label for="rgEmail">Email<input type="text" id="rgEmail" inputmode="email" autocomplete="email"></label>
         <label for="rgTel">Telefono (facoltativo)<input type="text" id="rgTel" inputmode="tel" autocomplete="tel" maxlength="40"></label>
         <label for="rgMsg">Per chi è? (facoltativo)<input type="text" id="rgMsg" maxlength="300" placeholder="Per esempio: mamma di Giulia, classe 1ª A"></label>
-        <label for="rgPw">Scegli una password (almeno 8 caratteri)<input type="password" id="rgPw" autocomplete="new-password"></label>
         <label class="sw"><input type="checkbox" id="rgOk"> <span>Ho letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e, come genitore o chi ne fa le veci, acconsento che nomi, foto e risultati dei bambini siano salvati nell'archivio della cooperativa, solo per far funzionare i giochi. I dati non vengono dati a nessuno.</span></label>
         <p class="msg" id="rgMsgErr" hidden></p>
-        <button class="btn go" type="submit" style="font-size:1.4rem">Comincia la prova gratis</button>
+        <button class="btn go" type="submit" style="font-size:1.4rem">Mandami la password</button>
       </form>
     </div>
     <div class="proprieta"><img data-logo alt="La Giostra della Vita"><span>© La Giostra della Vita<br><small>Tutti i diritti riservati</small><br><small class="versione" data-versione></small></span></div>
@@ -952,6 +951,19 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
       <label for="newPw2">Riscrivila<input type="password" id="newPw2" autocomplete="new-password"></label>
       <p class="msg" id="newMsg" hidden></p>
       <button class="btn go" type="submit">Salva la password</button>
+    </form>
+  </section>
+
+  <section id="pwnuova" hidden>
+    <form class="form privbox" id="fPwNuova" novalidate>
+      <h1 id="pnTit">Scegli la tua password</h1>
+      <p id="pnTxt">Sei entrato con la password provvisoria. Adesso scegline una tua: servirà per entrare da qualsiasi telefono, tablet o computer.</p>
+      <p class="note" id="pnTemp" hidden></p>
+      <label for="pnAtt" id="pnAttL">Password attuale<input type="password" id="pnAtt" autocomplete="current-password"></label>
+      <label for="pnNuova">Nuova password (almeno 8 caratteri)<input type="password" id="pnNuova" autocomplete="new-password"></label>
+      <label for="pnRip">Scrivila di nuovo<input type="password" id="pnRip" autocomplete="new-password"></label>
+      <p class="msg" id="pnMsg" hidden></p>
+      <div class="row"><button class="btn go" type="submit">Salva la password</button><button class="btn" type="button" id="pnOut">Esci</button></div>
     </form>
   </section>
 
@@ -1118,7 +1130,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 19:52';
+const APP_VERSIONE = '2026-11-28 20:36';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2077,6 +2089,35 @@ function chiediPrivacy(v) {
     $('#pvOut').onclick = () => logout();
   });
 }
+// la password provvisoria (arrivata per email, o data dall'amministratore) si cambia al primo ingresso;
+// la stessa schermata serve da «Per i grandi» per cambiarla quando si vuole
+let ultimaPw = '', pwTemp = '';
+function chiediPassword(obbligata) {
+  const sa = obbligata && ultimaPw;   // appena entrato: la password attuale la so gia'
+  $('#pnAttL').hidden = !!sa; $('#pnAtt').value = ''; $('#pnNuova').value = ''; $('#pnRip').value = ''; $('#pnMsg').hidden = true;
+  $('#pnTit').textContent = obbligata ? 'Scegli la tua password' : 'Cambia la password';
+  $('#pnTxt').textContent = obbligata ? 'Sei entrato con la password provvisoria. Adesso scegline una tua: servirà per entrare da qualsiasi telefono, tablet o computer.' : 'Scrivi quella che usi adesso e poi quella nuova.';
+  $('#pnTemp').hidden = !pwTemp; $('#pnTemp').textContent = pwTemp ? `L'email con la password non è partita: la tua password provvisoria è «${pwTemp}». Scegline subito una tua.` : '';
+  $('#pnOut').textContent = obbligata ? 'Esci' : 'Annulla';
+  show('pwnuova');
+  return new Promise(ok => {
+    $('#fPwNuova').onsubmit = async e => {
+      e.preventDefault();
+      const attuale = sa ? ultimaPw : $('#pnAtt').value, nuova = $('#pnNuova').value;
+      if (!attuale) return msgOn('#pnMsg', 'Scrivi la password attuale');
+      if (nuova.length < 8) return msgOn('#pnMsg', 'La nuova password deve avere almeno 8 caratteri');
+      if (nuova !== $('#pnRip').value) return msgOn('#pnMsg', 'Le due password nuove non sono uguali');
+      if (nuova === attuale) return msgOn('#pnMsg', 'Scegli una password diversa da quella provvisoria');
+      msgOn('#pnMsg', 'Invio...');
+      try {
+        await api('/giochi/cambia-password', { method: 'POST', body: JSON.stringify({ attuale, nuova }) });
+        ultimaPw = pwTemp = ''; if (ME) ME.deve_cambiare = false;
+        toast('Password salvata', 'Da adesso entri con quella nuova', 'help', 2600); ok(true);
+      } catch (x) { msgOn('#pnMsg', x.status ? x.message : 'Non riesco a collegarmi: controlla internet e riprova'); }
+    };
+    $('#pnOut').onclick = () => { if (obbligata) logout(); else { show('grandi'); ok(false); } };
+  });
+}
 async function boot() {
   if (!API_BASE) return startApp();
   if (recCode) return openRec('nuova');
@@ -2091,6 +2132,7 @@ async function boot() {
     if (me.stato === 'scaduto') return attesa('scaduto', me);
     if (me.stato !== 'attivo') return attesa(me.stato === 'bloccato' ? 'bloccato' : 'in_attesa');
     if (me.privacy_corrente && me.privacy !== me.privacy_corrente) await chiediPrivacy(me.privacy_corrente);
+    if (me.deve_cambiare) await chiediPassword(true);
     const gg = giorniMancanti(me.scadenza);
     if (gg !== null && gg <= 5) setTimeout(() => toast(me.piano === 'prova' ? `La prova gratuita finisce tra ${gg} ${gg === 1 ? 'giorno' : 'giorni'}` : `L'abbonamento scade tra ${gg} ${gg === 1 ? 'giorno' : 'giorni'}`, 'Per continuare: Per i grandi → Abbonamento', 'help', 3200), 1500);
     const d = await api('/giochi/dati');
@@ -4590,7 +4632,7 @@ $('#playerGrid').addEventListener('click', e => {
 // il pulsante con l'altoparlante la ripete. L'iPhone non parla prima di un tocco: si aspetta quello.
 var guidaDetta = {}, guidaInAttesa = null;
 function guidaTesto(k) {
-  if (k === 'accesso') return "Ciao! Questa è Leggo e Conto: tanti giochi per imparare a leggere e a contare. Per cominciare, un grande scrive la sua email e la sua password, e tocca Entra. Se non avete ancora l'accesso, toccate: Chiedi l'accesso.";
+  if (k === 'accesso') return "Ciao! Questa è Leggo e Conto: tanti giochi per imparare a leggere e a contare. Per cominciare, un grande scrive la sua email e la sua password, e tocca Entra. Se non avete ancora l'accesso, toccate: Prova gratis 30 giorni, e vi mandiamo per email una password provvisoria.";
   if (k === 'mondo') return `Dove vuoi giocare${prof.info.nome ? ', ' + prof.info.nome : ''}? Con i dinosauri, nello spazio, con gli eroi dei cartoni, con gli animali, con le bambole o con le cantanti del kei pop? Tocca il tuo mondo.`;
   if (k === 'who') return 'Ciao! Chi gioca oggi? Tocca la tua foto. Se sei nuovo, tocca Aggiungi.';
   if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare ${allaMedia(prof) ? "con l'italiano, l'aritmetica o la geometria" : 'con le lettere o con i numeri'}. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
@@ -4714,7 +4756,7 @@ function renderGrandi() {
   $('#grVoce').innerHTML = `<span class="vb-ic">${persSvg(save.settings.persona in PERSONAS ? save.settings.persona : 'cartoon')}</span><span><b>${persona().name}</b><small>Tocca per cambiare voce e velocità</small></span>`; $('#mondoTit').textContent = `Ambientazione di ${prof.info.nome || 'questo giocatore'}`;
   if (API_BASE && token) {
     $('#accountBox').hidden = false;
-    $('#accountBox').innerHTML = '<b>Account e abbonamento</b><span id="accWho">Collegato</span><span id="accPiano" class="accpiano"></span><div id="accDisp" class="accdisp"></div><a class="btn go" id="accShop" hidden target="_blank" rel="noopener">Abbonati sul sito</a><button class="btn" type="button" id="accOut">Esci da questo account</button>';
+    $('#accountBox').innerHTML = '<b>Account e abbonamento</b><span id="accWho">Collegato</span><span id="accPiano" class="accpiano"></span><div id="accDisp" class="accdisp"></div><a class="btn go" id="accShop" hidden target="_blank" rel="noopener">Abbonati sul sito</a><button class="btn" type="button" id="accPw">Cambia la password</button><button class="btn" type="button" id="accOut">Esci da questo account</button>';
     api('/giochi/io').then(m => {
       ME = m; NEGOZIO = m.negozio || NEGOZIO;
       $('#accWho').textContent = `${m.nome || ''} · ${m.email}`;
@@ -4725,6 +4767,7 @@ function renderGrandi() {
       $('#pvQuando').textContent = m.privacy_il ? `Informativa accettata il ${dataIt(m.privacy_il)}.` : '';
     }).catch(() => {});
     $('#accOut').onclick = () => { syncNow(); logout(); };
+    $('#accPw').onclick = () => chiediPassword(false);
   }
   $('#pvScarica').hidden = $('#pvCancella').hidden = !(API_BASE && token);
   $('#pvEsito').hidden = true; cancArm = false; $('#pvCancella').textContent = "Cancella l'account";
@@ -4849,7 +4892,7 @@ async function entra(scollega) {
   msgOn('#inMsg', 'Controllo...'); pazienza('#inMsg'); $('#troppi').hidden = true;
   try {
     const r = await api('/giochi/entra', { method: 'POST', body: JSON.stringify({ email, password, dispositivo: navigator.userAgent.slice(0, 180), codice: DISP, nome_dispositivo: NOME_DISP, scollega: scollega || null }) });
-    setToken(r.access_token); msgOn('#inMsg', ''); $('#inPw').value = ''; boot();
+    setToken(r.access_token); msgOn('#inMsg', ''); ultimaPw = password; $('#inPw').value = ''; boot();
   } catch (x) {
     if (x.dati && x.dati.codice === 'troppi_dispositivi') {
       // troppi dispositivi: si sceglie quale scollegare, poi si entra da qui
@@ -4864,17 +4907,21 @@ $('#fIn').addEventListener('submit', e => { e.preventDefault(); entra(); });
 $('#troppi').addEventListener('click', e => { const b = e.target.closest('[data-scollega]'); if (b) entra(b.dataset.scollega); });
 $('#fReg').addEventListener('submit', async e => {
   e.preventDefault();
-  const b = { nome: $('#rgNome').value.trim(), email: $('#rgEmail').value.trim(), telefono: $('#rgTel').value.trim(), messaggio: $('#rgMsg').value.trim(), password: $('#rgPw').value, codice: DISP, nome_dispositivo: NOME_DISP, privacy: PRIVACY_V };
+  const b = { nome: $('#rgNome').value.trim(), email: $('#rgEmail').value.trim(), telefono: $('#rgTel').value.trim(), messaggio: $('#rgMsg').value.trim(), codice: DISP, nome_dispositivo: NOME_DISP, privacy: PRIVACY_V };
   if (b.nome.length < 2) return msgOn('#rgMsgErr', 'Scrivi nome e cognome');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) return msgOn('#rgMsgErr', "Controlla l'indirizzo email");
-  if (b.password.length < 8) return msgOn('#rgMsgErr', 'La password deve avere almeno 8 caratteri');
   if (!$('#rgOk').checked) return msgOn('#rgMsgErr', "Per continuare bisogna leggere l'informativa e mettere la spunta qui sopra");
   const invia = $('#fReg button[type=submit]'); if (invia.disabled) return;
   msgOn('#rgMsgErr', 'Invio...'); pazienza('#rgMsgErr'); invia.disabled = true;
   try {
-    const r = await api('/giochi/registrati', { method: 'POST', body: JSON.stringify(b) }).finally(() => { invia.disabled = false; }); setToken(r.access_token); msgOn('#rgMsgErr', '');
+    const r = await api('/giochi/registrati', { method: 'POST', body: JSON.stringify(b) }).finally(() => { invia.disabled = false; }); msgOn('#rgMsgErr', '');
+    if (r.inviata) {   // la password e' nella posta: si entra dal modulo «Entra»
+      $('#accesso [data-tab="in"]').click(); $('#inEmail').value = r.email || b.email; $('#inPw').value = '';
+      return msgOn('#inMsg', `Fatto! Ti abbiamo mandato la password provvisoria a ${r.email || b.email}. Controlla la posta (guarda anche nello spam) e scrivila qui sotto.`);
+    }
+    setToken(r.access_token); if (r.password) ultimaPw = pwTemp = r.password;
     await boot();
-    if (r.piano === 'prova' && r.scadenza) toast('Benvenuti! La prova gratuita è attiva', `fino al ${dataIt(r.scadenza)}. Non serve aspettare nessuna email: si gioca subito`, 'help', 4200);
+    if (r.piano === 'prova' && r.scadenza) toast('Benvenuti! La prova gratuita è attiva', `fino al ${dataIt(r.scadenza)}`, 'help', 4200);
   }
   catch (x) { msgOn('#rgMsgErr', x.status ? x.message : 'Non riesco a collegarmi: controlla internet e riprova'); }
 });
