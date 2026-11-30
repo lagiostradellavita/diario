@@ -116,7 +116,7 @@ mark.parola{background:#FFE08A;border-radius:4px;padding:0 .15em}.buco{display:i
 :root[data-theme="dark"][data-gen="m"]{--bg:#0E1C27;--dot:#16303F;--band1:#1D5F86;--bandm:#1A7FB8;--band2:#1567A6;--grid:#132633;--rule:#132633}
 :root[data-theme="dark"][data-gen="f"]{--bg:#2A0F20;--dot:#40172F;--band1:#8A1F66;--bandm:#B0237E;--band2:#8A1468;--grid:#33142A;--rule:#33142A}
 /* quaderno a quadretti per la matematica, a righe per la lettura */
-:root[data-cat="mat"] body,:root[data-cat="geo"] body{background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:28px 28px}
+:root[data-cat="mat"] body,:root[data-cat="geo"] body,:root[data-cat="sci"] body{background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);background-size:28px 28px}
 :root[data-cat="let"] body{background-image:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 33px,transparent 33px),linear-gradient(transparent 34px,var(--rule) 34px,var(--rule) 36px);background-size:100% 100%,100% 36px}
 :root[data-hero] body{background-color:color-mix(in srgb,var(--sun) 42%,var(--bg))}
 :root[data-hero] .stage{background:color-mix(in srgb,var(--sun) 12%,var(--paper))}
@@ -434,6 +434,16 @@ h2{font-size:1.6rem}
 @keyframes hop{to{transform:translateY(-8px)}}
 .cat-let{background-color:#FFB37A!important;background-image:linear-gradient(transparent 30px,rgba(30,24,56,.06) 30px,rgba(30,24,56,.06) 32px)!important}
 .cat-geo{background-color:#A8E0B2!important;background-image:linear-gradient(rgba(30,24,56,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,24,56,.05) 1.5px,transparent 1.5px)!important;background-size:22px 22px!important}
+.cat-sci{background-color:#A9D8F5!important;background-image:radial-gradient(rgba(30,24,56,.07) 2px,transparent 2px)!important;background-size:20px 20px!important}
+/* il programma: l'argomento del momento davanti, quello che verra' piu' in la' spento */
+.prog{display:inline-block;align-self:flex-start;font-family:var(--f-body);font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;margin-bottom:3px}
+.prog-adesso{background:#1E6B3A;color:#fff}.prog-fatto{background:#E6ECF3;color:#33445A}.prog-dopo{background:#F1F1F1;color:#5A5A5A}
+.gcard.st-dopo{opacity:.62}
+.prog-ora{margin:8px 0 0;font-size:1rem;line-height:1.35;background:#E8F5EC;border-left:4px solid #1E6B3A;padding:6px 10px;border-radius:8px}
+.chip small{font-size:.78em;font-weight:400}.chip.st-adesso{box-shadow:inset 0 0 0 2px #1E6B3A}
+/* sul telefono il testo va a capo dentro le caselle invece di uscirne */
+.opt,.chip,.gc-txt b,.gc-txt small,#qText,#qSub{overflow-wrap:break-word;word-break:normal;white-space:normal}
+.opts-testo .opt{text-align:left}
 .cat-mat{background-color:#FFE066!important;background-image:linear-gradient(rgba(30,24,56,.05) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(30,24,56,.05) 1.5px,transparent 1.5px)!important}
 .cat .cat-name,.cat .cat-desc{color:#1E1838}
 .cat-art svg{width:4.667rem;height:auto}
@@ -690,7 +700,7 @@ h2{font-size:1.75rem}
 :root[data-gen="m"]{--band1:#E6F6FF;--bandm:#CDEDFF;--band2:#AEDFFF}
 :root[data-gen="f"]{--band1:#FFE9F6;--bandm:#FFD3EE;--band2:#FFB5DE}
 body{background-image:none!important;background-color:var(--bg)!important;min-height:100vh}
-:root[data-cat="mat"] body,:root[data-cat="geo"] body{background-image:linear-gradient(#DDEAF6 1.5px,transparent 1.5px),linear-gradient(90deg,#DDEAF6 1.5px,transparent 1.5px)!important;background-size:28px 28px!important}
+:root[data-cat="mat"] body,:root[data-cat="geo"] body,:root[data-cat="sci"] body{background-image:linear-gradient(#DDEAF6 1.5px,transparent 1.5px),linear-gradient(90deg,#DDEAF6 1.5px,transparent 1.5px)!important;background-size:28px 28px!important}
 :root[data-cat="let"] body{background-image:linear-gradient(90deg,transparent 22px,#FFD6E7 22px,#FFD6E7 24px,transparent 24px),linear-gradient(transparent 34px,#DDEAF6 34px,#DDEAF6 36px)!important;background-size:100% 100%,100% 36px!important}
 #scena{position:fixed;left:0;right:0;bottom:0;height:7.222rem;pointer-events:none;z-index:0;opacity:.5}
 #scena svg{width:100%;height:100%;display:block}
@@ -811,6 +821,8 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 .diritti p{margin:6px 0 0;font-size:1.05rem}
 @media (max-width:560px){.diritti{flex-direction:column;align-items:center;text-align:center}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-eta="media"] #cat .gamehead{max-height:none}:root[data-eta="media"] #cat .gamehead p{font-size:1.15rem}
+@media (max-width:480px){:root[data-eta="media"] .opts .opt{font-size:clamp(1rem,5vw,1.6rem)!important;padding:10px 4px!important}:root[data-eta="media"] .opts .fr-n{white-space:nowrap}.opts.opts-num .opt{font-size:clamp(1rem,5vw,1.6rem)!important;padding:10px 4px!important;overflow-wrap:normal}.opts.opts-num .fr-n{white-space:nowrap}.opts.opts-testo .opt{font-size:1.12rem!important;padding:12px 12px!important;line-height:1.3!important}:root[data-eta="media"] #qText{font-size:1.3rem!important;line-height:1.35!important}}
 </style>
 
 <div id="scena" aria-hidden="true"></div>
@@ -839,6 +851,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
     <div class="cats" style="margin-top:16px">
       <button class="cat cat-let" data-cat="let"><span class="cat-art" id="artLet"></span><span class="cat-name">Lettere</span><span class="cat-desc">Leggere, sillabe, parole e frasi</span></button>
       <button class="cat cat-mat" data-cat="mat"><span class="cat-art" id="artMat"></span><span class="cat-name">Numeri</span><span class="cat-desc">Contare, conti e forme</span></button>
+      <button class="cat cat-sci" data-cat="sci" hidden><span class="cat-art" id="artSci"></span><span class="cat-name">Scienze</span><span class="cat-desc">Metodo scientifico, materia, calore e temperatura</span></button>
       <button class="cat cat-geo" data-cat="geo" hidden><span class="cat-art" id="artGeo"></span><span class="cat-name">Geometria</span><span class="cat-desc">Misure, punti e rette, angoli, triangoli</span></button>
     </div>
   </section>
@@ -867,6 +880,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
   <section id="cat" hidden>
     <div class="top"><button class="btn icon" id="catBack" aria-label="Torna ai giochi"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><h1 id="catTitle"></h1></div>
     <div class="gamehead" id="gameHead"></div>
+    <p class="prog-ora" id="progOra" hidden></p>
     <h2>Difficoltà</h2>
     <div class="diffs" id="diffBtns"></div>
     <button class="btn go play" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Gioca!</button>
@@ -1131,7 +1145,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-30 14:18';
+const APP_VERSIONE = '2026-11-30 17:29';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1230,7 +1244,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, scienze: { name: 'Lia', art: OWL }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1929,7 +1943,7 @@ function decisi(svg) {
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
 // un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
-const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc' };
+const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc', scienze: 'sillabe' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
 Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
 const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
@@ -2554,7 +2568,28 @@ const GAMES = {
   ortografia: { cat: 'let', media: true, name: "L'Ortografia di Gaia", desc: 'Accenti, acca e apostrofi',
     types: [['spazi', 'Completa la frase'], ['parole', 'Come si scrive?']],
     diffs: ['Facile', 'Medio', 'Difficile'] },
+  scienze: { cat: 'sci', media: true, name: 'Le Scienze di Lia', desc: 'Metodo scientifico, grandezze, materia, calore e temperatura',
+    types: [['metodo', 'Il metodo scientifico'], ['grandezze', 'Massa, peso, volume e densità'], ['materia', 'La materia e i suoi stati'], ['calore', 'Calore e temperatura']],
+    diffs: ['Le basi', 'Medio', 'Con i calcoli'] },
 };
+// IL PROGRAMMA DI PRIMA MEDIA, mese per mese (da quando a quando si fa in classe, di solito).
+// Ogni scuola ha il suo ordine: questo e' quello piu' comune. Serve a mettere davanti
+// l'argomento del momento e a dire che cosa verra' piu' avanti, senza toglierlo.
+const PROGRAMMA = {
+  ortografia: [9, 10], grammatica: [10, 1], verbi: [1, 4],
+  insiemi: [9, 9], numeri: [9, 11], potenze: [11, 12], divisibilita: [12, 1], grafici: [1, 2], frazioni: [2, 5],
+  misure: [9, 10], geometria: [10, 11], angoli: [11, 1], figure: [1, 4],
+  scienze: [9, 1], 'scienze:metodo': [9, 9], 'scienze:grandezze': [10, 10], 'scienze:materia': [11, 11], 'scienze:calore': [12, 1],
+};
+const MESI_NOMI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const meseScuola = m => (m - 9 + 12) % 12;     // settembre = 0
+function statoProgramma(k) {
+  const r = PROGRAMMA[k]; if (!r) return '';
+  const n = meseScuola(new Date().getMonth() + 1);
+  return n < meseScuola(r[0]) ? 'dopo' : n > meseScuola(r[1]) ? 'fatto' : 'adesso';
+}
+const etichettaProgramma = k => { const st = statoProgramma(k), r = PROGRAMMA[k];
+  return st === 'adesso' ? 'In classe adesso' : st === 'dopo' ? `Più avanti (da ${MESI_NOMI[r[0] - 1]})` : st === 'fatto' ? 'Già fatto: da ripassare' : ''; };
 const DIFF = ['Facile', 'Medio', 'Difficile'];
 const ART = {
   sillabe: `<svg viewBox="0 0 200 56" aria-hidden="true"><text x="100" y="45" text-anchor="middle" class="lab" style="font-size:44px"><tspan style="fill:var(--sy1)">CA</tspan><tspan style="fill:var(--ink)">-</tspan><tspan style="fill:var(--sy2)">SA</tspan></text></svg>`,
@@ -2572,12 +2607,18 @@ function startRound() {
   if (!GAMES[save.last.game]) save.last.game = 'frasi';
   const g = save.last.game, d = save.last.diff;
   const all = GAMES[g].types.map(t => t[0]);
-  const types = (save.last.types[g] || all).filter(t => all.includes(t));
+  const types = (save.last.types[g] || tipiDiPartenza(g)).filter(t => all.includes(t));
   run = { stel: 0, comete: 0, game: g, diff: d, types: types.length ? types : all, len: +save.settings.len || 10, i: 0, res: [], pts: 0, streak: 0, recent: recentiDi(g, d), bag: [], q: null, attempts: 0, locked: false, keys: null };
   $('#pHero').innerHTML = heroSvg(g); document.documentElement.dataset.hero = g; save.last.cat = GAMES[g].cat;
   show('game'); nextQ();
 }
-function pickType() { if (!run.bag.length) run.bag = shuffle(run.types.concat(run.types)); return run.bag.pop(); }
+// l'argomento che si sta facendo in classe esce piu' spesso (il doppio degli altri)
+function pickType() {
+  if (!run.bag.length) run.bag = shuffle(run.types.flatMap(t => statoProgramma(run.game + ':' + t) === 'adesso' ? [t, t, t, t] : [t, t]));
+  return run.bag.pop();
+}
+// di partenza si scelgono gli argomenti gia' fatti in classe e quello del momento, non quelli che verranno
+function tipiDiPartenza(g) { const t = GAMES[g].types.map(x => x[0]), ok = t.filter(k => statoProgramma(g + ':' + k) !== 'dopo'); return ok.length ? ok : t; }
 // le domande gia' fatte: si ricordano le ultime 30 scelte (parole, numeri, forme, frasi) per
 // gioco, difficolta' e bambino, anche fra una partita e l'altra e dopo aver chiuso l'app. Con 5
 // e azzerate a ogni partita, una domanda su quattro tornava nella stessa partita da 10
@@ -2605,6 +2646,7 @@ function makeQ(g, d, type) {
   if (g === 'grammatica') return ({ parte: iParte, trova: iTrova, nomi: iNomi })[type](d);
   if (g === 'verbi') return ({ tempo: iTempo, persona: iPersona, coniug: iConiug })[type](d);
   if (g === 'ortografia') return ({ spazi: oSpazi, parole: oParole })[type](d);
+  if (g === 'scienze') return scDomanda(type, d);
   if (g === 'frazioni') return ({ parte: qFrParte, volte: qFrVolte, dellafraz: qFrDellaFraz, dellevolte: qFrDelleVolte, inverso: qFrInverso })[type](d);
   if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione })[type](d);
   if (g === 'lettere') return ({ iniziale: qIniziale, vocale: qVocale, maiusc: qMaiusc, suono: qSuono })[type](d);
@@ -3905,7 +3947,7 @@ function qScelta(c) {
   const voci = shuffle([giusta, ...sb]).map(v => ({ k: v, html: c.formato ? c.formato(v) : v }));
   let op;
   return Q({ text: c.text, html: c.html, say: c.say,
-    mount(st, ct) { st.innerHTML = c.fig || ''; st.hidden = !c.fig; op = scelteUI(ct, voci, giusta); ct.firstElementChild.classList.add(c.parole ? 'opts-testo' : 'opts-num'); },
+    mount(st, ct) { st.innerHTML = c.fig || ''; st.hidden = !c.fig; op = scelteUI(ct, voci, giusta); const lunghe = voci.some(v => String(v.html).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').length > 8); ct.firstElementChild.classList.add(c.parole || lunghe ? 'opts-testo' : 'opts-num'); },
     reveal() { op.reveal(); } });
 }
 const cm = v => `<span class="fr-n">${v}<small>&nbsp;cm</small></span>`;
@@ -4365,6 +4407,103 @@ function msSI(d) {
     return { chiave: `si${gr}`, text: `Nel Sistema Internazionale, l'unità di misura della ${gr} è:`, say: `Nel Sistema Internazionale, qual è l'unità di misura della ${gr}?`, giusta: u, sbagliate: shuffle(SI.map(x => x[1]).filter(x => x !== u)).concat(['grammo', 'ora']), parole: true };
   }));
 }
+// ---- scienze di prima media: le domande per argomento. [livello minimo, domanda, giusta, sbagliate]
+const SCIENZE = {
+  metodo: [
+    [0, 'Qual è la prima fase del metodo scientifico?', "L'osservazione", ["L'esperimento", 'La conclusione', "L'ipotesi"]],
+    [0, 'Una possibile spiegazione di un fenomeno, da verificare con un esperimento, si chiama:', 'Ipotesi', ['Legge', 'Osservazione', 'Misura']],
+    [0, 'Chi è considerato il padre del metodo scientifico?', 'Galileo Galilei', ['Isaac Newton', 'Leonardo da Vinci', 'Albert Einstein']],
+    [0, "Dopo aver formulato l'ipotesi, che cosa si fa?", "Si verifica con un esperimento", ['Si scrive la conclusione', 'Si cambia argomento', "Si ripete l'osservazione"]],
+    [0, 'I dati raccolti in un esperimento si possono ordinare in:', 'Tabelle e grafici', ['Poesie', 'Disegni a mano libera', 'Elenchi a caso']],
+    [0, 'Il metodo scientifico si chiama anche metodo:', 'Sperimentale', ['Fantastico', 'Casuale', 'Storico']],
+    [1, "Se l'esperimento non conferma l'ipotesi, che cosa si fa?", "Si formula una nuova ipotesi", ["Si dice che l'esperimento è sbagliato", 'Si cambiano i dati', 'Ci si ferma']],
+    [1, 'Qual è l\'ordine giusto delle fasi?', 'Osservazione, ipotesi, esperimento, conclusione', ['Ipotesi, osservazione, conclusione, esperimento', 'Esperimento, ipotesi, osservazione, conclusione', 'Conclusione, esperimento, ipotesi, osservazione']],
+    [1, "Un'ipotesi confermata da molti esperimenti può diventare:", 'Una legge o una teoria', ['Un\'opinione', 'Un\'osservazione', 'Un errore']],
+    [1, 'Perché un esperimento deve poter essere ripetuto da altri?', 'Per controllare che il risultato sia sempre lo stesso', ['Per farlo durare di più', 'Per cambiare il risultato', 'Non serve ripeterlo']],
+    [2, 'In un esperimento si cambia una cosa sola alla volta. Come si chiama ciò che si cambia?', 'La variabile', ['La costante', 'La conclusione', 'Il campione']],
+    [2, 'Una misura che si ottiene da un calcolo con altre misure (per esempio la densità) è una misura:', 'Indiretta', ['Diretta', 'Sbagliata', 'Fondamentale']],
+  ],
+  grandezze: [
+    [0, 'La massa è:', 'La quantità di materia di un corpo', ['La forza con cui la Terra attira un corpo', 'Lo spazio occupato da un corpo', 'Quanto è caldo un corpo']],
+    [0, 'Il peso è:', 'La forza con cui la Terra attira un corpo', ['La quantità di materia di un corpo', 'Lo spazio occupato da un corpo', 'La temperatura di un corpo']],
+    [0, 'Il volume è:', 'Lo spazio occupato da un corpo', ['La quantità di materia di un corpo', 'La forza di gravità', 'La lunghezza di un corpo']],
+    [0, 'Con quale strumento si misura la massa?', 'La bilancia a due piatti', ['Il dinamometro', 'Il termometro', 'Il cilindro graduato']],
+    [0, 'Con quale strumento si misura il peso?', 'Il dinamometro', ['La bilancia a due piatti', 'Il righello', 'Il cronometro']],
+    [0, "Con quale strumento si misura il volume di un liquido?", 'Il cilindro graduato', ['Il dinamometro', 'La bilancia', 'Il termometro']],
+    [0, 'Nel Sistema Internazionale la massa si misura in:', 'Chilogrammi (kg)', ['Newton (N)', 'Litri (L)', 'Gradi (°C)']],
+    [1, 'Nel Sistema Internazionale il peso si misura in:', 'Newton (N)', ['Chilogrammi (kg)', 'Metri (m)', 'Joule (J)']],
+    [1, 'Un astronauta va sulla Luna. Che cosa succede alla sua massa e al suo peso?', 'La massa resta uguale, il peso diminuisce', ['Diminuiscono tutti e due', 'La massa diminuisce, il peso resta uguale', 'Restano uguali tutti e due']],
+    [1, 'La densità di un corpo si calcola così:', 'Massa : volume', ['Volume : massa', 'Massa × volume', 'Peso − massa']],
+    [1, '1 litro è uguale a:', '1 dm³', ['1 m³', '1 cm³', '10 cm³']],
+    [1, '1 millilitro è uguale a:', '1 cm³', ['1 dm³', '1 m³', '10 cm³']],
+    [1, 'Quale di queste è una grandezza derivata?', 'Il volume', ['La massa', 'La lunghezza', 'Il tempo']],
+    [1, 'Un corpo galleggia nell\'acqua se la sua densità è:', "Minore di quella dell'acqua", ["Maggiore di quella dell'acqua", "Uguale a zero", 'Uguale al suo peso']],
+    [2, 'Per misurare il volume di un sasso si usa un cilindro con acqua. È una misura:', 'Indiretta, per differenza', ['Diretta', 'Impossibile', 'Fatta con la bilancia']],
+    [2, "La densità dell'acqua è circa:", '1 g/cm³', ['10 g/cm³', '0,1 g/cm³', '100 g/cm³']],
+  ],
+  materia: [
+    [0, 'La materia è:', 'Tutto ciò che ha una massa e occupa uno spazio', ['Solo ciò che si può toccare', 'Solo i corpi solidi', 'Solo ciò che è vivo']],
+    [0, 'Quali sono i tre stati della materia?', 'Solido, liquido, aeriforme', ['Caldo, tiepido, freddo', 'Duro, morbido, liquido', 'Leggero, pesante, gassoso']],
+    [0, 'Un solido ha:', 'Forma e volume propri', ['Volume proprio ma forma del recipiente', 'Né forma né volume propri', 'Solo forma propria']],
+    [0, 'Un liquido ha:', 'Volume proprio, ma prende la forma del recipiente', ['Forma e volume propri', 'Né forma né volume propri', 'Forma propria ma volume variabile']],
+    [0, 'Un aeriforme (gas) ha:', 'Né forma né volume propri', ['Forma e volume propri', 'Solo volume proprio', 'Solo forma propria']],
+    [0, 'In che stato si trova l\'olio a temperatura ambiente?', 'Liquido', ['Solido', 'Aeriforme', 'Nessuno']],
+    [0, 'In che stato si trova il vapore acqueo?', 'Aeriforme', ['Liquido', 'Solido', 'Nessuno']],
+    [0, 'In che stato si trova un cubetto di ghiaccio?', 'Solido', ['Liquido', 'Aeriforme', 'Nessuno']],
+    [1, 'Nei solidi le particelle sono:', 'Vicine, ordinate, e vibrano sul posto', ['Lontane e libere di muoversi', 'Vicine ma scorrono le une sulle altre', 'Ferme e lontane']],
+    [1, 'Nei gas le particelle sono:', 'Lontane e si muovono liberamente', ['Vicine e ordinate', 'Ferme', 'Attaccate le une alle altre']],
+    [1, 'Quale stato della materia si può comprimere facilmente?', 'Aeriforme', ['Solido', 'Liquido', 'Nessuno']],
+    [1, "L'acqua salata è:", 'Un miscuglio omogeneo (una soluzione)', ['Una sostanza pura', 'Un miscuglio eterogeneo', 'Un solido']],
+    [1, 'Acqua e sabbia formano:', 'Un miscuglio eterogeneo', ['Un miscuglio omogeneo', 'Una sostanza pura', 'Una soluzione']],
+    [2, 'Come si separa la sabbia dall\'acqua?', 'Con la filtrazione', ["Con l'evaporazione", 'Con la calamita', 'Non si può']],
+    [2, 'Come si recupera il sale sciolto nell\'acqua?', "Con l'evaporazione", ['Con la filtrazione', 'Con la calamita', 'Con la decantazione']],
+    [2, 'Come si separa la limatura di ferro dalla sabbia?', 'Con una calamita', ['Con la filtrazione', "Con l'evaporazione", 'Con il setaccio']],
+  ],
+  calore: [
+    [0, 'Con quale strumento si misura la temperatura?', 'Il termometro', ['Il dinamometro', 'Il barometro', 'Il cronometro']],
+    [0, 'Il calore passa sempre:', 'Dal corpo più caldo a quello più freddo', ['Dal corpo più freddo a quello più caldo', 'Dal più grande al più piccolo', 'Dal più pesante al più leggero']],
+    [0, 'Nella scala Celsius, a quale temperatura il ghiaccio fonde?', '0 °C', ['100 °C', '10 °C', '−10 °C']],
+    [0, "Nella scala Celsius, a quale temperatura bolle l'acqua (al livello del mare)?", '100 °C', ['0 °C', '50 °C', '212 °C']],
+    [0, 'Il passaggio da solido a liquido si chiama:', 'Fusione', ['Solidificazione', 'Evaporazione', 'Condensazione']],
+    [0, 'Il passaggio da liquido a solido si chiama:', 'Solidificazione', ['Fusione', 'Sublimazione', 'Evaporazione']],
+    [0, 'Il passaggio da liquido ad aeriforme si chiama:', 'Evaporazione', ['Condensazione', 'Fusione', 'Brinamento']],
+    [0, 'Il passaggio da aeriforme a liquido si chiama:', 'Condensazione', ['Evaporazione', 'Fusione', 'Sublimazione']],
+    [0, 'La temperatura normale del corpo umano è circa:', '37 °C', ['30 °C', '42 °C', '100 °C']],
+    [1, 'Calore e temperatura sono:', 'Due grandezze diverse', ['La stessa cosa', 'Due unità di misura', 'Due strumenti']],
+    [1, 'La temperatura indica:', 'Quanto si agitano le particelle di un corpo', ['Quanta energia passa da un corpo a un altro', 'Quanto pesa un corpo', 'Quanto è grande un corpo']],
+    [1, 'Nel Sistema Internazionale il calore, che è energia, si misura in:', 'Joule (J)', ['Gradi Celsius (°C)', 'Kelvin (K)', 'Newton (N)']],
+    [1, 'Nel Sistema Internazionale la temperatura si misura in:', 'Kelvin (K)', ['Joule (J)', 'Newton (N)', 'Litri (L)']],
+    [1, 'Il passaggio diretto da solido ad aeriforme si chiama:', 'Sublimazione', ['Brinamento', 'Fusione', 'Evaporazione']],
+    [1, 'Il passaggio diretto da aeriforme a solido si chiama:', 'Brinamento', ['Sublimazione', 'Solidificazione', 'Condensazione']],
+    [1, 'Riscaldando un corpo, di solito il suo volume:', 'Aumenta (dilatazione termica)', ['Diminuisce', 'Resta uguale', 'Scompare']],
+    [1, 'Quale di questi materiali è un buon conduttore di calore?', 'Il metallo', ['Il legno', 'La lana', 'Il polistirolo']],
+    [1, 'Quale di questi materiali è un isolante termico?', 'La lana', ['Il rame', "L'alluminio", 'Il ferro']],
+    [2, 'Mentre il ghiaccio fonde, la sua temperatura:', 'Resta costante', ['Aumenta sempre', 'Diminuisce', 'Arriva a 100 °C']],
+    [2, 'Il calore del Sole arriva sulla Terra per:', 'Irraggiamento', ['Conduzione', 'Convezione', 'Evaporazione']],
+    [2, 'Un cucchiaio di metallo nella minestra calda si scalda per:', 'Conduzione', ['Irraggiamento', 'Convezione', 'Condensazione']],
+    [2, "L'aria calda di un termosifone sale e scalda la stanza per:", 'Convezione', ['Conduzione', 'Irraggiamento', 'Sublimazione']],
+    [2, "Perché il ghiaccio galleggia sull'acqua?", "Perché quando gela l'acqua aumenta di volume e diventa meno densa", ['Perché è più pesante', "Perché è più freddo dell'acqua", 'Perché contiene aria colorata']],
+    [2, 'Si mescolano acqua a 80 °C e acqua a 20 °C. La temperatura finale sarà:', 'Fra 20 °C e 80 °C', ['100 °C', 'Più di 80 °C', 'Meno di 20 °C']],
+  ],
+};
+// domande calcolate: densita' (grandezze) e da Celsius a kelvin (calore)
+function scCalcolo(type) {
+  if (type === 'grandezze') {
+    const dens = pick([2, 3, 4, 5, 8]), v = pick([10, 20, 25, 50, 100]), m = dens * v;
+    return { chiave: `dens${m}-${v}`, text: `Un oggetto ha massa ${m} g e volume ${v} cm³. Qual è la sua densità?`, say: `Un oggetto ha massa ${m} grammi e volume ${v} centimetri cubi. Qual è la sua densità?`,
+      giusta: `${dens} g/cm³`, sbagliate: [`${dens * 10} g/cm³`, `${m + v} g/cm³`, `${(v / m).toFixed(2).replace('.', ',')} g/cm³`], parole: true, quante: 4 };
+  }
+  const c = pick([-20, -10, 0, 10, 20, 25, 37, 50, 100]), k = c + 273;
+  return { chiave: `kel${c}`, text: `${String(c).replace('-', '−')} °C quanti kelvin sono?`, say: `${c} gradi Celsius, quanti kelvin sono?`,
+    giusta: `${k} K`, sbagliate: [`${c - 273} K`, `${k + 10} K`, `${c} K`].map(x => x.replace('-', '−')), parole: true, quante: 4 };
+}
+function scDomanda(type, d) {
+  return qScelta(nuova(() => {
+    if (d >= 2 && (type === 'grandezze' || type === 'calore') && Math.random() < .35) return scCalcolo(type);
+    const [, q, a, w] = pick(SCIENZE[type].filter(x => x[0] <= d));
+    return { chiave: 'sc' + q, text: q, say: q, giusta: a, sbagliate: shuffle(w), parole: true, quante: d === 0 ? 3 : 4 };
+  }));
+}
 // ---- insiemi
 function insiemi() {
   const A = [], B = []; const pool = shuffle(Array.from({ length: 12 }, (_, i) => i + 1));
@@ -4528,8 +4667,9 @@ function renderHome() {
   const med = allaMedia(prof);
   if (med) document.documentElement.dataset.eta = 'media'; else delete document.documentElement.dataset.eta;
   $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
-  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria' : 'Lettere o numeri'; }
+  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria, scienze' : 'Lettere o numeri'; }
   $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : 'Contare, conti e forme';
+  $('.cat-sci').hidden = !med;
   $('.cat-geo').hidden = !med; $('.cat-geo .cat-desc').textContent = 'Misure, punti e rette, angoli, triangoli e perimetri';
   if (prof.info.genere) document.documentElement.dataset.gen = prof.info.genere; else delete document.documentElement.dataset.gen;
   const li = lvlInfo(save.xp), g = save.last.game;
@@ -4548,10 +4688,11 @@ function renderHome() {
   $('#voiceChips').innerHTML = persGrid(pc); renderVociTel();
   $$('#velBtns [data-vel]').forEach(b => b.setAttribute('aria-pressed', String((save.settings.vel || 'normale') === b.dataset.vel)));
   $('#welcome').textContent = welcomeMsg();
-  window.gameCard = ([k, G]) => `<button class="gcard gc-row hero-${k}" data-g="${k}"><span class="gc-ic">${heroSvg(k)}</span><span class="gc-txt"><b>${G.name}</b><small>${G.desc}</small><span class="gbest" aria-label="Stelle migliori per difficoltà">${[0, 1, 2].map(d => `<span title="${DIFF[d]}">${miniStars(statOf(k, d).best)}</span>`).join('')}</span></span><span class="gc-go" aria-hidden="true">›</span></button>`;
+  window.gameCard = ([k, G]) => `<button class="gcard gc-row hero-${k}${statoProgramma(k) ? ' st-' + statoProgramma(k) : ''}" data-g="${k}"><span class="gc-ic">${heroSvg(k)}</span><span class="gc-txt">${G.media && statoProgramma(k) ? `<span class="prog prog-${statoProgramma(k)}">${etichettaProgramma(k)}</span>` : ''}<b>${G.name}</b><small>${G.desc}</small><span class="gbest" aria-label="Stelle migliori per difficoltà">${[0, 1, 2].map(d => `<span title="${DIFF[d]}">${miniStars(statOf(k, d).best)}</span>`).join('')}</span></span><span class="gc-go" aria-hidden="true">›</span></button>`;
   const minis = c => `<span class="mini">${giochiDi(c).map(([k]) => heroSvg(k)).join('')}</span>`;
   $('#artLet').innerHTML = toyBlocks(['A', 'B', 'C'], 'let') + minis('let'); $('#artMat').innerHTML = toyBlocks(['1', '2', '3'], 'mat') + minis('mat');
   $('#artGeo').innerHTML = toyBlocks(['▲', '●', '■'], 'mat') + minis('geo');
+  $('#artSci').innerHTML = toyBlocks(['°', 'g', 'L'], 'mat') + minis('sci');
   $('#mPlayArt').innerHTML = heroSvg('cifre') + heroSvg('sillabe');
   $('#mVoiceArt').innerHTML = persSvg(pc); $('#mVoiceName').textContent = PERSONAS[pc].name;
   $('#mPrizeTxt').textContent = `${sl} stelline · ${nc} comete`;
@@ -4571,7 +4712,7 @@ function toyBlocks(ch, kind) {
 const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
 // alla media si vedono solo i giochi della media, alla primaria solo gli altri
 // alla media nell'ordine del programma di prima media
-const ORDINE_MEDIA = ['insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia'];
+const ORDINE_MEDIA = ['scienze', 'insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia'];
 // che cosa e quanto difficile, in funzione della classe (o, se manca, dell'eta'):
 // infanzia -> pochi giochi e facili; 1a primaria facile, 2a media difficolta', dalla 3a difficile;
 // alla media: 1a facile, 2a medio, 3a difficile. Si puo' sempre cambiare a mano.
@@ -4592,10 +4733,12 @@ function diffConsigliata(info) {
 }
 const nomeGrado = info => { const { sc, n } = gradoDi(info); return sc === 'infanzia' ? "la scuola dell'infanzia" : sc && n ? `la ${n}ª ${sc}` : ''; };
 const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && !!G.media === allaMedia(prof) && (gradoDi(prof.info).sc !== 'infanzia' || PER_INFANZIA.includes(k)))
-  .sort(([a], [b]) => (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
+  .sort(([a], [b]) => (ORDINE_STATO[statoProgramma(a)] ?? 1) - (ORDINE_STATO[statoProgramma(b)] ?? 1) || (statoProgramma(a) === 'dopo' ? meseScuola(PROGRAMMA[a][0]) - meseScuola(PROGRAMMA[b][0]) : 0) || (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
+// prima l'argomento del momento, poi quelli gia' fatti, in fondo quelli che verranno
+const ORDINE_STATO = { adesso: 0, fatto: 1, '': 1, dopo: 2 };
 function renderList() {
   const c = save.last.cat || 'mat';
-  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
+  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria', sci: 'Scienze' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
   $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
@@ -4615,9 +4758,12 @@ function renderCat() {
   $('#catTitle').textContent = GAMES[g].name;
   document.documentElement.dataset.hero = g;
   $('#gameHead').innerHTML = `<span class="gc-ic">${heroSvg(g)}</span><p>${GAMES[g].desc}</p>`;
-  const on = save.last.types[g] || GAMES[g].types.map(t => t[0]);
+  const on = save.last.types[g] || tipiDiPartenza(g);
   $('#exToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 7h9M11.5 13h9M11.5 19h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${$('#typeChips').hidden ? 'Scegli gli esercizi' : 'Chiudi gli esercizi'} (${on.length} su ${GAMES[g].types.length})`;
-  $('#typeChips').innerHTML = GAMES[g].types.map(([k, n]) => `<button class="chip" data-t="${k}" aria-pressed="${on.includes(k)}">${n}</button>`).join('');
+  $('#typeChips').innerHTML = GAMES[g].types.map(([k, n]) => { const st = statoProgramma(g + ':' + k);
+    return `<button class="chip${st ? ' st-' + st : ''}" data-t="${k}" aria-pressed="${on.includes(k)}">${n}${st === 'adesso' ? ' <small>· in classe adesso</small>' : st === 'dopo' ? ' <small>· più avanti</small>' : ''}</button>`; }).join('');
+  { const adesso = GAMES[g].types.filter(([k]) => statoProgramma(g + ':' + k) === 'adesso').map(t => t[1]), el = $('#progOra');
+    el.hidden = !adesso.length; el.innerHTML = adesso.length ? `In classe a ${MESI_NOMI[new Date().getMonth()]}: <b>${adesso.join(', ')}</b>. Le domande insistono su questo.` : ''; }
   $('#diffBtns').innerHTML = DIFF.map((n, d) => `<button class="dbtn ${d === save.last.diff ? 'sel' : ''}" data-d="${d}" aria-pressed="${d === save.last.diff}"><span class="pips">${[0, 1, 2].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>${n}<small>${GAMES[g].diffs[d]}</small>${d === diffConsigliata(prof.info) && nomeGrado(prof.info) ? `<small class="cons">consigliato per ${nomeGrado(prof.info)}</small>` : ''}</button>`).join('');
 }
 $$('[data-cat]').forEach(b => b.onclick = () => {
