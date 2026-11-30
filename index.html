@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 272; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 273; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1633,6 +1633,7 @@
         </div>
         <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
         <button type="button" class="link-btn" id="storiaLeggiValori" style="margin:0 0 8px">🔎 Leggi i valori dai referti PDF già caricati</button>
+        <button type="button" class="link-btn" id="storiaUnisci" style="margin:0 0 8px">🧩 Unisci gli esami doppi (il vecchio link e il file ricaricato)</button>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
         <button class="link-btn" id="storiaDropboxSet">🔧 Imposta / cambia il link della cartella Dropbox</button>
         <div id="storiaDropboxRow" hidden style="margin:4px 0 6px">
@@ -2016,7 +2017,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v272 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v273 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6370,6 +6371,32 @@
         if(!conEt && /prelievo|referto|esame|accettazione|data esecuzione|eseguito|del giorno|data/.test(n)) conEt=d;
         if(!prima) prima=d; } });
     return conEt||prima||""; }
+  // un esame vecchio (solo link a Dropbox) e lo stesso esame ricaricato col file: si tengono i dati del vecchio e il file del nuovo
+  function coppieDoppie(){
+    var es=storia.esami||[], perData={}, out=[];
+    es.forEach(function(x){ if(!x.data) return; (perData[x.data]=perData[x.data]||[]).push(x); });
+    Object.keys(perData).forEach(function(d){
+      var vecchi=perData[d].filter(function(x){ return !x.allegato; }), nuovi=perData[d].filter(function(x){ return x.allegato; }), usati={};
+      vecchi.forEach(function(v){
+        var c=nuovi.filter(function(n){ return !usati[n.id] && (stessoTipo(v.tipo,n.tipo)||stessoTipo(n.tipo,v.tipo)||(v.file&&n.file&&repNorm(v.file)===repNorm(n.file))); });
+        if(!c.length && vecchi.length===1 && nuovi.length===1 && !usati[nuovi[0].id]) c=nuovi;
+        if(c.length){ usati[c[0].id]=1; out.push([v,c[0]]); } });
+    });
+    return out;
+  }
+  function unisciDoppioni(){
+    var cc=coppieDoppie();
+    if(!cc.length){ statoFine(["Nessun esame doppio da unire"], false); return; }
+    var el=cc.slice(0,12).map(function(c){ return "• "+(c[0].data||"")+" "+(c[0].tipo||"")+"  ←  "+(c[1].file||c[1].tipo||""); }).join("\n");
+    if(!confirm("Ho trovato "+cc.length+(cc.length===1?" esame doppio":" esami doppi")+": l'esame che avevi (con il vecchio link) e lo stesso esame ricaricato con il file.\n\n"+el+(cc.length>12?"\n…":"")+"\n\nLi unisco? Tengo i tuoi dati e aggiungo il file.")) return;
+    var via={};
+    cc.forEach(function(c){ var v=c[0], n=c[1];
+      v.allegato=n.allegato; if(!v.file) v.file=n.file; v.link="";
+      if(!repHaValori(v) && repHaValori(n)){ v.valori=n.valori; if(n.daControllare) v.daControllare=true; }
+      if(!v.cat && n.cat) v.cat=n.cat; if(!v.esito && n.esito) v.esito=n.esito; via[n.id]=1; });
+    storia.esami=storia.esami.filter(function(x){ return !via[x.id]; }); saveStoria(); renderStoriaEsami();
+    statoFine([cc.length+(cc.length===1?" esame unito":" esami uniti")+": ora si aprono con «📄 Apri»"], false);
+  }
   function stessoTipo(a,b){ var x=repParole(a), y=repParole(b); return x.length && y.length && x.every(function(w){ return y.indexOf(w)>=0; }); }
   function leggiCartelle(items){
     // cartelle trascinate: si entra dentro e si prendono tutti i file
@@ -6406,7 +6433,8 @@
         var testo=righe.join(" "), data=g.data||dataDaTesto(righe), vals=labLeggi(righe);
         // e' un esame gia' in elenco? stesso nome di file, oppure stessa data e stesso tipo
         var es=(storia.esami||[]).filter(function(x){ return x.file && repNorm(x.file)===repNorm(f.name); })[0]
-          || (storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data && (stessoTipo(x.tipo,g.tipo)||stessoTipo(g.tipo,x.tipo)); })[0];
+          || (storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data && (stessoTipo(x.tipo,g.tipo)||stessoTipo(g.tipo,x.tipo)); })[0]
+          || (function(){ var st=(storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data; }); return st.length===1?st[0]:null; })(); // un solo esame senza file in quel giorno: e' lui
         if(es){ if(es.allegato && es.allegato!==rec.id){ try{ docDelete(es.allegato); }catch(e){} } es.allegato=rec.id; collegati++; }
         else { es={id:uid(), ts:Date.now()+nuovi, data:data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); nuovi++; }
         if(!es.file) es.file=f.name;   // il nome del file d'origine: con il link della cartella Dropbox si apre anche da li'
@@ -6421,6 +6449,7 @@
       var msg=[]; if(nuovi) msg.push(nuovi+(nuovi===1?" esame nuovo":" esami nuovi")); if(collegati) msg.push(collegati+" collegati a esami che c'erano già"); if(letti) msg.push("valori letti in "+letti); if(saltati) msg.push(saltati+" saltati (ricette e file generati)");
       var righe=[fs.length+(fs.length===1?" referto esaminato":" referti esaminati")].concat(msg.length?msg:["nessun referto caricato"]);
       if(falliti.length) righe.push(falliti.length+" non caricati: "+falliti.slice(0,5).join(", ")+(falliti.length>5?"…":""));
+      var dd=coppieDoppie().length; if(dd) righe.push("⚠ "+dd+(dd===1?" esame sembra doppio":" esami sembrano doppi")+": tocca «🧩 Unisci gli esami doppi»");
       statoFine(righe, letti>0);
       // e subito il report di quello che si e' caricato
       if(letti){ try{ var cb=document.getElementById("collapStRep"), bb=document.getElementById("bodyStRep"); if(cb&&bb){ bb.hidden=false; cb.classList.add("open"); }
@@ -6475,6 +6504,9 @@
     }
   }
   function esameUrl(x){
+    // la cartella privata di Dropbox («dropbox.com/home/...») vale piu' dei vecchi link pubblici, che sono stati chiusi
+    var privata=/dropbox\.com\/home\//i.test(storia.dropbox||"");
+    if(privata && x.file){ return storia.dropbox.split("?")[0].replace(/\/+$/,"")+"?preview="+encodeURIComponent(x.file); }
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
       // Costruisce il link diretto al file tenendo SOLO rlkey (chiave persistente) e
@@ -6882,6 +6914,7 @@
           valoriDaPdf(rec.buf).then(function(v){ ocrShowCandidates(v); }).catch(function(){ if(box) box.innerHTML='<p class="fineprint" style="margin:0">Non sono riuscito a leggere i valori del PDF (forse è una scansione, o manca internet). Puoi metterli a mano.</p>'; }); }
         else if(/^image\//.test(rec.tipo)) ocrHandleFile(f);
       }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
+    var un=document.getElementById("storiaUnisci"); if(un) un.onclick=unisciDoppioni;
     var lv=document.getElementById("storiaLeggiValori"); if(lv) lv.onclick=function(){
       var da=(storia.esami||[]).filter(function(x){ return x.allegato && !repHaValori(x); }); if(!da.length){ toast("Nessun referto caricato senza valori"); return; }
       var letti=0, catena=Promise.resolve(); statoCarica("Sto leggendo i valori", 0, da.length);
