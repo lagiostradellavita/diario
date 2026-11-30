@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 279; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 280; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1624,32 +1624,7 @@
       <button type="button" class="fc-head" id="headStEsami"><span>🔗 Esami e referti</span><span class="fc-arrow">›</span></button>
       <div class="fc-body" id="bodyStEsami">
         <p class="fineprint" style="margin:0 0 8px">I referti restano su <b>Dropbox</b>: qui c'è l'elenco degli esami e ognuno si apre dal suo collegamento. Per il report l'app legge i valori dai PDF <b>una volta sola</b>.</p>
-        <div class="food-cat open" id="collapStRep" style="margin-top:4px">
-          <button type="button" class="fc-head" id="headStRep"><span>📊 Crea un report</span><span class="fc-arrow">›</span></button>
-          <div class="fc-body" id="bodyStRep">
-            <p class="fineprint" style="margin:0 0 8px">Scrivi o scegli quello che vuoi vedere, anche più cose insieme: <b>valori</b> (es. ferritina), <b>gruppi</b> (es. emocromo), <b>categorie</b> (es. ossa e muscoli) o <b>tipi di esame</b> (es. RMN encefalo). Più cose si separano con la virgola.</p>
-            <div style="display:flex;gap:8px"><input type="text" id="repValQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="es. emocromo, ferritina" style="flex:1;min-width:0"><button class="primary" id="repValGo" type="button" style="flex:none;width:auto;padding-left:18px;padding-right:18px">Crea</button></div>
-            <button type="button" class="link-btn" id="repValTutti" style="margin-top:6px">📋 Tutti gli esami</button>
-            <div id="repValOut" style="margin-top:10px"></div>
-            <details id="repValScelteBox" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Oppure scegli gli esami dall'elenco</summary><div id="repValScelte" style="margin-top:4px"></div></details>
-          </div>
-        </div>
-
-
-        <div class="food-cat" id="collapStLeggi" style="margin-top:12px">
-          <button type="button" class="fc-head" id="headStLeggi"><span>📥 Leggi i valori dai referti</span><span class="fc-arrow">›</span></button>
-          <div class="fc-body" id="bodyStLeggi" hidden>
-            <p class="fineprint" style="margin:0 0 8px">Scegli i PDF: l'app li collega agli esami che hai già, legge data, categoria e valori, e li usa nel report. I file non vengono copiati nell'app.</p>
-            <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Prendi da Dropbox</button>
-            <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin:8px 0 6px;font-size:14px">💻 Dal computer: <b>trascina qui</b> i PDF o la cartella, oppure <b>tocca per sceglierli</b>.</div>
-            <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer</button>
-            <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
-            <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
-            <button type="button" class="link-btn" id="storiaDaDrive" style="margin:0">🟢 Prendi da Google Drive</button>
-          </div>
-        </div>
-
-        <div class="food-cat open" id="collapStElenco" style="margin-top:12px">
+        <div class="food-cat open" id="collapStElenco" style="margin-top:4px">
           <button type="button" class="fc-head" id="headStElenco"><span>📋 L'elenco</span><span class="fc-arrow">›</span></button>
           <div class="fc-body" id="bodyStElenco">
             <div id="storiaEsameView" class="rep-seg" style="margin:2px 0 8px">
@@ -1704,6 +1679,31 @@
             </div>
           </div>
         </div>
+        <div class="food-cat" id="collapStRep" style="margin-top:12px">
+          <button type="button" class="fc-head" id="headStRep"><span>📊 Crea un report</span><span class="fc-arrow">›</span></button>
+          <div class="fc-body" id="bodyStRep" hidden>
+            <p class="fineprint" style="margin:0 0 8px">Scrivi o scegli quello che vuoi vedere, anche più cose insieme: <b>valori</b> (es. ferritina), <b>gruppi</b> (es. emocromo), <b>categorie</b> (es. ossa e muscoli) o <b>tipi di esame</b> (es. RMN encefalo). Più cose si separano con la virgola.</p>
+            <div style="display:flex;gap:8px"><input type="text" id="repValQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="es. emocromo, ferritina" style="flex:1;min-width:0"><button class="primary" id="repValGo" type="button" style="flex:none;width:auto;padding-left:18px;padding-right:18px">Crea</button></div>
+            <button type="button" class="link-btn" id="repValTutti" style="margin-top:6px">📋 Tutti gli esami</button>
+            <div id="repValOut" style="margin-top:10px"></div>
+            <details id="repValScelteBox" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Oppure scegli gli esami dall'elenco</summary><div id="repValScelte" style="margin-top:4px"></div></details>
+          </div>
+        </div>
+
+
+        <div class="food-cat" id="collapStLeggi" style="margin-top:12px">
+          <button type="button" class="fc-head" id="headStLeggi"><span>📥 Leggi i valori dai referti</span><span class="fc-arrow">›</span></button>
+          <div class="fc-body" id="bodyStLeggi" hidden>
+            <p class="fineprint" style="margin:0 0 8px">Scegli i PDF: l'app li collega agli esami che hai già, legge data, categoria e valori, e li usa nel report. I file non vengono copiati nell'app.</p>
+            <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Prendi da Dropbox</button>
+            <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin:8px 0 6px;font-size:14px">💻 Dal computer: <b>trascina qui</b> i PDF o la cartella, oppure <b>tocca per sceglierli</b>.</div>
+            <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer</button>
+            <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
+            <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
+            <button type="button" class="link-btn" id="storiaDaDrive" style="margin:0">🟢 Prendi da Google Drive</button>
+          </div>
+        </div>
+
         <button class="link-btn" id="storiaDropboxSet" style="margin-top:10px">🔧 Cartella dei referti su Dropbox</button>
         <div id="storiaDropboxRow" hidden style="margin:4px 0 6px">
           <input type="url" id="storiaDropboxInput" inputmode="url" placeholder="es. dropbox.com/home/0 - Personale/000 - Salute">
@@ -2019,7 +2019,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v279 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v280 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6723,24 +6723,24 @@
     function blocco(tit, chiave, voci){ if(!voci.length) return "";
       return '<p class="group-lbl" style="margin:10px 0 4px">'+tit+'</p><div class="chips" style="flex-wrap:wrap">'+voci.map(function(v){ return '<button type="button" class="chip-sel'+(repSel[chiave][v.k]?' on':'')+'" data-rk="'+chiave+'" data-rv="'+e2(v.k)+'">'+e2(v.nome)+' <small style="font-weight:400">('+v.n+')</small></button>'; }).join("")+'</div>'; }
     var hVal=blocco("Gruppi di valori","gruppi",Object.keys(REP_GRUPPI).filter(function(g){ return inv.gruppi[g]; }).map(function(g){ return {k:g, nome:repCapo(g), n:inv.gruppi[g]}; }));
-    // gli esami: come nell'elenco, per categoria (in ordine alfabetico) o per data, e si spuntano
-    var vista=storia.repVista==="data"?"data":"cat", es=(storia.esami||[]).slice();
-    function riga(x, conCat){ var on=!!repSel.esami[x.id];
-      return '<label class="rep-es" style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer"><input type="checkbox" data-re="'+e2(x.id)+'"'+(on?' checked':'')+' style="width:20px;height:20px;flex:none;margin-top:2px"><span><b>'+e2(repDataIt(x.data))+'</b> · '+e2(x.tipo||"esame")+(conCat?' <span style="color:#64748b">('+e2(repCatDi(x))+')</span>':'')+'</span></label>'; }
-    h+='<div class="rep-seg" style="margin:10px 0 6px"><button type="button" class="chip-sel'+(vista==="cat"?' on':'')+'" data-rvista="cat">Per categoria</button><button type="button" class="chip-sel'+(vista==="data"?' on':'')+'" data-rvista="data">Per data</button></div>';
-    if(vista==="data"){ es.sort(function(a,b){ return (b.data||"")<(a.data||"")?-1:1; }); h+='<div>'+es.map(function(x){ return riga(x,true); }).join("")+'</div>'; }
-    else { var cats=Object.keys(inv.cat).sort(function(a,b){ var ia=EXAM_CATS.indexOf(a), ib=EXAM_CATS.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
-      cats.forEach(function(c){ var del=es.filter(function(x){ return repCatDi(x)===c; }).sort(function(a,b){ var ta=(a.tipo||"").toLowerCase(), tb=(b.tipo||"").toLowerCase(); return ta<tb?-1:ta>tb?1:((a.data||"")<(b.data||"")?-1:1); });
-        var tutti=del.every(function(x){ return repSel.esami[x.id]; });
-        h+='<details style="margin:4px 0;border:1px solid #eee;border-radius:10px;padding:2px 8px"><summary style="cursor:pointer;padding:8px 0;font-weight:750">'+e2(c)+' <small style="font-weight:400">('+del.length+')</small></summary>'
-          +'<label style="display:flex;gap:10px;align-items:center;padding:6px 4px;font-weight:700;color:#475569"><input type="checkbox" data-rcat="'+e2(c)+'"'+(tutti?' checked':'')+' style="width:20px;height:20px">Tutta la categoria</label>'
-          +del.map(function(x){ return riga(x,false); }).join("")+'</details>'; }); }
+    // gli esami: con lo stesso aspetto e lo stesso ordine dell'elenco (per data, o per categoria), e si spuntano
+    var vista=storia.repVista==="cat"?"cat":"data";
+    function riga(x){ var on=!!repSel.esami[x.id];
+      return '<label class="storia-row" style="cursor:pointer;align-items:flex-start"><input type="checkbox" data-re="'+e2(x.id)+'"'+(on?' checked':'')+' style="width:22px;height:22px;flex:none;margin:2px 10px 0 0"><div class="storia-main"><div class="storia-meta">'+(x.data?'<b>'+storiaDT(x.data)+'</b>':'')+(x.tipo?'<span>'+e2(x.tipo)+'</span>':'')+'</div>'+(x.esito?'<div class="storia-txt">'+e2(x.esito)+'</div>':'')+'</div></label>'; }
+    h+='<div class="rep-seg" style="margin:10px 0 6px"><button type="button" class="chip-sel'+(vista==="data"?' on':'')+'" data-rvista="data">Per data</button><button type="button" class="chip-sel'+(vista==="cat"?' on':'')+'" data-rvista="cat">Per categoria</button></div>';
+    if(vista==="data"){ h+=storiaSortRows(storia.esami||[]).map(riga).join(""); }
+    else { var byCat={}; (storia.esami||[]).forEach(function(x){ var c=(x.cat||"").trim()||"Altro"; (byCat[c]=byCat[c]||[]).push(x); });
+      var order=EXAM_CATS.slice(); Object.keys(byCat).forEach(function(c){ if(order.indexOf(c)<0) order.push(c); });
+      order.forEach(function(c){ var arr=byCat[c]; if(!arr||!arr.length) return; var tutti=arr.every(function(x){ return repSel.esami[x.id]; });
+        h+='<details class="food-cat" style="margin-top:8px"><summary class="fc-head" style="list-style:none"><span>'+e2(c)+' <span style="opacity:.55;font-weight:700">('+arr.length+')</span></span><span class="fc-arrow">›</span></summary><div class="fc-body">'
+          +'<label style="display:flex;gap:10px;align-items:center;padding:6px 2px;font-weight:700;color:#475569"><input type="checkbox" data-rcat="'+e2(c)+'"'+(tutti?' checked':'')+' style="width:22px;height:22px">Tutta la categoria</label>'
+          +storiaSortRows(arr).map(riga).join("")+'</div></details>'; }); }
     h+='<p class="group-lbl" style="margin:14px 0 4px">Oppure solo alcuni valori</p>'+hVal;
     h+=blocco("Singoli valori","valori",Object.keys(inv.valori).sort().map(function(v){ return {k:v, nome:inv.valori[v].nome, n:inv.valori[v].n}; }));
     host.innerHTML=h||'<p class="fineprint" style="margin:6px 0 0">Non ci sono ancora esami salvati.</p>';
     host.onchange=function(e){ var t=e.target;
       if(t.dataset.re){ if(t.checked) repSel.esami[t.dataset.re]=1; else delete repSel.esami[t.dataset.re]; repMostra(); }
-      else if(t.dataset.rcat){ (storia.esami||[]).forEach(function(x){ if(repCatDi(x)===t.dataset.rcat){ if(t.checked) repSel.esami[x.id]=1; else delete repSel.esami[x.id]; } });
+      else if(t.dataset.rcat){ (storia.esami||[]).forEach(function(x){ if(((x.cat||"").trim()||"Altro")===t.dataset.rcat){ if(t.checked) repSel.esami[x.id]=1; else delete repSel.esami[x.id]; } });
         [].forEach.call(t.closest("details").querySelectorAll("[data-re]"),function(c){ c.checked=t.checked; }); repMostra(); } };
     host.onclick=function(e){ var vb=e.target.closest("[data-rvista]"); if(vb){ storia.repVista=vb.dataset.rvista; saveStoria(); repScelte(); return; }
       var b=e.target.closest("[data-rk]"); if(!b) return; var g=repSel[b.dataset.rk], v=b.dataset.rv; if(g[v]) delete g[v]; else g[v]=1; b.classList.toggle("on",!!g[v]); repMostra(); };
