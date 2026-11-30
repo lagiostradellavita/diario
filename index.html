@@ -5779,8 +5779,8 @@
       var _cb=document.getElementById("cloudCheckBtn"); if(_cb) _cb.onclick=function(){ cloudMark("Controllo…"); apiFetch("/auth/me",{method:"GET"}).then(function(j){ cloudStato=(j&&j.stato)||"attivo"; try{ localStorage.setItem("diario-cloud-stato",cloudStato); }catch(e){} renderCloudCard(); if(cloudStato==="attivo"){ cloudMark("Approvato ✓"); cloudPullAll(); } else { cloudMark("Ancora in attesa"); } }).catch(function(e){ cloudMark("Non riuscito: "+(e&&e.message||"")); }); };
       document.getElementById("cloudLogoutBtn").onclick=function(){ if(confirm("Uscire su questo dispositivo?")) cloudLogout(); };
     } else if(cloudToken){
-      host.innerHTML='<p class="rep-sum">☁️ Connesso: <b>'+esc(cloudEmail||"")+'</b></p>'
-        +'<p class="fineprint" style="margin:0 0 8px">I tuoi dati (tutti i moduli) si sincronizzano tra telefono e PC — di casa e della cooperativa.</p>'
+      host.innerHTML='<p class="rep-sum" style="overflow-wrap:anywhere">☁️ Connesso: <b>'+esc(cloudEmail||"")+'</b></p>'
+        +'<p class="fineprint" style="margin:0 0 8px">I tuoi dati (tutte le funzioni) si salvano online e li ritrovi su tutti i tuoi dispositivi: telefono, tablet e computer. Li vedi solo tu.</p>'
         +'<div class="panel-actions"><button class="primary" id="cloudSyncNow">Sincronizza ora</button> <button class="link-btn" id="cloudLogoutBtn">Esci</button></div>'
         +'<p id="cloudStatus" class="fineprint" style="margin-top:6px"></p>';
       document.getElementById("cloudSyncNow").onclick=function(){ cloudPullAll(); };
