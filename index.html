@@ -592,6 +592,11 @@
   .drop-zone{border:2px dashed color-mix(in srgb, var(--accent) 55%, #94a3b8); border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; font-size:15px; line-height:1.4; background:color-mix(in srgb, var(--accent) 6%, transparent); overflow-wrap:anywhere;}
   .drop-zone.over{background:color-mix(in srgb, var(--accent) 18%, transparent); border-style:solid;}
   .allegato-info{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:14px; overflow-wrap:anywhere;}
+  .guida-box{margin:10px 0 12px; border:1.5px solid color-mix(in srgb, var(--accent) 35%, #cbd5e1); border-radius:14px; background:color-mix(in srgb, var(--accent) 6%, transparent); overflow:hidden;}
+  .guida-head{display:flex; align-items:center; gap:8px; padding:10px 12px;}
+  .guida-head .guida-tit{flex:1; font-weight:750; font-size:16px; background:none; border:0; text-align:left; color:inherit; padding:0; cursor:pointer; font-family:inherit;}
+  .guida-body{padding:0 14px 12px;} .guida-body ol{margin:4px 0 0; padding-left:20px;} .guida-body li{margin:6px 0; line-height:1.45; font-size:15px; overflow-wrap:anywhere;}
+  .guida-ascolta{flex:none; border:0; border-radius:999px; padding:8px 12px; font-weight:750; font-size:14px; cursor:pointer; background:var(--accent); color:#fff; font-family:inherit;}
   .chip-sel.on{background:linear-gradient(140deg, var(--c,var(--accent)), color-mix(in srgb, var(--c,var(--accent)) 80%, #000)); color:var(--on-c); border-color:transparent;
     box-shadow:0 4px 12px -3px color-mix(in srgb,var(--c,var(--accent)) 52%,transparent), inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent);}
   .group-lbl{font-size:15px; font-weight:750; color:var(--ink-soft); margin:16px 0 0;}
@@ -1622,7 +1627,13 @@
       <button type="button" class="fc-head" id="headStEsami"><span>🔗 Esami e referti</span><span class="fc-arrow">›</span></button>
       <div class="fc-body" id="bodyStEsami">
         <p class="fineprint" style="margin:0 0 8px">Carica qui i referti (PDF o foto): restano nell'app, li vedi solo tu e si aprono con un tocco, anche su un altro dispositivo con lo stesso account. Oppure tieni i collegamenti a Dropbox.</p>
-        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:10px">📥 <b>Trascina qui uno o più referti</b><br>oppure <b>tocca per sceglierli</b>: ognuno diventa un esame, con la data presa dal nome del file se c'è</div>
+        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:6px">📥 <b>Trascina qui i referti</b> (uno, tanti o una cartella intera)<br>oppure <b>tocca per sceglierli</b>.<br><span style="font-size:13px">L'app li collega agli esami che hai già, prende data e categoria, legge i valori e prepara il report.</span></div>
+        <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer (anche quella di Dropbox o Google Drive)</button>
+        <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
+        <div class="panel-actions" style="margin:4px 0 8px;flex-wrap:wrap;gap:8px">
+          <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Prendi da Dropbox</button>
+          <button type="button" class="chip-sel" id="storiaDaDrive">🟢 Prendi da Google Drive</button>
+        </div>
         <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
         <button type="button" class="link-btn" id="storiaLeggiValori" style="margin:0 0 8px">🔎 Leggi i valori dai referti PDF già caricati</button>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
@@ -2012,6 +2023,7 @@
 <div id="fnChooser" hidden>
   <div class="fnc-box">
     <h1 class="fnc-title">Scegli le tue funzioni</h1>
+    <div class="guida-box" style="text-align:left"><div class="guida-head"><span class="guida-tit">💡 Benvenuto nel Diario Salute</span><button type="button" class="guida-ascolta" id="fncAscolta">🔊 Ascolta</button></div><div class="guida-body"><ol id="fncGuida"><li>Qui sotto scegli le funzioni che vuoi usare: tocca quelle che ti servono e poi conferma.</li><li>Potrai cambiarle quando vuoi dalla rotellina «Scegli le funzioni da mostrare».</li><li>In ogni funzione trovi i «Suggerimenti», con il pulsante «Ascolta» che te li legge.</li><li>I tuoi dati restano tuoi: sul telefono e, se fai l'accesso, sul cloud, dove li vedi solo tu.</li></ol></div></div>
     <p class="fnc-sub">Attiva solo quello che ti serve: comparirà nella schermata principale. Puoi cambiare quando vuoi (⚙️ «Scegli le funzioni da mostrare»).</p>
     <div id="fnChooserList" class="fnc-list"></div>
     <div class="fnc-actions"><button class="primary" id="fnChooserDone" type="button">Inizia</button></div>
@@ -5620,6 +5632,13 @@
 
   // ===== Cloud: login e sincronizzazione di TUTTI i moduli =====
   var API_BASE = "https://diario-salute-api.onrender.com";
+  // Collegamenti per scegliere i referti da Dropbox e da Google Drive (per tutti gli utenti).
+  // Non sono segreti: stanno nella pagina come quelli di qualunque sito. Si creano una volta sola:
+  // DROPBOX_APP_KEY  -> https://www.dropbox.com/developers/apps (app «Scoped», dominio Chooser: lagiostradellavita.github.io)
+  // GOOGLE_CLIENT_ID, GOOGLE_API_KEY, GOOGLE_APP_ID -> Google Cloud: progetto con Drive API e Picker API, ID client OAuth web
+  //   con origine https://lagiostradellavita.github.io, chiave API limitata a quel sito; APP_ID = numero del progetto.
+  var DROPBOX_APP_KEY = "";
+  var GOOGLE_CLIENT_ID = "", GOOGLE_API_KEY = "", GOOGLE_APP_ID = "";
   var cloudToken=null, cloudEmail=null, cloudStato=null;
   try{ cloudToken=localStorage.getItem("diario-cloud-token")||null; cloudEmail=localStorage.getItem("diario-cloud-email")||null; cloudStato=localStorage.getItem("diario-cloud-stato")||null; }catch(e){}
   var recuperoCode=""; try{ var _rm=location.search.match(/[?&]recupero=([^&#]+)/); if(_rm) recuperoCode=decodeURIComponent(_rm[1]); }catch(e){}
@@ -6260,7 +6279,10 @@
     z.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); inp.click(); } });
     ["dragenter","dragover"].forEach(function(ev){ z.addEventListener(ev,function(e){ e.preventDefault(); z.classList.add("over"); }); });
     ["dragleave","drop"].forEach(function(ev){ z.addEventListener(ev,function(e){ e.preventDefault(); z.classList.remove("over"); }); });
-    z.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) gestisci([].slice.call(fs)); });
+    z.addEventListener("drop",function(e){ var dt=e.dataTransfer; if(!dt) return;
+      var haCartelle=[].some.call(dt.items||[],function(it){ var en=it.webkitGetAsEntry&&it.webkitGetAsEntry(); return en&&en.isDirectory; });
+      if(haCartelle && inp.multiple){ leggiCartelle(dt.items).then(function(fs){ if(fs.length) gestisci(fs); }); return; }
+      if(dt.files&&dt.files.length) gestisci([].slice.call(dt.files)); });
     inp.addEventListener("change",function(){ var fs=[].slice.call(inp.files||[]); inp.value=""; if(fs.length) gestisci(fs); });
   }
   // ---- leggere i valori dentro un referto PDF (testo vero, non scansione) ----
@@ -6302,6 +6324,106 @@
     return out;
   }
   function valoriDaPdf(buf){ return pdfRighe(buf).then(labLeggi); }
+  // ---- import intelligente dei referti: si collegano agli esami gia' in elenco, prendono data, categoria e valori
+  var CAT_PAROLE=[["Sangue e midollo",["emocromo","sangue","ematic","midoll","biopsia osteomidollare","aspirato","piastrin","ferritin","glicemi","coagulaz","sierolog","immunofissazione","elettroforesi","esami di laboratorio","analisi"]],
+    ["Cuore e circolazione",["ecg","elettrocardio","holter","ecocardio","cardiolog","doppler","ecocolordoppler","pressione arteriosa","coronar"]],
+    ["Testa e neuro",["encefal","cervell","cranio","neurolog","eeg","elettroencefalo","emg","elettromiograf","rmn encefalo","rm encefalo"]],
+    ["Ecografie",["ecografi","eco addome","ecotomograf"]],
+    ["Radiologia",["rx","radiograf","tac","tc ","rmn","risonanza","mammograf","scintigraf","pet","densitometr","moc"]],
+    ["Pelle",["dermatolog","nevi","cute","epiluminescenza"]],
+    ["Urologia",["urolog","urine","urinocoltura","prostat","psa","rene ","renale","vescic"]],
+    ["Ossa e muscoli",["ortoped","ossa","osse","muscol","ginocchio","spalla","colonna","rachide","femore","anca","fisiatr","scheletr"]],
+    ["Apparato digerente",["gastro","colonscop","endoscop","fegato","epatic","stomac","intestin","duoden","esofag"]],
+    ["Mente",["psichiatr","psicolog","neuropsicolog"]],
+    ["Ricoveri ed eventi",["dimissione","ricovero","pronto soccorso","verbale ps","lettera di dimissione"]]];
+  function categoriaDa(testo){ var t=" "+repNorm(testo)+" ";
+    for(var i=0;i<CAT_PAROLE.length;i++){ if(CAT_PAROLE[i][1].some(function(w){ return t.indexOf(" "+repNorm(w))>=0 || t.indexOf(repNorm(w))>=0&&w.length>=6; })) return CAT_PAROLE[i][0]; }
+    return ""; }
+  // la data del referto dal testo: prima quella con un'etichetta (prelievo, referto, esame), poi la prima che non sia una nascita
+  function dataDaTesto(righe){
+    var conEt=null, prima=null;
+    righe.forEach(function(ln){ var re=/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/g, m, n=repNorm(ln);
+      while((m=re.exec(ln))){ var y=+m[3]; if(y<100) y+=2000; var d=y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+        if(isNaN(new Date(d+"T12:00:00")) || +m[2]>12 || +m[1]>31 || y<1990 || y>2100) continue;
+        if(/nascit|nato|nata/.test(n)) continue;
+        if(!conEt && /prelievo|referto|esame|accettazione|data esecuzione|eseguito|del giorno|data/.test(n)) conEt=d;
+        if(!prima) prima=d; } });
+    return conEt||prima||""; }
+  function stessoTipo(a,b){ var x=repParole(a), y=repParole(b); return x.length && y.length && x.every(function(w){ return y.indexOf(w)>=0; }); }
+  function leggiCartelle(items){
+    // cartelle trascinate: si entra dentro e si prendono tutti i file
+    var out=[], prom=[];
+    function entra(en){ return new Promise(function(res){
+      if(en.isFile){ en.file(function(f){ out.push(f); res(); }, function(){ res(); }); return; }
+      if(en.isDirectory){ var rd=en.createReader(), tutti=[]; (function giro(){ rd.readEntries(function(es){ if(!es.length){ Promise.all(tutti.map(entra)).then(res); return; } tutti=tutti.concat([].slice.call(es)); giro(); }, function(){ res(); }); })(); return; }
+      res(); }); }
+    [].forEach.call(items||[],function(it){ var en=it.webkitGetAsEntry&&it.webkitGetAsEntry(); if(en) prom.push(entra(en)); });
+    return Promise.all(prom).then(function(){ return out; });
+  }
+  function importaReferti(fs){
+    fs=fs.filter(function(f){ return /pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name); });
+    if(!fs.length){ toast("Nessun PDF o foto da caricare"); return; }
+    var nuovi=0, collegati=0, letti=0, falliti=[], catena=Promise.resolve(), tocca=[];
+    toast("Carico e leggo "+fs.length+(fs.length===1?" referto…":" referti…"));
+    fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){
+      var g=refertoDaNome(f.name), isPdf=/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome);
+      return (isPdf?pdfRighe(rec.buf).catch(function(){ return []; }):Promise.resolve([])).then(function(righe){
+        var testo=righe.join(" "), data=g.data||dataDaTesto(righe), vals=labLeggi(righe);
+        // e' un esame gia' in elenco? stesso nome di file, oppure stessa data e stesso tipo
+        var es=(storia.esami||[]).filter(function(x){ return x.file && repNorm(x.file)===repNorm(f.name); })[0]
+          || (storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data && (stessoTipo(x.tipo,g.tipo)||stessoTipo(g.tipo,x.tipo)); })[0];
+        if(es){ if(es.allegato && es.allegato!==rec.id){ try{ docDelete(es.allegato); }catch(e){} } es.allegato=rec.id; collegati++; }
+        else { es={id:uid(), ts:Date.now()+nuovi, data:data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); nuovi++; }
+        if(!es.file) es.file=f.name;   // il nome del file d'origine: con il link della cartella Dropbox si apre anche da li'
+        if(!es.data && data) es.data=data;
+        if(!es.cat) es.cat=categoriaDa(f.name+" "+(es.tipo||""))||categoriaDa(testo.slice(0,1500));
+        if(vals.length && !repHaValori(es)){ es.valori=vals; es.daControllare=true; letti++; }
+        tocca.push(es);
+      });
+    }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
+    catena.then(function(){
+      if(nuovi||collegati){ saveStoria(); renderStoriaEsami(); }
+      var msg=[]; if(nuovi) msg.push(nuovi+(nuovi===1?" esame nuovo":" esami nuovi")); if(collegati) msg.push(collegati+" collegati a esami che c'erano già"); if(letti) msg.push("valori letti in "+letti);
+      toast(msg.length?msg.join(" · "):"Nessun referto caricato");
+      if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300);
+      // e subito il report di quello che si e' caricato
+      if(letti){ try{ var cb=document.getElementById("collapStRep"), bb=document.getElementById("bodyStRep"); if(cb&&bb){ bb.hidden=false; cb.classList.add("open"); }
+        repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; tocca.forEach(function(x){ repSel.tipi[repNorm(x.tipo||"")]=1; }); repScelte(); repMostra(); cb.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
+    });
+  }
+  // ---- prendere i referti da Dropbox (Chooser) e da Google Drive (Picker): ogni utente entra nel SUO account,
+  // sceglie i file e l'app li scarica e li tratta come se li avesse trascinati. Niente passa dal nostro server.
+  function caricaScript(src, attrs){ return new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; Object.keys(attrs||{}).forEach(function(k){ s.setAttribute(k,attrs[k]); }); s.onload=function(){ res(); }; s.onerror=function(){ rej(new Error("Non riesco a collegarmi (serve internet)")); }; document.head.appendChild(s); }); }
+  function scaricaComeFile(url, nome, headers){ return fetch(url,{headers:headers||{}}).then(function(r){ if(!r.ok) throw new Error("«"+nome+"» non si scarica ("+r.status+")"); return r.blob(); }).then(function(b){ return new File([b], nome, {type:b.type||(/\.pdf$/i.test(nome)?"application/pdf":"")}); }); }
+  function daDropbox(){
+    if(!DROPBOX_APP_KEY){ alert("Il collegamento con Dropbox non è ancora attivo: l'amministratore deve impostare la chiave dell'app Dropbox. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
+    (window.Dropbox&&window.Dropbox.choose?Promise.resolve():caricaScript("https://www.dropbox.com/static/api/2/dropins.js",{id:"dropboxjs","data-app-key":DROPBOX_APP_KEY})).then(function(){
+      window.Dropbox.choose({ linkType:"direct", multiselect:true, extensions:[".pdf",".jpg",".jpeg",".png",".heic"],
+        success:function(files){ toast("Scarico "+files.length+(files.length===1?" referto da Dropbox…":" referti da Dropbox…"));
+          Promise.all(files.map(function(f){ return scaricaComeFile(f.link, f.name).catch(function(e){ toast(e.message); return null; }); })).then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); }); } });
+    }).catch(function(e){ toast(e.message); });
+  }
+  var gToken=null;
+  function daDrive(){
+    if(!GOOGLE_CLIENT_ID||!GOOGLE_API_KEY){ alert("Il collegamento con Google Drive non è ancora attivo: l'amministratore deve impostare le chiavi di Google. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
+    Promise.all([ window.google&&window.google.accounts?Promise.resolve():caricaScript("https://accounts.google.com/gsi/client"),
+                  window.gapi?Promise.resolve():caricaScript("https://apis.google.com/js/api.js") ]).then(function(){
+      return new Promise(function(res){ window.gapi.load("picker",{callback:res}); });
+    }).then(function(){
+      var tc=window.google.accounts.oauth2.initTokenClient({ client_id:GOOGLE_CLIENT_ID, scope:"https://www.googleapis.com/auth/drive.file", callback:function(r){ if(r&&r.access_token){ gToken=r.access_token; apriPicker(); } else toast("Accesso a Google non riuscito"); } });
+      tc.requestAccessToken({prompt: gToken?"":"consent"});
+    }).catch(function(e){ toast(e.message); });
+    function apriPicker(){
+      var G=window.google.picker, vista=new G.DocsView().setIncludeFolders(true).setSelectFolderEnabled(false).setMimeTypes("application/pdf,image/jpeg,image/png,image/heic");
+      var b=new G.PickerBuilder().addView(vista).enableFeature(G.Feature.MULTISELECT_ENABLED).setOAuthToken(gToken).setDeveloperKey(GOOGLE_API_KEY).setLocale("it")
+        .setCallback(function(d){ if(d[G.Response.ACTION]!==G.Action.PICKED) return; var docs=d[G.Response.DOCUMENTS]||[];
+          toast("Scarico "+docs.length+(docs.length===1?" referto da Google Drive…":" referti da Google Drive…"));
+          Promise.all(docs.map(function(doc){ return scaricaComeFile("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(doc[G.Document.ID])+"?alt=media", doc[G.Document.NAME], {Authorization:"Bearer "+gToken}).catch(function(e){ toast(e.message); return null; }); }))
+            .then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); }); });
+      if(GOOGLE_APP_ID) b=b.setAppId(GOOGLE_APP_ID);
+      b.build().setVisible(true);
+    }
+  }
   function esameUrl(x){
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
@@ -6716,15 +6838,11 @@
       da.forEach(function(x){ catena=catena.then(function(){ return docGet(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
       catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } toast(letti?("Valori letti in "+letti+" referti: controllali con ✏️"):"Non ho trovato valori leggibili (forse sono scansioni)"); });
     };
-    zonaFile("storiaDropMolti","storiaDropMoltiFile",function(fs){
-      var fatti=0, letti=0, falliti=[], catena=Promise.resolve(); toast("Carico e leggo i referti…");
-      fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){ var g=refertoDaNome(f.name);
-        var es={id:uid(), ts:Date.now()+fatti, data:g.data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); fatti++;
-        if(/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome)) return valoriDaPdf(rec.buf).then(function(v){ if(v.length){ es.valori=v; es.daControllare=true; letti++; } }).catch(function(){}); }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
-      catena.then(function(){ if(fatti){ saveStoria(); renderStoriaEsami(); }
-        toast(fatti?((fatti===1?"1 referto caricato":fatti+" referti caricati")+(letti?" · valori letti in "+letti+": controllali con ✏️":": completali con ✏️")):"Nessun referto caricato");
-        if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300); });
-    });
+    zonaFile("storiaDropMolti","storiaDropMoltiFile",importaReferti);
+    var bDbx=document.getElementById("storiaDaDropbox"); if(bDbx) bDbx.onclick=daDropbox;
+    var bDrv=document.getElementById("storiaDaDrive"); if(bDrv) bDrv.onclick=daDrive;
+    var cartella=document.getElementById("storiaCartellaFile"), cartBtn=document.getElementById("storiaCartellaBtn");
+    if(cartBtn&&cartella){ cartBtn.onclick=function(){ cartella.click(); }; cartella.addEventListener("change",function(){ var fs=[].slice.call(cartella.files||[]); cartella.value=""; if(fs.length) importaReferti(fs); }); }
     var dOpen=document.getElementById("storiaDropboxOpen"); if(dOpen) dOpen.onclick=function(){ if(storia.dropbox){ try{ window.open(storia.dropbox, "_blank"); }catch(e){} } else { var r=document.getElementById("storiaDropboxRow"); r.hidden=false; document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSet=document.getElementById("storiaDropboxSet"); if(dSet) dSet.onclick=function(){ var r=document.getElementById("storiaDropboxRow"); r.hidden=!r.hidden; if(!r.hidden){ document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSave=document.getElementById("storiaDropboxSave"); if(dSave) dSave.onclick=function(){ storia.dropbox=normUrl(document.getElementById("storiaDropboxInput").value); saveStoria(); document.getElementById("storiaDropboxRow").hidden=true; refreshDropboxBtn(); renderStoriaEsami(); toast(storia.dropbox?"Link salvato ✓":"Link rimosso"); };
@@ -6764,6 +6882,51 @@
     document.getElementById("onbAdd").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); document.getElementById("onbAddBtn").click(); } });
     document.getElementById("onbDone").onclick=function(){ try{ localStorage.setItem("salute-onb","1"); }catch(e){} var o=document.getElementById("saluteOnb"); if(o&&o.parentNode) o.parentNode.removeChild(o); try{ renderSalute(); }catch(e){} };
   }
+  // ===== Suggerimenti di ogni sezione, da leggere o da ascoltare =====
+  var GUIDE={
+    menu:["Benvenuto nel Diario Salute! Qui tieni in un posto solo tutto quello che riguarda la tua salute.","Per cominciare tocca «Scegli le funzioni da mostrare» e tieni solo quelle che ti servono.","Tocca una tessera per aprire una funzione.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
+    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","Per caricare i referti, apri «Esami e referti» e trascina i PDF o le foto sul riquadro, anche una cartella intera. Dal telefono tocca il riquadro e scegli i file. Puoi prenderli anche da Dropbox o da Google Drive con i due pulsanti.","L'app collega ogni referto all'esame che hai già, prende la data dal nome del file o dal testo, sceglie la categoria e legge i valori di laboratorio.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","Per un esame su foto o carta usa «Foto: leggi e salva», poi controlla i numeri.","Con «Crea un report» scrivi per esempio emocromo, ferritina, ossa e muscoli o RMN encefalo, anche più cose separate da virgola, oppure tocca i pulsanti. Esce una tabella data per data che puoi scaricare per Excel e portare al medico.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il report completo da stampare o salvare in PDF lo trovi in fondo: è utile da portare a una visita."],
+    salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
+    pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
+    fumo:["Segna ogni sigaretta con un tocco: vedrai quante al giorno e a che ora.","Guarda l'andamento della settimana: ridurre di poco ogni giorno funziona meglio che smettere di colpo senza un piano."],
+    esercizio:["Segna l'attività quando la fai: tipo, durata e quanto è stata faticosa.","Anche una camminata conta: l'importante è la costanza."],
+    alimentazione:["Segna i pasti in modo semplice: cosa e quanto, senza cercare la precisione assoluta.","Guardare i pasti insieme ai fastidi aiuta a capire se un cibo ti dà noia."],
+    evac:["Segna quando vai in bagno e com'era: serve al medico per capire l'intestino.","Se noti cambiamenti che durano, parlane con il medico."],
+    parametri:["Misura la pressione sempre alla stessa ora e da seduto, dopo qualche minuto di riposo.","Scrivi anche battito, saturazione o glicemia se li misuri: il grafico mostra l'andamento."],
+    peso:["Pesati sempre nello stesso momento, per esempio la mattina appena alzato.","Conta l'andamento delle settimane, non il numero di un giorno."],
+    ciclo:["Segna l'inizio e la fine del ciclo e i sintomi: l'app calcola la durata media.","Le note sui sintomi aiutano a vedere se si ripetono ogni mese."],
+    sonno:["Segna a che ora vai a letto e ti svegli, e come hai dormito.","Andare a letto sempre alla stessa ora è il primo aiuto per dormire meglio."],
+    sesso:["Questa sezione è privata come tutte le altre: la vedi solo tu.","Segna quello che ti serve ricordare, per esempio per parlarne con il medico."],
+    programma:["Il programma raccoglie le cose da fare nei prossimi giorni: visite, esami, terapie.","Gli avvisi compaiono dentro l'app: per un promemoria che suona usa anche la sveglia del telefono."],
+    diario:["Racconta la giornata con parole tue, anche a voce se il telefono lo permette.","L'app riporta nelle funzioni giuste quello che riconosce nel racconto, per esempio un farmaco preso o un fastidio."]
+  };
+  var guidaVoce=null;
+  function guidaLeggi(testi, btn){
+    try{
+      if(!("speechSynthesis" in window)){ toast("Questo dispositivo non legge ad alta voce"); return; }
+      if(speechSynthesis.speaking){ speechSynthesis.cancel(); if(btn) btn.textContent="🔊 Ascolta"; return; }
+      var voci=speechSynthesis.getVoices().filter(function(v){ return /^it/i.test(v.lang); });
+      testi.forEach(function(t,i){ var u=new SpeechSynthesisUtterance(t); u.lang="it-IT"; u.rate=1; if(voci[0]) u.voice=voci[0];
+        if(i===testi.length-1) u.onend=function(){ if(btn) btn.textContent="🔊 Ascolta"; }; speechSynthesis.speak(u); });
+      if(btn) btn.textContent="⏹ Ferma";
+    }catch(e){ toast("Non riesco a leggere ad alta voce"); }
+  }
+  function guidaMonta(m){
+    var testi=GUIDE[m]; if(!testi) return;
+    var sez=m==="menu"?document.getElementById("menu"):document.getElementById("mod-"+m); if(!sez || sez.querySelector(".guida-box")) return;
+    var aperto=false; try{ aperto=!localStorage.getItem("guida-vista-"+m); }catch(e){}
+    var box=document.createElement("div"); box.className="guida-box";
+    box.innerHTML='<div class="guida-head"><button type="button" class="guida-tit" aria-expanded="'+aperto+'">💡 Suggerimenti '+(aperto?'▾':'▸')+'</button><button type="button" class="guida-ascolta">🔊 Ascolta</button></div><div class="guida-body"'+(aperto?'':' hidden')+'><ol>'+testi.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ol></div>';
+    var tit=box.querySelector(".guida-tit"), body=box.querySelector(".guida-body");
+    tit.onclick=function(){ body.hidden=!body.hidden; tit.setAttribute("aria-expanded",String(!body.hidden)); tit.textContent="💡 Suggerimenti "+(body.hidden?"▸":"▾"); try{ localStorage.setItem("guida-vista-"+m,"1"); }catch(e){} };
+    box.querySelector(".guida-ascolta").onclick=function(){ guidaLeggi(testi, this); };
+    var head=sez.querySelector("header"); if(head && head.parentNode===sez) head.insertAdjacentElement("afterend", box); else sez.insertBefore(box, sez.firstChild);
+    // la prima volta resta aperto; da li' in poi si ricorda chiuso
+    try{ localStorage.setItem("guida-vista-"+m,"1"); }catch(e){}
+  }
+  // i suggerimenti partono gia' dalla prima apertura dell'app, sulla schermata iniziale
+  setTimeout(function(){ try{ guidaMonta("menu"); }catch(e){} }, 0);
+  (function(){ var b=document.getElementById("fncAscolta"); if(b) b.onclick=function(){ guidaLeggi([].map.call(document.querySelectorAll("#fncGuida li"),function(li){ return li.textContent; }), b); }; })();
   function showMod(m){
     currentMod=m; lastDay=dayKey(new Date());
     if(attivInterval){ clearInterval(attivInterval); attivInterval=null; }
@@ -6787,6 +6950,7 @@
     else if(m==="storia"){ try{ renderStoria(); }catch(e){} }
     if(m==="menu"){ renderDocList(); } else if(modDocRender[m]){ modDocRender[m](); }
     try{ updateAppBadge(); }catch(e){}
+    try{ if("speechSynthesis" in window && speechSynthesis.speaking) speechSynthesis.cancel(); guidaMonta(m); }catch(e){}
   }
   Array.prototype.forEach.call(document.querySelectorAll(".menu-card"), function(c){ c.onclick=function(){ showMod(c.dataset.mod); }; });
   Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function(b){ b.onclick=function(){ showMod("menu"); }; });
