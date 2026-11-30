@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 273; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 274; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2017,7 +2017,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v273 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v274 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6506,7 +6506,12 @@
   function esameUrl(x){
     // la cartella privata di Dropbox («dropbox.com/home/...») vale piu' dei vecchi link pubblici, che sono stati chiusi
     var privata=/dropbox\.com\/home\//i.test(storia.dropbox||"");
-    if(privata && x.file){ return storia.dropbox.split("?")[0].replace(/\/+$/,"")+"?preview="+encodeURIComponent(x.file); }
+    if(privata && x.file){
+      // «dropbox.com/preview/<cartella>/<file>» apre proprio quel file nel tuo Dropbox (serve essere entrati: non e' un link pubblico)
+      var cart=(storia.dropbox.split("?")[0].split(/dropbox\.com\/home/i)[1]||"").replace(/\/+$/,"");
+      try{ cart=decodeURIComponent(cart); }catch(e){}
+      var pezzi=(cart+"/"+x.file).split("/").filter(Boolean).map(encodeURIComponent);
+      return "https://www.dropbox.com/preview/"+pezzi.join("/"); }
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
       // Costruisce il link diretto al file tenendo SOLO rlkey (chiave persistente) e
