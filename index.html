@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 269; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 270; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2016,7 +2016,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v269 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v270 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6879,7 +6879,12 @@
     var bDbx=document.getElementById("storiaDaDropbox"); if(bDbx) bDbx.onclick=daDropbox;
     var bDrv=document.getElementById("storiaDaDrive"); if(bDrv) bDrv.onclick=daDrive;
     var cartella=document.getElementById("storiaCartellaFile"), cartBtn=document.getElementById("storiaCartellaBtn");
-    if(cartBtn&&cartella){ cartBtn.onclick=function(){ cartella.click(); }; cartella.addEventListener("change",function(){ var fs=[].slice.call(cartella.files||[]); cartella.value=""; if(fs.length) importaReferti(fs); }); }
+    // sul telefono il browser non sa scegliere una cartella intera: si scelgono tanti file insieme
+    var telefono=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(cartBtn&&telefono) cartBtn.textContent="📂 Scegli tanti referti insieme (anche da Dropbox o Drive)";
+    if(cartBtn&&cartella){ cartBtn.onclick=function(){
+      if(telefono){ alert("Sul telefono non si può scegliere una cartella intera, solo i file.\n\nNella finestra che si apre: «Sfoglia» → Dropbox (o Drive) → entra nella cartella dei referti → tocca «Seleziona» in alto → tocca i referti che vuoi → «Apri».\n\nPer caricare tutta la cartella in un colpo usa il computer."); var m=document.getElementById("storiaDropMoltiFile"); if(m) m.click(); return; }
+      cartella.click(); }; cartella.addEventListener("change",function(){ var fs=[].slice.call(cartella.files||[]); cartella.value=""; if(fs.length) importaReferti(fs); }); }
     var dOpen=document.getElementById("storiaDropboxOpen"); if(dOpen) dOpen.onclick=function(){ if(storia.dropbox){ try{ window.open(storia.dropbox, "_blank"); }catch(e){} } else { var r=document.getElementById("storiaDropboxRow"); r.hidden=false; document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSet=document.getElementById("storiaDropboxSet"); if(dSet) dSet.onclick=function(){ var r=document.getElementById("storiaDropboxRow"); r.hidden=!r.hidden; if(!r.hidden){ document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSave=document.getElementById("storiaDropboxSave"); if(dSave) dSave.onclick=function(){ storia.dropbox=normUrl(document.getElementById("storiaDropboxInput").value); saveStoria(); document.getElementById("storiaDropboxRow").hidden=true; refreshDropboxBtn(); renderStoriaEsami(); toast(storia.dropbox?"Link salvato ✓":"Link rimosso"); };
@@ -7103,3 +7108,4 @@
   new MutationObserver(function () { if (!attesa) { attesa = true; requestAnimationFrame(cerca); } }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script src="giostra/torna.js"></script>

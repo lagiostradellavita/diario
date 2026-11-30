@@ -63,9 +63,11 @@ const APP = [
 ];
 const GENERICA = '<span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2M16 11v7"/></svg></span>';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// le app nostre si aprono nella stessa finestra a schermo pieno, con il pulsante per tornare qui
+const dentro = u => /^https?:/.test(u) ? u : u + (u.includes('?') ? '&' : '?') + 'da=giostra';
 const gruppi = [...new Set(APP.map(a => a.gruppo))];
 document.getElementById('gruppi').innerHTML = gruppi.map(g => '<h2>' + esc(g) + '</h2><div class="griglia">'
-  + APP.filter(a => a.gruppo === g).map(a => '<a class="app" href="' + esc(a.url) + '">'
+  + APP.filter(a => a.gruppo === g).map(a => '<a class="app" href="' + esc(dentro(a.url)) + '">'
     + (a.icona ? '<img src="' + esc(a.icona) + '" alt="">' : GENERICA)
     + '<span><b>' + esc(a.nome) + '</b><small>' + esc(a.frase) + '</small></span></a>').join('')
   + '</div>').join('');
