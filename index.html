@@ -588,6 +588,10 @@
     padding:11px 16px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface-2); color:var(--ink);
     touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .05s ease;}
   .chip-sel:active{transform:scale(.95);}
+  #repValScelte .chips{gap:6px;} #repValScelte .chip-sel{font-size:14px; padding:6px 11px;}
+  .drop-zone{border:2px dashed color-mix(in srgb, var(--accent) 55%, #94a3b8); border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; font-size:15px; line-height:1.4; background:color-mix(in srgb, var(--accent) 6%, transparent); overflow-wrap:anywhere;}
+  .drop-zone.over{background:color-mix(in srgb, var(--accent) 18%, transparent); border-style:solid;}
+  .allegato-info{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:14px; overflow-wrap:anywhere;}
   .chip-sel.on{background:linear-gradient(140deg, var(--c,var(--accent)), color-mix(in srgb, var(--c,var(--accent)) 80%, #000)); color:var(--on-c); border-color:transparent;
     box-shadow:0 4px 12px -3px color-mix(in srgb,var(--c,var(--accent)) 52%,transparent), inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent);}
   .group-lbl{font-size:15px; font-weight:750; color:var(--ink-soft); margin:16px 0 0;}
@@ -1617,13 +1621,26 @@
     <div class="food-cat open" id="collapStEsami">
       <button type="button" class="fc-head" id="headStEsami"><span>🔗 Esami e referti</span><span class="fc-arrow">›</span></button>
       <div class="fc-body" id="bodyStEsami">
-        <p class="fineprint" style="margin:0 0 8px">I file dei referti restano su Dropbox. Qui tieni l'elenco e i collegamenti che si aprono con un tocco.</p>
+        <p class="fineprint" style="margin:0 0 8px">Carica qui i referti (PDF o foto): restano nell'app, li vedi solo tu e si aprono con un tocco, anche su un altro dispositivo con lo stesso account. Oppure tieni i collegamenti a Dropbox.</p>
+        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:10px">📥 <b>Trascina qui uno o più referti</b><br>oppure <b>tocca per sceglierli</b>: ognuno diventa un esame, con la data presa dal nome del file se c'è</div>
+        <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
         <button class="link-btn" id="storiaDropboxSet">🔧 Imposta / cambia il link della cartella Dropbox</button>
         <div id="storiaDropboxRow" hidden style="margin:4px 0 6px">
           <input type="url" id="storiaDropboxInput" inputmode="url" placeholder="Incolla qui il link condiviso della cartella Dropbox">
           <div class="panel-actions" style="margin-top:8px"><button class="primary" id="storiaDropboxSave">Salva link</button></div>
           <p class="fineprint" style="margin:6px 0 0">Su Dropbox: tieni premuto sulla cartella dei referti → «Copia link» → incollalo qui. Chi ha il link può aprirlo, quindi non pubblicarlo.</p>
+        </div>
+
+        <div class="food-cat" id="collapStRep" style="margin-top:12px">
+          <button type="button" class="fc-head" id="headStRep"><span>📊 Crea un report</span><span class="fc-arrow">›</span></button>
+          <div class="fc-body" id="bodyStRep" hidden>
+            <p class="fineprint" style="margin:0 0 8px">Scrivi o scegli quello che vuoi vedere, anche più cose insieme: <b>valori</b> (es. ferritina), <b>gruppi</b> (es. emocromo), <b>categorie</b> (es. ossa e muscoli) o <b>tipi di esame</b> (es. RMN encefalo). Più cose si separano con la virgola.</p>
+            <div style="display:flex;gap:8px"><input type="text" id="repValQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="es. emocromo, ferritina" style="flex:1;min-width:0"><button class="primary" id="repValGo" type="button" style="flex:none;width:auto;padding-left:18px;padding-right:18px">Crea</button></div>
+            <button type="button" class="link-btn" id="repValTutti" style="margin-top:6px">📋 Tutti gli esami</button>
+            <div id="repValOut" style="margin-top:10px"></div>
+            <details id="repValScelteBox" open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Scegli dall'elenco (tocca per aggiungere o togliere)</summary><div id="repValScelte" style="margin-top:4px"></div></details>
+          </div>
         </div>
 
         <div class="food-cat open" id="collapStElenco" style="margin-top:12px">
@@ -1646,7 +1663,11 @@
             <input type="text" id="storiaEsameTipo" placeholder="Tipo / nome (es. Emocromo, RMN encefalo)" style="margin-top:8px">
             <input type="text" id="storiaEsameEsito" placeholder="Esito in breve (facoltativo)" style="margin-top:8px">
             <input type="text" id="storiaEsameFile" placeholder="Nome del file su Dropbox (es. 2025 09 04 - Referto biopsia midollare.pdf)" style="margin-top:8px">
-            <input type="url" id="storiaEsameLink" inputmode="url" placeholder="Oppure un link diretto (facoltativo)" style="margin-top:8px">
+            <p class="group-lbl" style="margin-top:10px">Il referto</p>
+            <div id="storiaDrop" class="drop-zone" tabindex="0" role="button">📎 <b>Trascina qui il referto</b> (PDF o foto)<br>oppure <b>tocca per sceglierlo</b> dal computer o dal telefono</div>
+            <input type="file" id="storiaDropFile" accept="application/pdf,image/*" hidden>
+            <div id="storiaAllegatoInfo"></div>
+            <input type="url" id="storiaEsameLink" inputmode="url" placeholder="Oppure incolla un collegamento (Dropbox, Google Drive…)" style="margin-top:8px">
             <p class="fineprint" style="margin:6px 0 0">Se scrivi il <b>nome del file</b> e hai impostato il link della cartella qui sopra, l'app apre il referto da sola con un tocco.</p>
             <p class="group-lbl" style="margin-top:10px">Categoria (facoltativa)</p>
             <div id="storiaEsameCat" class="chips"></div>
@@ -6202,6 +6223,45 @@
   }
   function resetVoceForm(){ editVoceId=null; document.getElementById("storiaVoceData").value=""; document.getElementById("storiaVoceTxt").value=""; try{ storiaCatG.clear(); }catch(e){} document.getElementById("storiaVoceAdd").textContent="Aggiungi"; document.getElementById("storiaVoceCancel").hidden=true; }
 
+  // ---- referti caricati nell'app (stessa memoria degli allegati: si sincronizzano col cloud)
+  var esameAllegato=null;
+  var MAX_REFERTO=15*1024*1024;
+  function refertoDaNome(nome){
+    var b=String(nome||"").replace(/\.[a-z0-9]{2,5}$/i,""), data="", m;
+    if((m=/(20\d{2})[ ._-]?(\d{2})[ ._-]?(\d{2})/.exec(b))){ data=m[1]+"-"+m[2]+"-"+m[3]; b=b.replace(m[0],""); }
+    else if((m=/(\d{2})[ ._\/-](\d{2})[ ._\/-](20\d{2})/.exec(b))){ data=m[3]+"-"+m[2]+"-"+m[1]; b=b.replace(m[0],""); }
+    if(data && isNaN(new Date(data+"T12:00:00"))) data="";
+    var tipo=b.replace(/[_]+/g," ").replace(/^[\s\-–.]+|[\s\-–.]+$/g,"").replace(/\s{2,}/g," ");
+    return {data:data, tipo:tipo};
+  }
+  function salvaReferto(f){
+    return new Promise(function(res,rej){
+      if(!f) return rej(new Error("nessun file"));
+      if(f.size>MAX_REFERTO) return rej(new Error("«"+f.name+"» è troppo grande (più di 15 MB)"));
+      var rd=new FileReader(); rd.onerror=function(){ rej(new Error("Non riesco a leggere «"+f.name+"»")); };
+      rd.onload=function(){ var rec={id:"ref-"+uid(), cat:"Referto", modulo:"storia", nome:f.name, tipo:f.type||"", size:f.size, ts:Date.now(), buf:rd.result};
+        docPut(rec).then(function(){ res(rec); }).catch(function(e){ rej(e||new Error("Spazio pieno")); }); };
+      rd.readAsArrayBuffer(f);
+    });
+  }
+  function mostraAllegatoForm(){
+    var box=document.getElementById("storiaAllegatoInfo"); if(!box) return;
+    if(!esameAllegato){ box.innerHTML=""; return; }
+    docGet(esameAllegato).then(function(f){
+      box.innerHTML=f?('<div class="allegato-info">📄 <b>'+esc(f.nome)+'</b> <button type="button" class="link-btn" id="storiaAllApri">Apri</button><button type="button" class="link-btn" id="storiaAllTogli">Togli</button></div>'):'';
+      var a=document.getElementById("storiaAllApri"); if(a) a.onclick=function(){ docView(esameAllegato); };
+      var t=document.getElementById("storiaAllTogli"); if(t) t.onclick=function(){ esameAllegato=null; mostraAllegatoForm(); };
+    }).catch(function(){ box.innerHTML=""; });
+  }
+  function zonaFile(zonaId, inputId, gestisci){
+    var z=document.getElementById(zonaId), inp=document.getElementById(inputId); if(!z||!inp) return;
+    z.onclick=function(){ inp.click(); };
+    z.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); inp.click(); } });
+    ["dragenter","dragover"].forEach(function(ev){ z.addEventListener(ev,function(e){ e.preventDefault(); z.classList.add("over"); }); });
+    ["dragleave","drop"].forEach(function(ev){ z.addEventListener(ev,function(e){ e.preventDefault(); z.classList.remove("over"); }); });
+    z.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) gestisci([].slice.call(fs)); });
+    inp.addEventListener("change",function(){ var fs=[].slice.call(inp.files||[]); inp.value=""; if(fs.length) gestisci(fs); });
+  }
   function esameUrl(x){
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
@@ -6236,6 +6296,14 @@
     var meta=(x.data?('<b>'+storiaDT(x.data)+'</b>'):'')+(x.tipo?('<span>'+esc(x.tipo)+'</span>'):'');
     var esito=x.esito?('<div class="storia-txt">'+esc(x.esito)+'</div>'):'';
     var u=esameUrl(x);
+    if(x.allegato){
+      var la='<button class="storia-link" type="button" aria-label="Apri referto">📄 Apri</button>';
+      row.innerHTML='<div class="storia-main"><div class="storia-meta">'+(meta||'<span style="color:var(--muted)">esame</span>')+'</div>'+esito+'</div><div class="storia-btns">'+la+'<button class="storia-e" type="button" aria-label="Modifica">✏️</button><button class="storia-x" type="button" aria-label="Togli">✖</button></div>';
+      row.querySelector(".storia-link").onclick=function(){ docView(x.allegato); };
+      row.querySelector(".storia-e").onclick=function(){ startEditEsame(x); };
+      row.querySelector(".storia-x").onclick=function(){ if(confirm("Togliere questo esame e il suo referto caricato nell'app?")){ var aid=x.allegato; storia.esami=storia.esami.filter(function(y){return y.id!==x.id;}); saveStoria(); renderStoriaEsami(); try{ docDelete(aid); }catch(e){} } };
+      return row;
+    }
     var link=u?'<button class="storia-link" type="button" aria-label="Apri referto">🔗 Apri</button>':(x.file?'<span style="opacity:.45;font-size:15px" title="Imposta il link della cartella Dropbox per aprirlo">📄</span>':'');
     row.innerHTML='<div class="storia-main"><div class="storia-meta">'+(meta||'<span style="color:var(--muted)">esame</span>')+'</div>'+esito+'</div><div class="storia-btns">'+link+'<button class="storia-e" type="button" aria-label="Modifica">✏️</button><button class="storia-x" type="button" aria-label="Elimina">×</button></div>';
     if(u){ var lb=row.querySelector(".storia-link"); if(lb) lb.onclick=function(){ try{ window.open(u, "_blank"); }catch(e){} }; }
@@ -6291,6 +6359,138 @@
     document.getElementById("storiaDocData").value=""; document.getElementById("storiaDocLink").value="";
     toast("Storia clinica aggiunta ✓");
   }
+
+  // ===== Report: valori, gruppi (emocromo...), categorie e tipi di esame, anche insieme =====
+  var REP_GRUPPI={
+    emocromo:["emoglobina","globuli rossi","globuli bianchi","piastrine","ematocrito","mcv","mch","mchc","rdw","neutrofili","linfociti","monociti","eosinofili","basofili"],
+    glicemia:["glicemia","emoglobina glicata"],
+    tiroide:["tsh","ft3","ft4","tireoglobulina"],
+    colesterolo:["colesterolo totale","hdl","ldl","trigliceridi"],
+    fegato:["ast","alt","ggt","bilirubina","fosfatasi alcalina","albumina"],
+    reni:["creatinina","azotemia","urea","egfr","acido urico","clearance"],
+    ferro:["ferro","ferritina","transferrina"],
+    coagulazione:["pt","inr","ptt","aptt","fibrinogeno"],
+    infiammazione:["proteina c reattiva","ves"]
+  };
+  var REP_ALIAS={"sangue":"emocromo","esame del sangue":"emocromo","esami del sangue":"emocromo","diabete":"glicemia","glucosio":"glicemia","lipidi":"colesterolo","grassi":"colesterolo","rene":"reni","renale":"reni","epatico":"fegato","tiroideo":"tiroide"};
+  // lo stesso valore scritto in modi diversi va sulla stessa riga
+  var REP_SINONIMI={"hb":"emoglobina","hgb":"emoglobina","wbc":"globuli bianchi","leucociti":"globuli bianchi","rbc":"globuli rossi","eritrociti":"globuli rossi","plt":"piastrine","hct":"ematocrito","got":"ast","gpt":"alt","gamma gt":"ggt","glucosio":"glicemia","hba1c":"emoglobina glicata","glicata":"emoglobina glicata","sideremia":"ferro","pcr":"proteina c reattiva","colesterolo":"colesterolo totale"};
+  var REP_VUOTE=["e","di","del","della","dei","degli","delle","il","la","lo","i","gli","le","esame","esami"];
+  var repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}};
+  function repNorm(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); }
+  function repChiave(n){ var k=repNorm(n); return REP_SINONIMI[k]||k; }
+  function repNomeDi(k, orig){ return REP_SINONIMI[repNorm(orig)] ? (k.length<=4?k.toUpperCase():k.charAt(0).toUpperCase()+k.slice(1)) : String(orig).trim(); }
+  function repGruppoDi(k){ return Object.keys(REP_GRUPPI).filter(function(g){ return REP_GRUPPI[g].indexOf(k)>=0; })[0]||"altri"; }
+  function repCatDi(x){ return (x.cat||"").trim()||"Altro"; }
+  function repParole(t){ return repNorm(t).split(" ").filter(function(w){ return w.length>=3 && REP_VUOTE.indexOf(w)<0; }); }
+  function repHaValori(x){ return (x.valori||[]).some(function(r){ return r&&(r.n||"").trim()&&String(r.v||"").trim(); }); }
+  // tutto quello che c'e' negli esami salvati, per i pulsanti
+  function repInventario(){
+    var inv={valori:{}, gruppi:{}, cat:{}, tipi:{}};
+    (storia.esami||[]).forEach(function(x){
+      var c=repCatDi(x); inv.cat[c]=(inv.cat[c]||0)+1;
+      var t=(x.tipo||"").trim(); if(t){ var tk=repNorm(t); if(!inv.tipi[tk]) inv.tipi[tk]={nome:t, n:0}; inv.tipi[tk].n++; }
+      (x.valori||[]).forEach(function(r){ if(!r||!(r.n||"").trim()||!String(r.v||"").trim()) return; var k=repChiave(r.n);
+        if(!inv.valori[k]) inv.valori[k]={nome:repNomeDi(k,r.n), n:0}; inv.valori[k].n++; var g=repGruppoDi(k); if(g!=="altri") inv.gruppi[g]=(inv.gruppi[g]||0)+1; });
+    });
+    return inv;
+  }
+  // quello che si scrive: ogni pezzo separato da virgola diventa un gruppo, un valore, una categoria o un tipo
+  function repDaTesto(testo){
+    var inv=repInventario(), trovati=[], persi=[];
+    testo.split(/[,;]+/).map(function(t){ return t.trim(); }).filter(Boolean).forEach(function(t){
+      var q=repNorm(t), ok=false, pq=repParole(t);
+      if(/^(tutti|tutto|tutti gli esami)$/.test(q)){ Object.keys(inv.cat).forEach(function(c){ repSel.cat[c]=1; }); trovati.push("tutti"); return; }
+      var g=REP_GRUPPI[q]?q:(REP_ALIAS[q]||null); if(g){ repSel.gruppi[g]=1; ok=true; }
+      var k=REP_SINONIMI[q]||q; Object.keys(inv.valori).forEach(function(v){ if(v===k || (q.length>=3 && v.indexOf(q)>=0)){ repSel.valori[v]=1; ok=true; } });
+      Object.keys(inv.cat).forEach(function(c){ var pc=repParole(c); if(repNorm(c)===q || (pq.length && pq.some(function(w){ return pc.indexOf(w)>=0; }))){ repSel.cat[c]=1; ok=true; } });
+      Object.keys(inv.tipi).forEach(function(tk){ if(tk.indexOf(q)>=0 || (pq.length>1 && pq.every(function(w){ return tk.indexOf(w)>=0; }))){ repSel.tipi[tk]=1; ok=true; } });
+      (ok?trovati:persi).push(t);
+    });
+    return persi;
+  }
+  function repVuota(){ return !Object.keys(repSel.valori).length && !Object.keys(repSel.gruppi).length && !Object.keys(repSel.cat).length && !Object.keys(repSel.tipi).length; }
+  function repCalcola(){
+    var righe={}, ordine=[], date={}, senza=[];
+    (storia.esami||[]).forEach(function(x){
+      var tutto=!!repSel.cat[repCatDi(x)] || !!repSel.tipi[repNorm(x.tipo||"")];
+      if(tutto && !repHaValori(x)) senza.push(x);
+      (x.valori||[]).forEach(function(r){
+        if(!r||!(r.n||"").trim()||!String(r.v||"").trim()) return;
+        var k=repChiave(r.n); if(!tutto && !repSel.valori[k] && !repSel.gruppi[repGruppoDi(k)]) return;
+        var d=x.data||"";
+        if(!righe[k]){ righe[k]={nome:repNomeDi(k,r.n), u:(r.u||"").trim(), per:{}, gruppo:repGruppoDi(k)}; ordine.push(k); }
+        righe[k].per[d]=String(r.v).trim()+(r.u&&r.u.trim()&&r.u.trim()!==righe[k].u?(" "+r.u.trim()):""); date[d]=1;
+      });
+    });
+    var G=Object.keys(REP_GRUPPI).concat(["altri"]);
+    ordine.sort(function(a,b){ return G.indexOf(righe[a].gruppo)-G.indexOf(righe[b].gruppo); });
+    senza.sort(function(a,b){ return (a.data||"")<(b.data||"")?-1:1; });
+    return {date:Object.keys(date).sort(), righe:ordine.map(function(k){ return righe[k]; }), senza:senza};
+  }
+  function repDataIt(d){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||""); return m?(m[3]+"/"+m[2]+"/"+m[1]):(d||"senza data"); }
+  function repCapo(t){ return t.charAt(0).toUpperCase()+t.slice(1); }
+  // i pulsanti: si tocca per scegliere o togliere, anche piu' d'uno
+  function repScelte(){
+    var host=document.getElementById("repValScelte"); if(!host) return;
+    var inv=repInventario(), h="";
+    function blocco(tit, chiave, voci){ if(!voci.length) return "";
+      return '<p class="group-lbl" style="margin:10px 0 4px">'+tit+'</p><div class="chips" style="flex-wrap:wrap">'+voci.map(function(v){ return '<button type="button" class="chip-sel'+(repSel[chiave][v.k]?' on':'')+'" data-rk="'+chiave+'" data-rv="'+e2(v.k)+'">'+e2(v.nome)+' <small style="font-weight:400">('+v.n+')</small></button>'; }).join("")+'</div>'; }
+    h+=blocco("Gruppi di valori","gruppi",Object.keys(REP_GRUPPI).filter(function(g){ return inv.gruppi[g]; }).map(function(g){ return {k:g, nome:repCapo(g), n:inv.gruppi[g]}; }));
+    h+=blocco("Categorie di esame","cat",Object.keys(inv.cat).sort(function(a,b){ var ia=EXAM_CATS.indexOf(a), ib=EXAM_CATS.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); }).map(function(c){ return {k:c, nome:c, n:inv.cat[c]}; }));
+    h+=blocco("Tipi di esame","tipi",Object.keys(inv.tipi).sort().map(function(t){ return {k:t, nome:inv.tipi[t].nome, n:inv.tipi[t].n}; }));
+    h+=blocco("Singoli valori","valori",Object.keys(inv.valori).sort().map(function(v){ return {k:v, nome:inv.valori[v].nome, n:inv.valori[v].n}; }));
+    host.innerHTML=h||'<p class="fineprint" style="margin:6px 0 0">Non ci sono ancora esami salvati.</p>';
+    host.onclick=function(e){ var b=e.target.closest("[data-rk]"); if(!b) return; var g=repSel[b.dataset.rk], v=b.dataset.rv; if(g[v]) delete g[v]; else g[v]=1; b.classList.toggle("on",!!g[v]); repMostra(); };
+  }
+  function repMostra(persi){
+    var out=document.getElementById("repValOut"); if(!out) return;
+    if(repVuota()){ out.innerHTML=persi&&persi.length?'<p class="fineprint">Non ho trovato «'+e2(persi.join(", "))+'» negli esami salvati.</p>':''; return; }
+    var R=repCalcola(), h="";
+    if(persi&&persi.length) h+='<p class="fineprint" style="margin:0 0 6px">Non trovato: «'+e2(persi.join(", "))+'».</p>';
+    h+='<div class="panel-actions" style="margin:0 0 6px"><button type="button" class="link-btn" id="repValAzzera">✖ Togli tutte le scelte</button></div>';
+    if(R.righe.length){
+      h+='<p class="rep-sum" style="margin:0 0 6px"><b>Valori</b> · '+R.righe.length+(R.righe.length===1?' valore':' valori')+' in '+R.date.length+(R.date.length===1?' data':' date')+'</p>';
+      h+='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e5e7eb;border-radius:10px"><table style="border-collapse:collapse;font-size:14px;min-width:100%"><thead><tr><th style="position:sticky;left:0;background:#f5f5f5;text-align:left;padding:7px 8px;border-bottom:1px solid #e5e7eb">Valore</th>';
+      R.date.forEach(function(d){ h+='<th style="background:#f5f5f5;padding:7px 8px;white-space:nowrap;border-bottom:1px solid #e5e7eb">'+e2(repDataIt(d))+'</th>'; });
+      h+='</tr></thead><tbody>'; var gp="", piu=R.righe.some(function(r){ return r.gruppo!==R.righe[0].gruppo; });
+      R.righe.forEach(function(r){
+        if(piu && r.gruppo!==gp){ gp=r.gruppo; h+='<tr><td colspan="'+(R.date.length+1)+'" style="position:sticky;left:0;background:#eef2f7;padding:6px 8px;font-weight:800">'+e2(repCapo(r.gruppo))+'</td></tr>'; }
+        h+='<tr><td style="position:sticky;left:0;background:#fff;padding:7px 8px;font-weight:650;border-bottom:1px solid #f0f0f0">'+e2(r.nome)+(r.u?' <span style="color:#64748b;font-weight:400">('+e2(r.u)+')</span>':'')+'</td>';
+        R.date.forEach(function(d){ h+='<td style="padding:7px 8px;white-space:nowrap;text-align:right;border-bottom:1px solid #f0f0f0;color:#111">'+e2((r.per[d]||"–").replace(/(\d)\.(\d)/g,"$1,$2"))+'</td>'; }); h+='</tr>'; });
+      h+='</tbody></table></div>';
+    }
+    if(R.senza.length){
+      h+='<p class="rep-sum" style="margin:12px 0 6px"><b>Esami senza valori</b> · '+R.senza.length+'</p><div style="border:1px solid #e5e7eb;border-radius:10px;overflow:hidden">';
+      R.senza.forEach(function(x){ var u=esameUrl(x); h+='<div style="padding:8px 10px;border-bottom:1px solid #f0f0f0;overflow-wrap:anywhere"><b>'+e2(repDataIt(x.data))+'</b> · '+e2(x.tipo||"")+' <span style="color:#64748b">('+e2(repCatDi(x))+')</span>'+(x.esito?'<div style="color:#334155;margin-top:2px">'+e2(x.esito)+'</div>':'')+(x.allegato?'<div><button type="button" class="link-btn" data-all="'+e2(x.allegato)+'" style="padding:0">📄 apri il referto</button></div>':(u?'<div><a href="'+e2(u)+'" target="_blank" rel="noopener">apri il referto</a></div>':''))+'</div>'; });
+      h+='</div>';
+    }
+    if(!R.righe.length && !R.senza.length) h+='<p class="fineprint">Con queste scelte non ci sono esami salvati.</p>';
+    else h+='<div class="panel-actions" style="margin-top:8px"><button class="primary" id="repValCsv" type="button">⬇️ Scarica (Excel)</button></div>';
+    out.innerHTML=h;
+    [].forEach.call(out.querySelectorAll("[data-all]"),function(b){ b.onclick=function(){ docView(b.getAttribute("data-all")); }; });
+    document.getElementById("repValAzzera").onclick=function(){ repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; var q=document.getElementById("repValQ"); if(q) q.value=""; repScelte(); repMostra(); };
+    var csvB=document.getElementById("repValCsv"); if(csvB) csvB.onclick=function(){
+      var cella=function(t){ t=String(t==null?"":t); if(/^[=+\-@]/.test(t) && !/^-?\d/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; };
+      var rows=[];
+      if(R.righe.length){ rows.push(["Gruppo","Valore","Unità"].concat(R.date.map(repDataIt)));
+        R.righe.forEach(function(r){ rows.push([repCapo(r.gruppo),r.nome,r.u].concat(R.date.map(function(d){ return (r.per[d]||"").replace(/\./g,","); }))); }); }
+      if(R.senza.length){ if(rows.length) rows.push([]); rows.push(["Data","Esame","Categoria","Esito","Referto"]);
+        R.senza.forEach(function(x){ rows.push([repDataIt(x.data),x.tipo||"",repCatDi(x),x.esito||"",esameUrl(x)||x.file||""]); }); }
+      var csv="﻿"+rows.map(function(r){ return r.map(cella).join(";"); }).join("\r\n");
+      var blob=new Blob([csv],{type:"text/csv;charset=utf-8"}), url=URL.createObjectURL(blob), a=document.createElement("a");
+      a.href=url; a.download="report-esami-"+new Date().toISOString().slice(0,10)+".csv"; document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} },1500);
+      toast("Report scaricato ✓");
+    };
+  }
+  (function(){ var go=document.getElementById("repValGo"), q=document.getElementById("repValQ"), hd=document.getElementById("headStRep"), tt=document.getElementById("repValTutti");
+    function daTesto(){ repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; var persi=q.value.trim()?repDaTesto(q.value):[]; repScelte(); repMostra(persi); }
+    if(go) go.onclick=daTesto;
+    if(q) q.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); q.blur(); daTesto(); } });
+    if(tt) tt.onclick=function(){ repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; if(q) q.value=""; repDaTesto("tutti"); repScelte(); repMostra(); };
+    if(hd) hd.addEventListener("click", function(){ repScelte(); });
+  })();
   function renderStoriaEsami(){
     var host=document.getElementById("storiaEsameList"); if(!host) return; host.innerHTML="";
     var view=(storia.esamiView==="cat")?"cat":"data";
@@ -6323,6 +6523,7 @@
     document.getElementById("storiaEsameEsito").value=x.esito||"";
     document.getElementById("storiaEsameFile").value=x.file||"";
     document.getElementById("storiaEsameLink").value=x.link||"";
+    esameAllegato=x.allegato||null; mostraAllegatoForm();
     try{ if(x.cat) storiaEsameCatG.selectOne(x.cat); else storiaEsameCatG.clear(); }catch(e){}
     esameValori=((x.valori||[]).map(function(r){ return {n:r.n||"",v:r.v||"",u:r.u||""}; })); renderEsameValori();
     var _ob=document.getElementById("storiaOcrBox"); if(_ob){ _ob.hidden=true; _ob.innerHTML=""; } ocrLastFile=null;
@@ -6331,7 +6532,7 @@
     try{ var cA=document.getElementById("collapStAggiungi"), bA=document.getElementById("bodyStAggiungi"); if(cA&&bA){ bA.hidden=false; cA.classList.add("open"); document.getElementById("headStAggiungi").scrollIntoView({block:"center"}); } }catch(e){}
     try{ document.getElementById("storiaEsameTipo").focus(); }catch(e){}
   }
-  function resetEsameForm(){ editEsameId=null; ["storiaEsameData","storiaEsameTipo","storiaEsameEsito","storiaEsameFile","storiaEsameLink"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; }); try{ storiaEsameCatG.clear(); }catch(e){} esameValori=[]; try{ renderEsameValori(); }catch(e){} var _ob=document.getElementById("storiaOcrBox"); if(_ob){ _ob.hidden=true; _ob.innerHTML=""; } document.getElementById("storiaEsameAdd").textContent="Aggiungi esame"; document.getElementById("storiaEsameCancel").hidden=true; }
+  function resetEsameForm(){ editEsameId=null; esameAllegato=null; try{ mostraAllegatoForm(); }catch(e){} ["storiaEsameData","storiaEsameTipo","storiaEsameEsito","storiaEsameFile","storiaEsameLink"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; }); try{ storiaEsameCatG.clear(); }catch(e){} esameValori=[]; try{ renderEsameValori(); }catch(e){} var _ob=document.getElementById("storiaOcrBox"); if(_ob){ _ob.hidden=true; _ob.innerHTML=""; } document.getElementById("storiaEsameAdd").textContent="Aggiungi esame"; document.getElementById("storiaEsameCancel").hidden=true; }
   // ---- Valori di un esame (con lettura da foto / OCR) ----
   var esameValori=[];
   function esameValoriText(x){ return ((x&&x.valori)||[]).filter(function(r){return r&&(r.n||r.v);}).map(function(r){ return ((r.n||"")+" "+(r.v||"")+(r.u?(" "+r.u):"")).trim(); }).join(" · "); }
@@ -6434,7 +6635,7 @@
     refreshDropboxBtn(); renderStoriaVoci(); renderStoriaEsami(); renderStorieCliniche();
   }
   (function(){
-    try{ saluteCollapWire("headStStorie","bodyStStorie","collapStStorie"); saluteCollapWire("headStEsami","bodyStEsami","collapStEsami"); saluteCollapWire("headStSintesi","bodyStSintesi","collapStSintesi"); saluteCollapWire("headStVoci","bodyStVoci","collapStVoci"); saluteCollapWire("headStElenco","bodyStElenco","collapStElenco"); saluteCollapWire("headStAggiungi","bodyStAggiungi","collapStAggiungi"); }catch(e){}
+    try{ saluteCollapWire("headStStorie","bodyStStorie","collapStStorie"); saluteCollapWire("headStEsami","bodyStEsami","collapStEsami"); saluteCollapWire("headStSintesi","bodyStSintesi","collapStSintesi"); saluteCollapWire("headStVoci","bodyStVoci","collapStVoci"); saluteCollapWire("headStElenco","bodyStElenco","collapStElenco"); saluteCollapWire("headStAggiungi","bodyStAggiungi","collapStAggiungi"); saluteCollapWire("headStRep","bodyStRep","collapStRep"); }catch(e){}
     var scAdd=document.getElementById("storiaDocAdd"); if(scAdd) scAdd.onclick=addStoriaDoc;
     var s=document.getElementById("storiaSintesi"); if(s) s.oninput=function(){ storia.sintesi=this.value; saveStoria(); };
     var va=document.getElementById("storiaVoceAdd"); if(va) va.onclick=function(){
@@ -6455,11 +6656,24 @@
       var ecat=esCatSel();
       var vals=esameValori.filter(function(r){ return r && (r.n||r.v); }).map(function(r){ return {n:(r.n||"").trim(), v:(r.v||"").trim(), u:(r.u||"").trim()}; });
       if(!tipo && !data){ toast("Metti almeno il tipo o la data"); return; }
-      if(editEsameId){ storia.esami.forEach(function(x){ if(x.id===editEsameId){ x.data=data; x.tipo=tipo; x.esito=esito; x.file=file; x.cat=ecat; x.link=link; x.valori=vals; } }); toast("Modifica salvata ✓"); }
-      else { storia.esami.push({id:uid(), ts:Date.now(), data:data, tipo:tipo, esito:esito, file:file, cat:ecat, link:link, valori:vals}); toast("Esame aggiunto ✓"); }
+      if(editEsameId){ storia.esami.forEach(function(x){ if(x.id===editEsameId){ x.data=data; x.tipo=tipo; x.esito=esito; x.file=file; x.cat=ecat; x.link=link; x.valori=vals; x.allegato=esameAllegato||""; } }); toast("Modifica salvata ✓"); }
+      else { storia.esami.push({id:uid(), ts:Date.now(), data:data, tipo:tipo, esito:esito, file:file, cat:ecat, link:link, valori:vals, allegato:esameAllegato||""}); toast("Esame aggiunto ✓"); }
       saveStoria(); resetEsameForm(); renderStoriaEsami();
     };
     var ec=document.getElementById("storiaEsameCancel"); if(ec) ec.onclick=resetEsameForm;
+    zonaFile("storiaDrop","storiaDropFile",function(fs){ var f=fs[0];
+      salvaReferto(f).then(function(rec){ esameAllegato=rec.id; mostraAllegatoForm();
+        var g=refertoDaNome(f.name), tEl=document.getElementById("storiaEsameTipo"), dEl=document.getElementById("storiaEsameData");
+        if(tEl && !tEl.value.trim() && g.tipo) tEl.value=g.tipo; if(dEl && !dEl.value && g.data) dEl.value=g.data;
+        toast("Referto caricato: ora tocca «Aggiungi esame»"); }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
+    zonaFile("storiaDropMolti","storiaDropMoltiFile",function(fs){
+      var fatti=0, falliti=[], catena=Promise.resolve();
+      fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){ var g=refertoDaNome(f.name);
+        storia.esami.push({id:uid(), ts:Date.now()+fatti, data:g.data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}); fatti++; }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
+      catena.then(function(){ if(fatti){ saveStoria(); renderStoriaEsami(); }
+        toast(fatti?(fatti===1?"1 referto caricato: completalo con ✏️":fatti+" referti caricati: completali con ✏️"):"Nessun referto caricato");
+        if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300); });
+    });
     var dOpen=document.getElementById("storiaDropboxOpen"); if(dOpen) dOpen.onclick=function(){ if(storia.dropbox){ try{ window.open(storia.dropbox, "_blank"); }catch(e){} } else { var r=document.getElementById("storiaDropboxRow"); r.hidden=false; document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSet=document.getElementById("storiaDropboxSet"); if(dSet) dSet.onclick=function(){ var r=document.getElementById("storiaDropboxRow"); r.hidden=!r.hidden; if(!r.hidden){ document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSave=document.getElementById("storiaDropboxSave"); if(dSave) dSave.onclick=function(){ storia.dropbox=normUrl(document.getElementById("storiaDropboxInput").value); saveStoria(); document.getElementById("storiaDropboxRow").hidden=true; refreshDropboxBtn(); renderStoriaEsami(); toast(storia.dropbox?"Link salvato ✓":"Link rimosso"); };
