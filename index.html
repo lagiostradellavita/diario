@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 280; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 281; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -374,6 +374,13 @@
   .food-cat > .fc-head .fc-arrow{color:var(--muted); font-weight:700; flex:0 0 auto; transition:transform .18s ease;}
   .food-cat.open > .fc-head .fc-arrow{transform:rotate(90deg);}
   .food-cat > .fc-body{padding:2px 14px 14px;}
+  /* le quattro sezioni della Storia clinica: colorate come le tessere del menu, testo piu' grande */
+  #collapStEsami{--sc:#2563EB} #collapStStorie{--sc:#7C3AED} #collapStSintesi{--sc:#0D9488} #collapStVoci{--sc:#DC2626}
+  #mod-storia > .food-cat{border:1px solid color-mix(in srgb, var(--sc,#64748b) 25%, var(--line)); border-left:7px solid var(--sc,#64748b); border-radius:18px;
+    background:linear-gradient(120deg, color-mix(in srgb, var(--sc,#64748b) 14%, var(--surface)), color-mix(in srgb, var(--sc,#64748b) 4%, var(--surface)) 80%);}
+  #mod-storia > .food-cat > .fc-head{font-size:21px; padding:18px 16px; color:color-mix(in srgb, var(--sc,#334155) 80%, #000);}
+  #mod-storia > .food-cat > .fc-head .fc-arrow{color:var(--sc,#64748b); font-size:22px;}
+  #mod-storia > .food-cat.open > .fc-body{background:var(--surface-2);}
   .fc-head .ec-h{display:flex; flex-direction:column; gap:1px; min-width:0; text-align:left;}
   .fc-head .ec-t{font-size:15.5px; font-weight:800; overflow-wrap:anywhere;}
   .fc-head .ec-sub{font-size:12px; font-weight:600; color:var(--muted); overflow-wrap:anywhere;}
@@ -2019,7 +2026,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v280 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v281 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
