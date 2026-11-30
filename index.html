@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 270; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 271; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1620,17 +1620,6 @@
     <button class="primary" id="storiaReportBtn" style="width:100%; margin:2px 0 4px">📄 Crea un report della storia clinica</button>
     <p class="fineprint" style="margin:0 0 12px">Un foglio unico — sintesi, diagnosi/terapie/eventi e l'elenco degli esami con i collegamenti — da stampare o salvare in <b>PDF</b> (per il medico).</p>
 
-    <div class="food-cat open" id="collapStStorie" style="margin-bottom:10px">
-      <button type="button" class="fc-head" id="headStStorie"><span>📄 Le mie storie cliniche</span><span class="fc-arrow">›</span></button>
-      <div class="fc-body" id="bodyStStorie">
-        <p class="fineprint" style="margin:0 0 8px">Il <b>collegamento</b> al documento «Storia clinica». Aggiungi quella <b>più recente</b>; quando ne fai una nuova, aggiungi anche quella — restano tutte, dalla più recente in cima.</p>
-        <div id="storieList"></div>
-        <div class="field" style="margin-top:8px"><label for="storiaDocData">Data o nome (facoltativo)</label><input type="text" id="storiaDocData" placeholder="es. 10/09/2026" autocomplete="off"></div>
-        <div class="field"><label for="storiaDocLink">Collegamento (link al documento)</label><textarea id="storiaDocLink" rows="3" inputmode="url" placeholder="Incolla qui il link della storia clinica" autocomplete="off" style="width:100%; resize:vertical; word-break:break-all; font-family:inherit;"></textarea></div>
-        <div class="panel-actions"><button class="primary" id="storiaDocAdd">＋ Aggiungi</button></div>
-      </div>
-    </div>
-
     <div class="food-cat open" id="collapStEsami">
       <button type="button" class="fc-head" id="headStEsami"><span>🔗 Esami e referti</span><span class="fc-arrow">›</span></button>
       <div class="fc-body" id="bodyStEsami">
@@ -1718,6 +1707,17 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="food-cat open" id="collapStStorie" style="margin-bottom:10px">
+      <button type="button" class="fc-head" id="headStStorie"><span>📄 Le mie storie cliniche</span><span class="fc-arrow">›</span></button>
+      <div class="fc-body" id="bodyStStorie">
+        <p class="fineprint" style="margin:0 0 8px">Il <b>collegamento</b> al documento «Storia clinica». Aggiungi quella <b>più recente</b>; quando ne fai una nuova, aggiungi anche quella — restano tutte, dalla più recente in cima.</p>
+        <div id="storieList"></div>
+        <div class="field" style="margin-top:8px"><label for="storiaDocData">Data o nome (facoltativo)</label><input type="text" id="storiaDocData" placeholder="es. 10/09/2026" autocomplete="off"></div>
+        <div class="field"><label for="storiaDocLink">Collegamento (link al documento)</label><textarea id="storiaDocLink" rows="3" inputmode="url" placeholder="Incolla qui il link della storia clinica" autocomplete="off" style="width:100%; resize:vertical; word-break:break-all; font-family:inherit;"></textarea></div>
+        <div class="panel-actions"><button class="primary" id="storiaDocAdd">＋ Aggiungi</button></div>
       </div>
     </div>
 
@@ -2016,7 +2016,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v270 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v271 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6927,7 +6927,7 @@
   // ===== Suggerimenti di ogni sezione, da leggere o da ascoltare =====
   var GUIDE={
     menu:["Benvenuto nel Diario Salute! Qui tieni in un posto solo tutto quello che riguarda la tua salute.","Per cominciare tocca «Scegli le funzioni da mostrare» e tieni solo quelle che ti servono.","Tocca una tessera per aprire una funzione.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
-    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","Per caricare i referti, apri «Esami e referti» e trascina i PDF o le foto sul riquadro, anche una cartella intera. Dal telefono tocca il riquadro e scegli i file. Puoi prenderli anche da Dropbox o da Google Drive con i due pulsanti.","L'app collega ogni referto all'esame che hai già, prende la data dal nome del file o dal testo, sceglie la categoria e legge i valori di laboratorio.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","Per un esame su foto o carta usa «Foto: leggi e salva», poi controlla i numeri.","Con «Crea un report» scrivi per esempio emocromo, ferritina, ossa e muscoli o RMN encefalo, anche più cose separate da virgola, oppure tocca i pulsanti. Esce una tabella data per data che puoi scaricare per Excel e portare al medico.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il report completo da stampare o salvare in PDF lo trovi in fondo: è utile da portare a una visita."],
+    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","Per caricare i referti, apri «Esami e referti» e trascina i PDF o le foto sul riquadro, anche una cartella intera. Dal telefono tocca il riquadro e scegli i file. Puoi prenderli anche da Dropbox o da Google Drive con i due pulsanti.","L'app collega ogni referto all'esame che hai già, prende la data dal nome del file o dal testo, sceglie la categoria e legge i valori di laboratorio.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","Per un esame su foto o carta usa «Foto: leggi e salva», poi controlla i numeri.","Con «Crea un report» scrivi per esempio emocromo, ferritina, ossa e muscoli o RMN encefalo, anche più cose separate da virgola, oppure tocca i pulsanti. Esce una tabella data per data che puoi scaricare per Excel e portare al medico.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il report completo da stampare o salvare in PDF si fa con «Crea un report della storia clinica», in cima: è utile da portare a una visita. Sotto trovi, in quest'ordine, esami e referti, le tue storie cliniche, la sintesi in breve, e in fondo diagnosi, terapie ed eventi."],
     salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
     pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
     fumo:["Segna ogni sigaretta con un tocco: vedrai quante al giorno e a che ora.","Guarda l'andamento della settimana: ridurre di poco ogni giorno funziona meglio che smettere di colpo senza un piano."],
