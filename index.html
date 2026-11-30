@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 276; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 277; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1617,7 +1617,7 @@
 
     <p class="storia-privacy">🔒 Quello che scrivi qui resta <b>sul tuo telefono</b> (e sul cloud, se hai fatto l'accesso). Salva ogni tanto un backup dalla Home.</p>
 
-    <button class="primary" id="storiaReportBtn" style="width:100%; margin:2px 0 4px">📄 Crea un report della storia clinica</button>
+    <button class="chip-sel" id="storiaReportBtn" type="button" style="margin:2px 0 4px;font-size:15px;padding:8px 14px">📄 Foglio della storia clinica (per il medico)</button>
     <p class="fineprint" style="margin:0 0 12px">Un foglio unico — sintesi, diagnosi/terapie/eventi e l'elenco degli esami con i collegamenti — da stampare o salvare in <b>PDF</b> (per il medico).</p>
 
     <div class="food-cat open" id="collapStEsami">
@@ -1640,7 +1640,7 @@
           <button type="button" class="fc-head" id="headStLeggi"><span>📥 Leggi i valori dai referti</span><span class="fc-arrow">›</span></button>
           <div class="fc-body" id="bodyStLeggi" hidden>
             <p class="fineprint" style="margin:0 0 8px">Scegli i PDF: l'app li collega agli esami che hai già, legge data, categoria e valori, e li usa nel report. I file non vengono copiati nell'app.</p>
-            <button type="button" class="primary" id="storiaDaDropbox" style="width:100%">📦 Prendi da Dropbox</button>
+            <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Prendi da Dropbox</button>
             <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin:8px 0 6px;font-size:14px">💻 Dal computer: <b>trascina qui</b> i PDF o la cartella, oppure <b>tocca per sceglierli</b>.</div>
             <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer</button>
             <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
@@ -1720,7 +1720,7 @@
         <div id="storieList"></div>
         <div class="field" style="margin-top:8px"><label for="storiaDocData">Data o nome (facoltativo)</label><input type="text" id="storiaDocData" placeholder="es. 10/09/2026" autocomplete="off"></div>
         <div class="field"><label for="storiaDocLink">Collegamento (link al documento)</label><textarea id="storiaDocLink" rows="3" inputmode="url" placeholder="Incolla qui il link della storia clinica" autocomplete="off" style="width:100%; resize:vertical; word-break:break-all; font-family:inherit;"></textarea></div>
-        <div class="panel-actions"><button class="primary" id="storiaDocAdd">＋ Aggiungi</button></div>
+        <div class="panel-actions"><button class="chip-sel" type="button" id="storiaDocAdd">＋ Aggiungi</button></div>
       </div>
     </div>
 
@@ -2019,7 +2019,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v276 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v277 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6745,7 +6745,7 @@
       return R.senza.indexOf(x)>=0 || repUltime.some(function(q){ return q.length>=3 && tk.indexOf(q)>=0; }); });
     if(mancano.length) h+='<div class="fineprint" style="margin:10px 0 0;padding:10px;border:1px solid #f0c38e;background:#fff7ed;border-radius:10px">⚠ '+mancano.length+(mancano.length===1?' esame non ha':' esami non hanno')+' ancora i valori letti dal PDF ('+e2(mancano.slice(0,4).map(function(x){ return repDataIt(x.data); }).join(", "))+(mancano.length>4?"…":"")+'). <button type="button" class="link-btn" id="repLeggiMancanti" style="padding:0">📦 Leggili da Dropbox</button>: scegli i loro PDF e rifai il report.</div>';
     if(!R.righe.length && !R.senza.length) h+='<p class="fineprint">Con queste scelte non ci sono esami salvati.</p>';
-    else h+='<div class="panel-actions" style="margin-top:8px"><button class="primary" id="repValCsv" type="button">⬇️ Scarica (Excel)</button></div>';
+    else h+='<div class="panel-actions" style="margin-top:8px"><button class="primary" id="repValCsv" type="button" style="width:100%">⬇️ Scarica (Excel)</button></div>';
     out.innerHTML=h;
     var lm=document.getElementById("repLeggiMancanti"); if(lm) lm.onclick=daDropbox;
     [].forEach.call(out.querySelectorAll("[data-all]"),function(b){ b.onclick=function(){ docView(b.getAttribute("data-all")); }; });
@@ -7011,7 +7011,7 @@
   // ===== Suggerimenti di ogni sezione, da leggere o da ascoltare =====
   var GUIDE={
     menu:["Benvenuto nel Diario Salute! Qui tieni in un posto solo tutto quello che riguarda la tua salute.","Per cominciare tocca «Scegli le funzioni da mostrare» e tieni solo quelle che ti servono.","Tocca una tessera per aprire una funzione.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
-    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","I referti restano su Dropbox: nell'elenco ogni esame si apre con «Apri», direttamente dal tuo Dropbox. In fondo, «Cartella dei referti su Dropbox» dice all'app dove stanno.","Per il report apri «Crea un report» e scrivi quello che vuoi vedere, anche più cose separate da virgola: emocromo, ferritina, RMN, RX, ecografia. Poi tocca «Crea» e «Scarica (Excel)».","I valori di laboratorio si leggono dai PDF una volta sola: apri «Leggi i valori dai referti», tocca «Prendi da Dropbox» e scegli i PDF. I file non vengono copiati nell'app.","Se il report dice che ad alcuni esami mancano i valori, tocca «Leggili da Dropbox» e scegli i loro PDF.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il foglio completo da stampare o salvare in PDF si fa con «Crea un report della storia clinica», in cima."],
+    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","I referti restano su Dropbox: nell'elenco ogni esame si apre con «Apri», direttamente dal tuo Dropbox. In fondo, «Cartella dei referti su Dropbox» dice all'app dove stanno.","Per il report apri «Crea un report» e scrivi quello che vuoi vedere, anche più cose separate da virgola: emocromo, ferritina, RMN, RX, ecografia. Poi tocca «Crea» e «Scarica (Excel)».","I valori di laboratorio si leggono dai PDF una volta sola: apri «Leggi i valori dai referti», tocca «Prendi da Dropbox» e scegli i PDF. I file non vengono copiati nell'app.","Se il report dice che ad alcuni esami mancano i valori, tocca «Leggili da Dropbox» e scegli i loro PDF.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il foglio completo da stampare o salvare in PDF si fa con «Foglio della storia clinica», in cima."],
     salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
     pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
     fumo:["Segna ogni sigaretta con un tocco: vedrai quante al giorno e a che ora.","Guarda l'andamento della settimana: ridurre di poco ogni giorno funziona meglio che smettere di colpo senza un piano."],
