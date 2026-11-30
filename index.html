@@ -1622,7 +1622,9 @@
       <button type="button" class="fc-head" id="headStEsami"><span>🔗 Esami e referti</span><span class="fc-arrow">›</span></button>
       <div class="fc-body" id="bodyStEsami">
         <p class="fineprint" style="margin:0 0 8px">Carica qui i referti (PDF o foto): restano nell'app, li vedi solo tu e si aprono con un tocco, anche su un altro dispositivo con lo stesso account. Oppure tieni i collegamenti a Dropbox.</p>
-        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:10px">📥 <b>Trascina qui uno o più referti</b><br>oppure <b>tocca per sceglierli</b>: ognuno diventa un esame, con la data presa dal nome del file se c'è</div>
+        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:6px">📥 <b>Trascina qui i referti</b> (uno, tanti o una cartella intera)<br>oppure <b>tocca per sceglierli</b>.<br><span style="font-size:13px">L'app li collega agli esami che hai già, prende data e categoria, legge i valori e prepara il report.</span></div>
+        <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer (anche quella di Dropbox o Google Drive)</button>
+        <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
         <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
         <button type="button" class="link-btn" id="storiaLeggiValori" style="margin:0 0 8px">🔎 Leggi i valori dai referti PDF già caricati</button>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
@@ -6260,7 +6262,10 @@
     z.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); inp.click(); } });
     ["dragenter","dragover"].forEach(function(ev){ z.addEventListener(ev,function(e){ e.preventDefault(); z.classList.add("over"); }); });
     ["dragleave","drop"].forEach(function(ev){ z.addEventListener(ev,function(e){ e.preventDefault(); z.classList.remove("over"); }); });
-    z.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) gestisci([].slice.call(fs)); });
+    z.addEventListener("drop",function(e){ var dt=e.dataTransfer; if(!dt) return;
+      var haCartelle=[].some.call(dt.items||[],function(it){ var en=it.webkitGetAsEntry&&it.webkitGetAsEntry(); return en&&en.isDirectory; });
+      if(haCartelle && inp.multiple){ leggiCartelle(dt.items).then(function(fs){ if(fs.length) gestisci(fs); }); return; }
+      if(dt.files&&dt.files.length) gestisci([].slice.call(dt.files)); });
     inp.addEventListener("change",function(){ var fs=[].slice.call(inp.files||[]); inp.value=""; if(fs.length) gestisci(fs); });
   }
   // ---- leggere i valori dentro un referto PDF (testo vero, non scansione) ----
@@ -6302,6 +6307,73 @@
     return out;
   }
   function valoriDaPdf(buf){ return pdfRighe(buf).then(labLeggi); }
+  // ---- import intelligente dei referti: si collegano agli esami gia' in elenco, prendono data, categoria e valori
+  var CAT_PAROLE=[["Sangue e midollo",["emocromo","sangue","ematic","midoll","biopsia osteomidollare","aspirato","piastrin","ferritin","glicemi","coagulaz","sierolog","immunofissazione","elettroforesi","esami di laboratorio","analisi"]],
+    ["Cuore e circolazione",["ecg","elettrocardio","holter","ecocardio","cardiolog","doppler","ecocolordoppler","pressione arteriosa","coronar"]],
+    ["Testa e neuro",["encefal","cervell","cranio","neurolog","eeg","elettroencefalo","emg","elettromiograf","rmn encefalo","rm encefalo"]],
+    ["Ecografie",["ecografi","eco addome","ecotomograf"]],
+    ["Radiologia",["rx","radiograf","tac","tc ","rmn","risonanza","mammograf","scintigraf","pet","densitometr","moc"]],
+    ["Pelle",["dermatolog","nevi","cute","epiluminescenza"]],
+    ["Urologia",["urolog","urine","urinocoltura","prostat","psa","rene ","renale","vescic"]],
+    ["Ossa e muscoli",["ortoped","ossa","osse","muscol","ginocchio","spalla","colonna","rachide","femore","anca","fisiatr","scheletr"]],
+    ["Apparato digerente",["gastro","colonscop","endoscop","fegato","epatic","stomac","intestin","duoden","esofag"]],
+    ["Mente",["psichiatr","psicolog","neuropsicolog"]],
+    ["Ricoveri ed eventi",["dimissione","ricovero","pronto soccorso","verbale ps","lettera di dimissione"]]];
+  function categoriaDa(testo){ var t=" "+repNorm(testo)+" ";
+    for(var i=0;i<CAT_PAROLE.length;i++){ if(CAT_PAROLE[i][1].some(function(w){ return t.indexOf(" "+repNorm(w))>=0 || t.indexOf(repNorm(w))>=0&&w.length>=6; })) return CAT_PAROLE[i][0]; }
+    return ""; }
+  // la data del referto dal testo: prima quella con un'etichetta (prelievo, referto, esame), poi la prima che non sia una nascita
+  function dataDaTesto(righe){
+    var conEt=null, prima=null;
+    righe.forEach(function(ln){ var re=/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/g, m, n=repNorm(ln);
+      while((m=re.exec(ln))){ var y=+m[3]; if(y<100) y+=2000; var d=y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+        if(isNaN(new Date(d+"T12:00:00")) || +m[2]>12 || +m[1]>31 || y<1990 || y>2100) continue;
+        if(/nascit|nato|nata/.test(n)) continue;
+        if(!conEt && /prelievo|referto|esame|accettazione|data esecuzione|eseguito|del giorno|data/.test(n)) conEt=d;
+        if(!prima) prima=d; } });
+    return conEt||prima||""; }
+  function stessoTipo(a,b){ var x=repParole(a), y=repParole(b); return x.length && y.length && x.every(function(w){ return y.indexOf(w)>=0; }); }
+  function leggiCartelle(items){
+    // cartelle trascinate: si entra dentro e si prendono tutti i file
+    var out=[], prom=[];
+    function entra(en){ return new Promise(function(res){
+      if(en.isFile){ en.file(function(f){ out.push(f); res(); }, function(){ res(); }); return; }
+      if(en.isDirectory){ var rd=en.createReader(), tutti=[]; (function giro(){ rd.readEntries(function(es){ if(!es.length){ Promise.all(tutti.map(entra)).then(res); return; } tutti=tutti.concat([].slice.call(es)); giro(); }, function(){ res(); }); })(); return; }
+      res(); }); }
+    [].forEach.call(items||[],function(it){ var en=it.webkitGetAsEntry&&it.webkitGetAsEntry(); if(en) prom.push(entra(en)); });
+    return Promise.all(prom).then(function(){ return out; });
+  }
+  function importaReferti(fs){
+    fs=fs.filter(function(f){ return /pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name); });
+    if(!fs.length){ toast("Nessun PDF o foto da caricare"); return; }
+    var nuovi=0, collegati=0, letti=0, falliti=[], catena=Promise.resolve(), tocca=[];
+    toast("Carico e leggo "+fs.length+(fs.length===1?" referto…":" referti…"));
+    fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){
+      var g=refertoDaNome(f.name), isPdf=/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome);
+      return (isPdf?pdfRighe(rec.buf).catch(function(){ return []; }):Promise.resolve([])).then(function(righe){
+        var testo=righe.join(" "), data=g.data||dataDaTesto(righe), vals=labLeggi(righe);
+        // e' un esame gia' in elenco? stesso nome di file, oppure stessa data e stesso tipo
+        var es=(storia.esami||[]).filter(function(x){ return x.file && repNorm(x.file)===repNorm(f.name); })[0]
+          || (storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data && (stessoTipo(x.tipo,g.tipo)||stessoTipo(g.tipo,x.tipo)); })[0];
+        if(es){ if(es.allegato && es.allegato!==rec.id){ try{ docDelete(es.allegato); }catch(e){} } es.allegato=rec.id; collegati++; }
+        else { es={id:uid(), ts:Date.now()+nuovi, data:data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); nuovi++; }
+        if(!es.file) es.file=f.name;   // il nome del file d'origine: con il link della cartella Dropbox si apre anche da li'
+        if(!es.data && data) es.data=data;
+        if(!es.cat) es.cat=categoriaDa(f.name+" "+(es.tipo||""))||categoriaDa(testo.slice(0,1500));
+        if(vals.length && !repHaValori(es)){ es.valori=vals; es.daControllare=true; letti++; }
+        tocca.push(es);
+      });
+    }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
+    catena.then(function(){
+      if(nuovi||collegati){ saveStoria(); renderStoriaEsami(); }
+      var msg=[]; if(nuovi) msg.push(nuovi+(nuovi===1?" esame nuovo":" esami nuovi")); if(collegati) msg.push(collegati+" collegati a esami che c'erano già"); if(letti) msg.push("valori letti in "+letti);
+      toast(msg.length?msg.join(" · "):"Nessun referto caricato");
+      if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300);
+      // e subito il report di quello che si e' caricato
+      if(letti){ try{ var cb=document.getElementById("collapStRep"), bb=document.getElementById("bodyStRep"); if(cb&&bb){ bb.hidden=false; cb.classList.add("open"); }
+        repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; tocca.forEach(function(x){ repSel.tipi[repNorm(x.tipo||"")]=1; }); repScelte(); repMostra(); cb.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
+    });
+  }
   function esameUrl(x){
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
@@ -6716,15 +6788,9 @@
       da.forEach(function(x){ catena=catena.then(function(){ return docGet(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
       catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } toast(letti?("Valori letti in "+letti+" referti: controllali con ✏️"):"Non ho trovato valori leggibili (forse sono scansioni)"); });
     };
-    zonaFile("storiaDropMolti","storiaDropMoltiFile",function(fs){
-      var fatti=0, letti=0, falliti=[], catena=Promise.resolve(); toast("Carico e leggo i referti…");
-      fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){ var g=refertoDaNome(f.name);
-        var es={id:uid(), ts:Date.now()+fatti, data:g.data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); fatti++;
-        if(/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome)) return valoriDaPdf(rec.buf).then(function(v){ if(v.length){ es.valori=v; es.daControllare=true; letti++; } }).catch(function(){}); }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
-      catena.then(function(){ if(fatti){ saveStoria(); renderStoriaEsami(); }
-        toast(fatti?((fatti===1?"1 referto caricato":fatti+" referti caricati")+(letti?" · valori letti in "+letti+": controllali con ✏️":": completali con ✏️")):"Nessun referto caricato");
-        if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300); });
-    });
+    zonaFile("storiaDropMolti","storiaDropMoltiFile",importaReferti);
+    var cartella=document.getElementById("storiaCartellaFile"), cartBtn=document.getElementById("storiaCartellaBtn");
+    if(cartBtn&&cartella){ cartBtn.onclick=function(){ cartella.click(); }; cartella.addEventListener("change",function(){ var fs=[].slice.call(cartella.files||[]); cartella.value=""; if(fs.length) importaReferti(fs); }); }
     var dOpen=document.getElementById("storiaDropboxOpen"); if(dOpen) dOpen.onclick=function(){ if(storia.dropbox){ try{ window.open(storia.dropbox, "_blank"); }catch(e){} } else { var r=document.getElementById("storiaDropboxRow"); r.hidden=false; document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSet=document.getElementById("storiaDropboxSet"); if(dSet) dSet.onclick=function(){ var r=document.getElementById("storiaDropboxRow"); r.hidden=!r.hidden; if(!r.hidden){ document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
     var dSave=document.getElementById("storiaDropboxSave"); if(dSave) dSave.onclick=function(){ storia.dropbox=normUrl(document.getElementById("storiaDropboxInput").value); saveStoria(); document.getElementById("storiaDropboxRow").hidden=true; refreshDropboxBtn(); renderStoriaEsami(); toast(storia.dropbox?"Link salvato ✓":"Link rimosso"); };
