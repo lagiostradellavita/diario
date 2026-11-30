@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 271; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 272; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2016,7 +2016,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v271 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v272 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -4793,8 +4793,21 @@
     v.querySelector("#docViewerClose").onclick=closeDocViewer;
     return v;
   }
+  // se il file non e' su questo dispositivo (per esempio l'app aperta dalla schermata Home ha un archivio suo),
+  // lo si prende dal cloud e si tiene in locale per le volte dopo
+  function docGetOVaPrendi(id){
+    return docGet(id).then(function(f){ if(f) return f;
+      if(typeof cloudToken==="undefined" || !cloudToken) return null;
+      toast("Scarico il referto dal cloud…");
+      return apiFetch("/allegati/"+encodeURIComponent(id),{method:"GET"}).then(function(full){
+        if(!full||!full.b64) return null; var buf=b64ToAb(full.b64); if(!buf) return null;
+        var rec={id:id, cat:full.cat, modulo:full.modulo, nome:full.nome, tipo:full.tipo, size:full.size, ts:full.ts, buf:buf};
+        return docPutRaw(rec).then(function(){ return rec; }, function(){ return rec; });
+      }).catch(function(){ return null; });
+    });
+  }
   function docView(id){
-    docGet(id).then(function(f){ if(!f){ toast("File non trovato"); return; }
+    docGetOVaPrendi(id).then(function(f){ if(!f){ alert((typeof cloudToken!=="undefined"&&cloudToken)?"Questo referto non è né su questo dispositivo né nel cloud. Ricaricalo da «Esami e referti».":"Questo referto è stato caricato su un altro dispositivo o in un'altra finestra. Fai l'accesso al cloud (in alto, la tua foto) per ritrovarlo qui, oppure ricaricalo da «Esami e referti»."); return; }
       try{
         var blob=new Blob([f.buf],{type:f.tipo||"application/octet-stream"});
         if(docViewerUrl){ try{ URL.revokeObjectURL(docViewerUrl); }catch(e){} }
@@ -6872,7 +6885,7 @@
     var lv=document.getElementById("storiaLeggiValori"); if(lv) lv.onclick=function(){
       var da=(storia.esami||[]).filter(function(x){ return x.allegato && !repHaValori(x); }); if(!da.length){ toast("Nessun referto caricato senza valori"); return; }
       var letti=0, catena=Promise.resolve(); statoCarica("Sto leggendo i valori", 0, da.length);
-      da.forEach(function(x,i){ catena=catena.then(function(){ statoCarica("Sto leggendo i valori", i, da.length, x.file||x.tipo||""); return docGet(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
+      da.forEach(function(x,i){ catena=catena.then(function(){ statoCarica("Sto leggendo i valori", i, da.length, x.file||x.tipo||""); return docGetOVaPrendi(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
       catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } statoFine([da.length+" referti guardati", letti?("valori letti in "+letti+": controllali con ✏️"):"nessun valore leggibile (forse sono scansioni)"], letti>0); });
     };
     zonaFile("storiaDropMolti","storiaDropMoltiFile",importaReferti);
