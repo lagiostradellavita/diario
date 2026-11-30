@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropbox collegato</title>
+<body style="font:17px system-ui,-apple-system,sans-serif;padding:24px;text-align:center">
+<p id="m">Collegamento a Dropbox…</p>
+<script>
+/* Dropbox torna qui dopo il permesso: si passa il codice al Diario che ha aperto questa finestra, e ci si chiude */
+(function(){
+  var q=new URLSearchParams(location.search), code=q.get("code"), err=q.get("error_description")||q.get("error");
+  var msg={tipo:"dropbox-ok", code:code||"", errore:err||"", state:q.get("state")||""};
+  try{ if(window.opener){ window.opener.postMessage(msg, location.origin); document.getElementById("m").textContent=code?"Fatto: torna al Diario.":"Non è andato: torna al Diario."; setTimeout(function(){ window.close(); },400); return; } }catch(e){}
+  // senza la finestra di partenza: si lascia il codice e si torna al Diario
+  try{ localStorage.setItem("dbx-codice", JSON.stringify(msg)); }catch(e){}
+  location.replace("./");
+})();
+</script>
