@@ -145,7 +145,7 @@
     <div style="margin-top:16px"><button class="btn p" id="l-go" style="width:100%">Entra</button></div>
     <details style="margin-top:14px"><summary class="mini">Impostazioni avanzate</summary>
       <label>Indirizzo del server (API)</label>
-      <input id="l-api" type="text" placeholder="https://apayaye-api-ggr3.onrender.com">
+      <input id="l-api" type="text" placeholder="https://diario-salute-api.onrender.com/apayaye">
       <p class="mini">Si cambia solo se il server ha un altro indirizzo.</p>
     </details>
   </div>
@@ -173,7 +173,9 @@ var LS = {
   set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
   del:function(k){try{localStorage.removeItem(k)}catch(e){}}
 };
-var API = LS.get("apayaye.gestione.api") || "https://apayaye-api-ggr3.onrender.com";
+var API = LS.get("apayaye.gestione.api") || "https://diario-salute-api.onrender.com/apayaye";
+// il vecchio server (apayaye-api-ggr3) e' stato unito a Giostra Digital Lab: chi l'aveva scritto a mano passa al nuovo
+if (/apayaye-api(-ggr3)?\.onrender\.com/.test(API)) { API = "https://diario-salute-api.onrender.com/apayaye"; LS.set("apayaye.gestione.api", API); }
 var token = LS.get("apayaye.gestione.token") || "";
 var ruolo = LS.get("apayaye.gestione.ruolo") || "";
 var email = LS.get("apayaye.gestione.email") || "";
@@ -205,7 +207,7 @@ async function api(path, opt){
       break;
     }catch(e){
       tent++;
-      if(tent >= 7) throw new Error("Server non raggiungibile dopo vari tentativi. Il server gratuito potrebbe essere spento: apri https://apayaye-api-ggr3.onrender.com/health e riprova.");
+      if(tent >= 7) throw new Error("Server non raggiungibile dopo vari tentativi. Il server gratuito potrebbe essere spento: apri https://diario-salute-api.onrender.com/apayaye/health e riprova.");
       await new Promise(function(rs){ setTimeout(rs, 9000); });
     }
   }
@@ -217,7 +219,7 @@ async function api(path, opt){
 }
 
 /* ---------- login ---------- */
-$("l-api").value = API === "https://apayaye-api-ggr3.onrender.com" ? "" : API;
+$("l-api").value = API === "https://diario-salute-api.onrender.com/apayaye" ? "" : API;
 $("l-go").addEventListener("click", login);
 $("l-pwd").addEventListener("keydown", function(e){ if(e.key==="Enter") login(); });
 async function login(){
