@@ -103,6 +103,7 @@
       <div class="card-head">
         <span class="os-emoji">🍎</span>
         <div><h2>iPhone</h2><p class="os-sub">con Safari</p></div>
+        <button type="button" class="ascolta" data-leggi="apple">🔊 Ascolta</button>
       </div>
       <ol>
         <li>Apri <b>Safari</b> (dev'essere proprio Safari, non un altro browser).</li>
@@ -118,6 +119,7 @@
       <div class="card-head">
         <span class="os-emoji">🤖</span>
         <div><h2>Android</h2><p class="os-sub">con Chrome</p></div>
+        <button type="button" class="ascolta" data-leggi="android">🔊 Ascolta</button>
       </div>
       <ol>
         <li>Apri <b>Chrome</b>.</li>
@@ -129,6 +131,21 @@
       </ol>
     </section>
 
+    <section class="card dopo">
+      <div class="card-head">
+        <span class="os-emoji">💡</span>
+        <div><h2>Dopo l'installazione</h2><p class="os-sub">cosa succede la prima volta</p></div>
+        <button type="button" class="ascolta" data-leggi="dopo">🔊 Ascolta</button>
+      </div>
+      <ol>
+        <li>Apri l'app dall'icona a cuore: la prima volta ti chiede <b>quali funzioni vuoi vedere</b>. Scegli solo quelle che ti servono, potrai cambiarle quando vuoi.</li>
+        <li>In cima a ogni funzione trovi <b>«💡 Suggerimenti»</b>, con il pulsante <b>«🔊 Ascolta»</b> che te li legge.</li>
+        <li>Nella <b>Storia clinica</b> puoi caricare i tuoi referti trascinandoli o scegliendoli dal telefono, da Dropbox o da Google Drive: l'app legge i valori e prepara i report.</li>
+        <li>Se vuoi ritrovare i dati anche su un altro telefono o sul computer, fai l'accesso al <b>cloud</b>: i dati li vedi solo tu.</li>
+        <li>Ogni tanto salva un <b>backup</b> da «Dati e backup»: è la tua copia di sicurezza.</li>
+      </ol>
+    </section>
+
     <a class="cta" href="./">Apri l'app adesso →</a>
     <span class="url">lagiostradellavita.github.io/diario</span>
 
@@ -137,6 +154,28 @@
     </div>
 
     <footer>Diario Salute · guida all'installazione</footer>
+    <style>
+      .card-head{display:flex; align-items:center; gap:10px;}
+      .card-head > div{flex:1; min-width:0;}
+      .ascolta{flex:none; border:0; border-radius:999px; padding:8px 12px; font:inherit; font-weight:750; font-size:14px; cursor:pointer; background:var(--green); color:#fff;}
+      .card.consigliata{outline:3px solid var(--green);}
+    </style>
+    <script>
+    (function(){
+      // il riquadro del proprio telefono va in evidenza
+      var ua=navigator.userAgent||"", mio=/iPhone|iPad|iPod/i.test(ua)?"apple":/Android/i.test(ua)?"android":"";
+      if(mio){ var c=document.querySelector(".card."+mio); if(c) c.classList.add("consigliata"); }
+      function testi(sez){ var c=document.querySelector(".card."+sez); return c?[c.querySelector("h2").textContent+"."].concat([].map.call(c.querySelectorAll("li"),function(li){ return li.textContent.replace(/lagiostradellavita\.github\.io\/diario/g,"l'indirizzo che vedi scritto"); })):[]; }
+      document.addEventListener("click",function(e){
+        var b=e.target.closest("[data-leggi]"); if(!b) return;
+        if(!("speechSynthesis" in window)){ alert("Questo dispositivo non legge ad alta voce"); return; }
+        if(speechSynthesis.speaking){ speechSynthesis.cancel(); [].forEach.call(document.querySelectorAll("[data-leggi]"),function(x){ x.textContent="🔊 Ascolta"; }); return; }
+        var voci=speechSynthesis.getVoices().filter(function(v){ return /^it/i.test(v.lang); }), t=testi(b.getAttribute("data-leggi"));
+        t.forEach(function(x,i){ var u=new SpeechSynthesisUtterance(x); u.lang="it-IT"; if(voci[0]) u.voice=voci[0]; if(i===t.length-1) u.onend=function(){ b.textContent="🔊 Ascolta"; }; speechSynthesis.speak(u); });
+        b.textContent="⏹ Ferma";
+      });
+    })();
+    </script>
   </div>
 </body>
 </html>

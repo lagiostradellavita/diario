@@ -2023,6 +2023,7 @@
 <div id="fnChooser" hidden>
   <div class="fnc-box">
     <h1 class="fnc-title">Scegli le tue funzioni</h1>
+    <div class="guida-box" style="text-align:left"><div class="guida-head"><span class="guida-tit">💡 Benvenuto nel Diario Salute</span><button type="button" class="guida-ascolta" id="fncAscolta">🔊 Ascolta</button></div><div class="guida-body"><ol id="fncGuida"><li>Qui sotto scegli le funzioni che vuoi usare: tocca quelle che ti servono e poi conferma.</li><li>Potrai cambiarle quando vuoi dalla rotellina «Scegli le funzioni da mostrare».</li><li>In ogni funzione trovi i «Suggerimenti», con il pulsante «Ascolta» che te li legge.</li><li>I tuoi dati restano tuoi: sul telefono e, se fai l'accesso, sul cloud, dove li vedi solo tu.</li></ol></div></div>
     <p class="fnc-sub">Attiva solo quello che ti serve: comparirà nella schermata principale. Puoi cambiare quando vuoi (⚙️ «Scegli le funzioni da mostrare»).</p>
     <div id="fnChooserList" class="fnc-list"></div>
     <div class="fnc-actions"><button class="primary" id="fnChooserDone" type="button">Inizia</button></div>
@@ -6883,7 +6884,7 @@
   }
   // ===== Suggerimenti di ogni sezione, da leggere o da ascoltare =====
   var GUIDE={
-    menu:["Tocca una tessera per aprire una funzione. Con «Scegli le funzioni da mostrare» tieni solo quelle che usi.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
+    menu:["Benvenuto nel Diario Salute! Qui tieni in un posto solo tutto quello che riguarda la tua salute.","Per cominciare tocca «Scegli le funzioni da mostrare» e tieni solo quelle che ti servono.","Tocca una tessera per aprire una funzione.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
     storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","Per caricare i referti, apri «Esami e referti» e trascina i PDF o le foto sul riquadro, anche una cartella intera. Dal telefono tocca il riquadro e scegli i file. Puoi prenderli anche da Dropbox o da Google Drive con i due pulsanti.","L'app collega ogni referto all'esame che hai già, prende la data dal nome del file o dal testo, sceglie la categoria e legge i valori di laboratorio.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","Per un esame su foto o carta usa «Foto: leggi e salva», poi controlla i numeri.","Con «Crea un report» scrivi per esempio emocromo, ferritina, ossa e muscoli o RMN encefalo, anche più cose separate da virgola, oppure tocca i pulsanti. Esce una tabella data per data che puoi scaricare per Excel e portare al medico.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il report completo da stampare o salvare in PDF lo trovi in fondo: è utile da portare a una visita."],
     salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
     pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
@@ -6923,6 +6924,9 @@
     // la prima volta resta aperto; da li' in poi si ricorda chiuso
     try{ localStorage.setItem("guida-vista-"+m,"1"); }catch(e){}
   }
+  // i suggerimenti partono gia' dalla prima apertura dell'app, sulla schermata iniziale
+  setTimeout(function(){ try{ guidaMonta("menu"); }catch(e){} }, 0);
+  (function(){ var b=document.getElementById("fncAscolta"); if(b) b.onclick=function(){ guidaLeggi([].map.call(document.querySelectorAll("#fncGuida li"),function(li){ return li.textContent; }), b); }; })();
   function showMod(m){
     currentMod=m; lastDay=dayKey(new Date());
     if(attivInterval){ clearInterval(attivInterval); attivInterval=null; }
