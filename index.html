@@ -6354,18 +6354,23 @@
     // cartelle trascinate: si entra dentro e si prendono tutti i file
     var out=[], prom=[];
     function entra(en){ return new Promise(function(res){
-      if(en.isFile){ en.file(function(f){ out.push(f); res(); }, function(){ res(); }); return; }
+      if(en.isFile){ en.file(function(f){ try{ f._percorso=en.fullPath||""; }catch(e){} out.push(f); res(); }, function(){ res(); }); return; }
       if(en.isDirectory){ var rd=en.createReader(), tutti=[]; (function giro(){ rd.readEntries(function(es){ if(!es.length){ Promise.all(tutti.map(entra)).then(res); return; } tutti=tutti.concat([].slice.call(es)); giro(); }, function(){ res(); }); })(); return; }
       res(); }); }
     [].forEach.call(items||[],function(it){ var en=it.webkitGetAsEntry&&it.webkitGetAsEntry(); if(en) prom.push(entra(en)); });
     return Promise.all(prom).then(function(){ return out; });
   }
+  // cartelle che non contengono referti: i PDF generati dal Diario, le copie vecchie, le ricette (sono richieste, non risultati)
+  var CARTELLE_NO=/(^|\/)(old|app|file generati|00 - storia clinica[^\/]*|ricett[ae][^\/]*|[^\/]*esami da fare[^\/]*)(\/|$)/i;
+  function percorsoDi(f){ return (f._percorso||f.webkitRelativePath||"").replace(/[^\/]*$/,""); }
   function importaReferti(fs){
+    var saltati=0;
+    fs=fs.filter(function(f){ if(CARTELLE_NO.test(percorsoDi(f))){ saltati++; return false; } return true; });
     fs=fs.filter(function(f){ return /pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name); });
-    if(!fs.length){ toast("Nessun PDF o foto da caricare"); return; }
+    if(!fs.length){ toast(saltati?"Nessun referto: le cartelle scelte contengono solo ricette o file generati":"Nessun PDF o foto da caricare"); return; }
     var nuovi=0, collegati=0, letti=0, falliti=[], catena=Promise.resolve(), tocca=[];
     toast("Carico e leggo "+fs.length+(fs.length===1?" referto…":" referti…"));
-    fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){
+    fs.forEach(function(f,i){ catena=catena.then(function(){ if(fs.length>5 && i%5===0) toast("Leggo "+(i+1)+" di "+fs.length+"…"); return salvaReferto(f).then(function(rec){
       var g=refertoDaNome(f.name), isPdf=/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome);
       return (isPdf?pdfRighe(rec.buf).catch(function(){ return []; }):Promise.resolve([])).then(function(righe){
         var testo=righe.join(" "), data=g.data||dataDaTesto(righe), vals=labLeggi(righe);
@@ -6383,7 +6388,7 @@
     }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
     catena.then(function(){
       if(nuovi||collegati){ saveStoria(); renderStoriaEsami(); }
-      var msg=[]; if(nuovi) msg.push(nuovi+(nuovi===1?" esame nuovo":" esami nuovi")); if(collegati) msg.push(collegati+" collegati a esami che c'erano già"); if(letti) msg.push("valori letti in "+letti);
+      var msg=[]; if(nuovi) msg.push(nuovi+(nuovi===1?" esame nuovo":" esami nuovi")); if(collegati) msg.push(collegati+" collegati a esami che c'erano già"); if(letti) msg.push("valori letti in "+letti); if(saltati) msg.push(saltati+" saltati (ricette e file generati)");
       toast(msg.length?msg.join(" · "):"Nessun referto caricato");
       if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300);
       // e subito il report di quello che si e' caricato
