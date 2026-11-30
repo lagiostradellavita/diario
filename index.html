@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 274; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 275; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1634,6 +1634,7 @@
         <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
         <button type="button" class="link-btn" id="storiaLeggiValori" style="margin:0 0 8px">🔎 Leggi i valori dai referti PDF già caricati</button>
         <button type="button" class="link-btn" id="storiaUnisci" style="margin:0 0 8px">🧩 Unisci gli esami doppi (il vecchio link e il file ricaricato)</button>
+        <button type="button" class="link-btn" id="storiaSoloLink" style="margin:0 0 8px">🔗 Tieni i referti solo su Dropbox (togli i file dall'app)</button>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
         <button class="link-btn" id="storiaDropboxSet">🔧 Imposta / cambia il link della cartella Dropbox</button>
         <div id="storiaDropboxRow" hidden style="margin:4px 0 6px">
@@ -2017,7 +2018,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v274 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v275 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6384,6 +6385,19 @@
     });
     return out;
   }
+  function tornaASoloLink(){
+    var cc=coppieDoppie(), con=(storia.esami||[]).filter(function(x){ return x.allegato; }).length;
+    if(!cc.length && !con){ statoFine(["Nell'app non c'è nessun file: i referti si aprono già da Dropbox"], false); return; }
+    if(!confirm("Tolgo dall'app i "+con+" file caricati: su Dropbox restano tutti, e ogni esame si apre dal suo link a Dropbox."+(cc.length?"\n\nPrima unisco "+cc.length+(cc.length===1?" esame doppio":" esami doppi")+" (l'esame che avevi e lo stesso ricaricato).":"")+"\n\nProcedo?")) return;
+    var via={};
+    cc.forEach(function(c){ var v=c[0], n=c[1]; if(n.file) v.file=n.file; v.link="";
+      if(!repHaValori(v) && repHaValori(n)){ v.valori=n.valori; if(n.daControllare) v.daControllare=true; }
+      if(!v.cat && n.cat) v.cat=n.cat; if(!v.esito && n.esito) v.esito=n.esito; if(n.allegato){ try{ docDelete(n.allegato); }catch(e){} } via[n.id]=1; });
+    storia.esami=storia.esami.filter(function(x){ return !via[x.id]; });
+    var tolti=0; storia.esami.forEach(function(x){ if(x.allegato){ try{ docDelete(x.allegato); }catch(e){} delete x.allegato; tolti++; } });
+    saveStoria(); renderStoriaEsami();
+    statoFine([(cc.length?cc.length+(cc.length===1?" esame doppio unito":" esami doppi uniti"):"nessun doppione"), con+" file tolti dall'app (su Dropbox restano)", "ogni esame si apre con «🔗 Apri» dal tuo Dropbox"], false);
+  }
   function unisciDoppioni(){
     var cc=coppieDoppie();
     if(!cc.length){ statoFine(["Nessun esame doppio da unire"], false); return; }
@@ -6420,14 +6434,18 @@
     document.getElementById("csChiudi").onclick=function(){ b.hidden=true; };
     var r=document.getElementById("csReport"); if(r) r.onclick=function(){ b.hidden=true; var cb=document.getElementById("collapStRep"); if(cb) cb.scrollIntoView({behavior:"smooth", block:"start"}); }; }
   function percorsoDi(f){ return (f._percorso||f.webkitRelativePath||"").replace(/[^\/]*$/,""); }
+  // con la cartella privata di Dropbox impostata i referti restano su Dropbox: l'app ne legge solo data e valori
+  function soloDropbox(){ return /dropbox\.com\/home\//i.test(storia.dropbox||""); }
+  function leggiSenzaTenere(f){ return new Promise(function(res,rej){ var rd=new FileReader(); rd.onerror=function(){ rej(new Error("Non riesco a leggere «"+f.name+"»")); };
+    rd.onload=function(){ res({id:null, nome:f.name, tipo:f.type||"", size:f.size, buf:rd.result}); }; rd.readAsArrayBuffer(f); }); }
   function importaReferti(fs){
-    var saltati=0;
+    var saltati=0, solo=soloDropbox();
     fs=fs.filter(function(f){ if(CARTELLE_NO.test(percorsoDi(f))){ saltati++; return false; } return true; });
     fs=fs.filter(function(f){ return /pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name); });
     if(!fs.length){ toast(saltati?"Nessun referto: le cartelle scelte contengono solo ricette o file generati":"Nessun PDF o foto da caricare"); return; }
     var nuovi=0, collegati=0, letti=0, falliti=[], catena=Promise.resolve(), tocca=[];
     statoCarica("Sto caricando i referti", 0, fs.length, "Comincio…");
-    fs.forEach(function(f,i){ catena=catena.then(function(){ statoCarica("Sto caricando i referti", i, fs.length, f.name); return salvaReferto(f).then(function(rec){
+    fs.forEach(function(f,i){ catena=catena.then(function(){ statoCarica(solo?"Sto leggendo i referti":"Sto caricando i referti", i, fs.length, f.name); return (solo?leggiSenzaTenere(f):salvaReferto(f)).then(function(rec){
       var g=refertoDaNome(f.name), isPdf=/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome);
       return (isPdf?pdfRighe(rec.buf).catch(function(){ return []; }):Promise.resolve([])).then(function(righe){
         var testo=righe.join(" "), data=g.data||dataDaTesto(righe), vals=labLeggi(righe);
@@ -6435,9 +6453,9 @@
         var es=(storia.esami||[]).filter(function(x){ return x.file && repNorm(x.file)===repNorm(f.name); })[0]
           || (storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data && (stessoTipo(x.tipo,g.tipo)||stessoTipo(g.tipo,x.tipo)); })[0]
           || (function(){ var st=(storia.esami||[]).filter(function(x){ return !x.allegato && data && x.data===data; }); return st.length===1?st[0]:null; })(); // un solo esame senza file in quel giorno: e' lui
-        if(es){ if(es.allegato && es.allegato!==rec.id){ try{ docDelete(es.allegato); }catch(e){} } es.allegato=rec.id; collegati++; }
-        else { es={id:uid(), ts:Date.now()+nuovi, data:data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); nuovi++; }
-        if(!es.file) es.file=f.name;   // il nome del file d'origine: con il link della cartella Dropbox si apre anche da li'
+        if(es){ if(!solo){ if(es.allegato && es.allegato!==rec.id){ try{ docDelete(es.allegato); }catch(e){} } es.allegato=rec.id; } collegati++; }
+        else { es={id:uid(), ts:Date.now()+nuovi, data:data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[]}; if(!solo) es.allegato=rec.id; storia.esami.push(es); nuovi++; }
+        if(solo) es.file=f.name; else if(!es.file) es.file=f.name;   // il nome del file d'origine: con il link della cartella Dropbox si apre anche da li'
         if(!es.data && data) es.data=data;
         if(!es.cat) es.cat=categoriaDa(f.name+" "+(es.tipo||""))||categoriaDa(testo.slice(0,1500));
         if(vals.length && !repHaValori(es)){ es.valori=vals; es.daControllare=true; letti++; }
@@ -6920,6 +6938,7 @@
         else if(/^image\//.test(rec.tipo)) ocrHandleFile(f);
       }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
     var un=document.getElementById("storiaUnisci"); if(un) un.onclick=unisciDoppioni;
+    var sl=document.getElementById("storiaSoloLink"); if(sl) sl.onclick=tornaASoloLink;
     var lv=document.getElementById("storiaLeggiValori"); if(lv) lv.onclick=function(){
       var da=(storia.esami||[]).filter(function(x){ return x.allegato && !repHaValori(x); }); if(!da.length){ toast("Nessun referto caricato senza valori"); return; }
       var letti=0, catena=Promise.resolve(); statoCarica("Sto leggendo i valori", 0, da.length);
