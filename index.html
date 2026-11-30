@@ -592,6 +592,11 @@
   .drop-zone{border:2px dashed color-mix(in srgb, var(--accent) 55%, #94a3b8); border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; font-size:15px; line-height:1.4; background:color-mix(in srgb, var(--accent) 6%, transparent); overflow-wrap:anywhere;}
   .drop-zone.over{background:color-mix(in srgb, var(--accent) 18%, transparent); border-style:solid;}
   .allegato-info{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:14px; overflow-wrap:anywhere;}
+  .guida-box{margin:10px 0 12px; border:1.5px solid color-mix(in srgb, var(--accent) 35%, #cbd5e1); border-radius:14px; background:color-mix(in srgb, var(--accent) 6%, transparent); overflow:hidden;}
+  .guida-head{display:flex; align-items:center; gap:8px; padding:10px 12px;}
+  .guida-head .guida-tit{flex:1; font-weight:750; font-size:16px; background:none; border:0; text-align:left; color:inherit; padding:0; cursor:pointer; font-family:inherit;}
+  .guida-body{padding:0 14px 12px;} .guida-body ol{margin:4px 0 0; padding-left:20px;} .guida-body li{margin:6px 0; line-height:1.45; font-size:15px; overflow-wrap:anywhere;}
+  .guida-ascolta{flex:none; border:0; border-radius:999px; padding:8px 12px; font-weight:750; font-size:14px; cursor:pointer; background:var(--accent); color:#fff; font-family:inherit;}
   .chip-sel.on{background:linear-gradient(140deg, var(--c,var(--accent)), color-mix(in srgb, var(--c,var(--accent)) 80%, #000)); color:var(--on-c); border-color:transparent;
     box-shadow:0 4px 12px -3px color-mix(in srgb,var(--c,var(--accent)) 52%,transparent), inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent);}
   .group-lbl{font-size:15px; font-weight:750; color:var(--ink-soft); margin:16px 0 0;}
@@ -6876,6 +6881,48 @@
     document.getElementById("onbAdd").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); document.getElementById("onbAddBtn").click(); } });
     document.getElementById("onbDone").onclick=function(){ try{ localStorage.setItem("salute-onb","1"); }catch(e){} var o=document.getElementById("saluteOnb"); if(o&&o.parentNode) o.parentNode.removeChild(o); try{ renderSalute(); }catch(e){} };
   }
+  // ===== Suggerimenti di ogni sezione, da leggere o da ascoltare =====
+  var GUIDE={
+    menu:["Tocca una tessera per aprire una funzione. Con «Scegli le funzioni da mostrare» tieni solo quelle che usi.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
+    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","Per caricare i referti, apri «Esami e referti» e trascina i PDF o le foto sul riquadro, anche una cartella intera. Dal telefono tocca il riquadro e scegli i file. Puoi prenderli anche da Dropbox o da Google Drive con i due pulsanti.","L'app collega ogni referto all'esame che hai già, prende la data dal nome del file o dal testo, sceglie la categoria e legge i valori di laboratorio.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","Per un esame su foto o carta usa «Foto: leggi e salva», poi controlla i numeri.","Con «Crea un report» scrivi per esempio emocromo, ferritina, ossa e muscoli o RMN encefalo, anche più cose separate da virgola, oppure tocca i pulsanti. Esce una tabella data per data che puoi scaricare per Excel e portare al medico.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il report completo da stampare o salvare in PDF lo trovi in fondo: è utile da portare a una visita."],
+    salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
+    pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
+    fumo:["Segna ogni sigaretta con un tocco: vedrai quante al giorno e a che ora.","Guarda l'andamento della settimana: ridurre di poco ogni giorno funziona meglio che smettere di colpo senza un piano."],
+    esercizio:["Segna l'attività quando la fai: tipo, durata e quanto è stata faticosa.","Anche una camminata conta: l'importante è la costanza."],
+    alimentazione:["Segna i pasti in modo semplice: cosa e quanto, senza cercare la precisione assoluta.","Guardare i pasti insieme ai fastidi aiuta a capire se un cibo ti dà noia."],
+    evac:["Segna quando vai in bagno e com'era: serve al medico per capire l'intestino.","Se noti cambiamenti che durano, parlane con il medico."],
+    parametri:["Misura la pressione sempre alla stessa ora e da seduto, dopo qualche minuto di riposo.","Scrivi anche battito, saturazione o glicemia se li misuri: il grafico mostra l'andamento."],
+    peso:["Pesati sempre nello stesso momento, per esempio la mattina appena alzato.","Conta l'andamento delle settimane, non il numero di un giorno."],
+    ciclo:["Segna l'inizio e la fine del ciclo e i sintomi: l'app calcola la durata media.","Le note sui sintomi aiutano a vedere se si ripetono ogni mese."],
+    sonno:["Segna a che ora vai a letto e ti svegli, e come hai dormito.","Andare a letto sempre alla stessa ora è il primo aiuto per dormire meglio."],
+    sesso:["Questa sezione è privata come tutte le altre: la vedi solo tu.","Segna quello che ti serve ricordare, per esempio per parlarne con il medico."],
+    programma:["Il programma raccoglie le cose da fare nei prossimi giorni: visite, esami, terapie.","Gli avvisi compaiono dentro l'app: per un promemoria che suona usa anche la sveglia del telefono."],
+    diario:["Racconta la giornata con parole tue, anche a voce se il telefono lo permette.","L'app riporta nelle funzioni giuste quello che riconosce nel racconto, per esempio un farmaco preso o un fastidio."]
+  };
+  var guidaVoce=null;
+  function guidaLeggi(testi, btn){
+    try{
+      if(!("speechSynthesis" in window)){ toast("Questo dispositivo non legge ad alta voce"); return; }
+      if(speechSynthesis.speaking){ speechSynthesis.cancel(); if(btn) btn.textContent="🔊 Ascolta"; return; }
+      var voci=speechSynthesis.getVoices().filter(function(v){ return /^it/i.test(v.lang); });
+      testi.forEach(function(t,i){ var u=new SpeechSynthesisUtterance(t); u.lang="it-IT"; u.rate=1; if(voci[0]) u.voice=voci[0];
+        if(i===testi.length-1) u.onend=function(){ if(btn) btn.textContent="🔊 Ascolta"; }; speechSynthesis.speak(u); });
+      if(btn) btn.textContent="⏹ Ferma";
+    }catch(e){ toast("Non riesco a leggere ad alta voce"); }
+  }
+  function guidaMonta(m){
+    var testi=GUIDE[m]; if(!testi) return;
+    var sez=m==="menu"?document.getElementById("menu"):document.getElementById("mod-"+m); if(!sez || sez.querySelector(".guida-box")) return;
+    var aperto=false; try{ aperto=!localStorage.getItem("guida-vista-"+m); }catch(e){}
+    var box=document.createElement("div"); box.className="guida-box";
+    box.innerHTML='<div class="guida-head"><button type="button" class="guida-tit" aria-expanded="'+aperto+'">💡 Suggerimenti '+(aperto?'▾':'▸')+'</button><button type="button" class="guida-ascolta">🔊 Ascolta</button></div><div class="guida-body"'+(aperto?'':' hidden')+'><ol>'+testi.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ol></div>';
+    var tit=box.querySelector(".guida-tit"), body=box.querySelector(".guida-body");
+    tit.onclick=function(){ body.hidden=!body.hidden; tit.setAttribute("aria-expanded",String(!body.hidden)); tit.textContent="💡 Suggerimenti "+(body.hidden?"▸":"▾"); try{ localStorage.setItem("guida-vista-"+m,"1"); }catch(e){} };
+    box.querySelector(".guida-ascolta").onclick=function(){ guidaLeggi(testi, this); };
+    var head=sez.querySelector("header"); if(head && head.parentNode===sez) head.insertAdjacentElement("afterend", box); else sez.insertBefore(box, sez.firstChild);
+    // la prima volta resta aperto; da li' in poi si ricorda chiuso
+    try{ localStorage.setItem("guida-vista-"+m,"1"); }catch(e){}
+  }
   function showMod(m){
     currentMod=m; lastDay=dayKey(new Date());
     if(attivInterval){ clearInterval(attivInterval); attivInterval=null; }
@@ -6899,6 +6946,7 @@
     else if(m==="storia"){ try{ renderStoria(); }catch(e){} }
     if(m==="menu"){ renderDocList(); } else if(modDocRender[m]){ modDocRender[m](); }
     try{ updateAppBadge(); }catch(e){}
+    try{ if("speechSynthesis" in window && speechSynthesis.speaking) speechSynthesis.cancel(); guidaMonta(m); }catch(e){}
   }
   Array.prototype.forEach.call(document.querySelectorAll(".menu-card"), function(c){ c.onclick=function(){ showMod(c.dataset.mod); }; });
   Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function(b){ b.onclick=function(){ showMod("menu"); }; });
