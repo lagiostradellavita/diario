@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 277; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 278; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2019,7 +2019,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v277 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v278 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6334,15 +6334,27 @@
   var LAB_SIGLE=["hb","hba1c","rbc","wbc","plt","hct","mch","mchc","mcv","rdw","hdl","ldl","gt","ggt","ast","alt","got","gpt","tsh","ft3","ft4","pcr","ves","inr","ptt","aptt","ldh","cpk","psa","egfr"];
   function labNome(nome){ return nome.split(" ").map(function(w,i){ return LAB_SIGLE.indexOf(w)>=0?w.toUpperCase():(i===0?w.charAt(0).toUpperCase()+w.slice(1):w); }).join(" ").replace("Hba1c","HbA1c"); }
   function labLeggi(righe){
-    var out=[], visti={};
-    righe.forEach(function(ln){
-      var n=repNorm(ln); if(!n || /\b\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}\b/.test(ln) || /riferimento|range|intervallo/.test(n)) return;
+    // due impaginazioni: «Emoglobina 12,4 g/dl» (il numero dopo il nome) e «12,4 *Emoglobina g/dl 13,0 - 17,5» (il numero prima, come in molti laboratori)
+    var out=[], visti={}, attesa=null, attesaRighe=0;   // terza impaginazione: «TRIGLICERIDI» su una riga, «163 mg/dl < 200» poco sotto
+    function metti(nome, v, u, pct){ var ck=repChiave(nome)+(pct?" %":""); if(!visti[ck]){ visti[ck]=1; out.push({n:labNome(nome)+(pct?" %":""), v:String(v).replace(",","."), u:u||""}); } }
+    righe.forEach(function(ln0){
+      var ln=String(ln0||"").replace(/(\d)([A-Za-zÀ-ÿ])/g,"$1 $2");   // «0,8Basofili» -> «0,8 Basofili»
+      var n=repNorm(ln); if(!n || /\b\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}\b/.test(ln) || /riferimento|range|intervallo|validato|accettazione/.test(n)) return;
+      if(attesa){ var mv=/^\s*([<>]?\d{1,5}(?:[.,]\d{1,3})?)\s*\*?\s*([a-zA-Zµμ%][a-zA-Zµμ\/\^0-9.]{0,11}|10\^\d\/[a-zA-Zµμ]+)?/.exec(ln);
+        if(mv && !LAB_NOMI.some(function(x){ return (" "+n+" ").indexOf(" "+repNorm(x)+" ")>=0; })){ metti(attesa, mv[1], mv[2]||""); attesa=null; return; }
+        if(++attesaRighe>3) attesa=null; }
+      var low=ln.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
       for(var i=0;i<LAB_NOMI.length;i++){ var nome=LAB_NOMI[i], k=repNorm(nome);
         if((" "+n+" ").indexOf(" "+k+" ")<0) continue;
-        var pos=ln.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(nome.split(" ").pop());
-        var resto=ln.slice(pos+nome.split(" ").pop().length).replace(/\([^)]*\)/g," "), m=/(?:^|\s)([<>]?\s?\d{1,5}(?:[.,]\d{1,3})?)(?=\s|$)\s*([%a-zA-Zµμ\/\^0-9.]{0,12})/.exec(resto);
-        if(!m) break; var v=m[1].replace(/\s/g,""), u=(m[2]||"").replace(/^\d+$/,"").trim(); var ck=repChiave(nome);
-        if(!visti[ck]){ visti[ck]=1; out.push({n:labNome(nome), v:v.replace(",","."), u:u}); }
+        var parole=nome.split(" "), ini=low.indexOf(parole[0]); if(ini<0) break;
+        var fine=low.indexOf(parole[parole.length-1], ini); fine=(fine<0?ini:fine)+parole[parole.length-1].length;
+        var prima=ln.slice(0,ini), dopo=ln.slice(fine), pct=/^%/.test(dopo);
+        var v="", u="", mp=/(?:^|\s)([<>]?\d{1,5}(?:[.,]\d{1,3})?)\s*\*?\s*$/.exec(prima);
+        if(mp){ v=mp[1]; var mu=/^\s*(%|[a-zA-Zµμ][a-zA-Zµμ\/\^0-9.]{0,11}|10\^\d\/[a-zA-Zµμ]+)/.exec(dopo.replace(/^%/,"")); u=pct?"%":(mu?mu[1]:""); }
+        else { var resto=dopo.replace(/\([^)]*\)/g," "), m=/(?:^|\s)([<>]?\s?\d{1,5}(?:[.,]\d{1,3})?)(?=\s|$)\s*([%a-zA-Zµμ\/\^0-9.]{0,12})/.exec(resto);
+          if(!m){ if(!/\d/.test(ln)){ attesa=nome; attesaRighe=0; } break; } if(/^\s*[-–]\s*\d/.test(resto.slice(m.index+m[0].length))) break;   // «0 - 0,25» e' l'intervallo di riferimento, non il valore
+          v=m[1].replace(/\s/g,""); u=(m[2]||"").replace(/^\d+$/,"").trim(); }
+        metti(nome, v, u, pct);
         break; }
     });
     return out;
