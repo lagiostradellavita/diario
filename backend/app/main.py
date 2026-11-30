@@ -54,3 +54,25 @@ def password_amministratore_da_render():
 @app.get("/health", tags=["system"])
 def health():
     return {"status": "ok"}
+
+
+# APAYAYE vive nello stesso servizio (Giostra Digital Lab), sotto /apayaye, con
+# il SUO archivio e le SUE impostazioni (prefisso APAYAYE_): i dati dei minori
+# del progetto non si mescolano con quelli delle famiglie.
+# Senza APAYAYE_DATABASE_URL e APAYAYE_SECRET_KEY non si accende: meglio un
+# «non configurato» chiaro che un'app che parte con la chiave di prova.
+def _monta_apayaye():
+    import os
+    from fastapi.responses import JSONResponse
+    if os.getenv("APAYAYE_DATABASE_URL") and os.getenv("APAYAYE_SECRET_KEY"):
+        from apayaye.main import app as apayaye_app
+        return apayaye_app
+    spenta = FastAPI()
+
+    @spenta.api_route("/{resto:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+    def non_configurata(resto: str = ""):
+        return JSONResponse({"detail": "APAYAYE non e' ancora configurato su questo server"}, status_code=503)
+    return spenta
+
+
+app.mount("/apayaye", _monta_apayaye())
