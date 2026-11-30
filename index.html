@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 282; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 283; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2028,7 +2028,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v282 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v283 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6517,14 +6517,16 @@
       if(!j.access_token) throw new Error("Dropbox non ha dato il permesso ("+(j.error_description||j.error||"errore")+")");
       try{ localStorage.setItem("dbx-token", JSON.stringify({token:j.access_token, scade:Date.now()+(j.expires_in||14400)*1000})); localStorage.removeItem("dbx-verifier"); }catch(e){}
       return j.access_token; }); }
-  function dbxAccedi(){ return prendiChiavi().then(function(){
-    if(!DROPBOX_APP_KEY) throw new Error("Il collegamento con Dropbox non è attivo (manca la chiave dell'app)");
-    var tk=dbxToken(); if(tk) return tk;
+  function dbxAccedi(w){ return prendiChiavi().then(function(){
+    if(!DROPBOX_APP_KEY){ try{ if(w) w.close(); }catch(e){} throw new Error("Il collegamento con Dropbox non è attivo (manca la chiave dell'app)"); }
+    var tk=dbxToken(); if(tk){ try{ if(w) w.close(); }catch(e){} return tk; }
     var arr=new Uint8Array(48); crypto.getRandomValues(arr); var ver=b64url(arr);
     try{ localStorage.setItem("dbx-verifier", ver); }catch(e){}
     return crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver)).then(function(h){
       var u="https://www.dropbox.com/oauth2/authorize?client_id="+encodeURIComponent(DROPBOX_APP_KEY)+"&response_type=code&token_access_type=online&code_challenge_method=S256&code_challenge="+b64url(h)+"&redirect_uri="+encodeURIComponent(DBX_RITORNO);
-      var w=window.open(u, "dbxok");
+      // la finestra e' gia' aperta dal tocco (il telefono blocca quelle aperte dopo): qui le si da' l'indirizzo
+      if(w && !w.closed){ try{ w.location.href=u; }catch(e){ w=window.open(u,"dbxok"); } } else w=window.open(u, "dbxok");
+      if(!w) throw new Error("Il telefono ha bloccato la finestra di Dropbox: tocca di nuovo il pulsante");
       return new Promise(function(res,rej){
         function su(e){ if(!e.data||e.data.tipo!=="dropbox-ok") return; window.removeEventListener("message", su); clearInterval(gu);
           if(!e.data.code) return rej(new Error("Dropbox: "+(e.data.errore||"permesso non dato")));
@@ -6544,8 +6546,10 @@
   function leggiTuttoDaDropbox(){
     var cart=cartellaReferti();
     if(!cart){ alert("Prima scrivi la cartella dei referti: in fondo a «Esami e referti», «🔧 Cartella dei referti su Dropbox» → dropbox.com/home/0 - Personale/000 - Salute"); return; }
-    statoCarica("Mi collego a Dropbox", 0, 0, "Se si apre la finestra di Dropbox, tocca «Consenti»");
-    dbxAccedi().then(function(){
+    // la finestra per il permesso si apre SUBITO, dentro il tocco: altrimenti Safari la blocca
+    var w=null; if(!dbxToken()){ try{ w=window.open("", "dbxok"); if(w){ w.document.write('<p style="font:18px system-ui;padding:24px">Apro Dropbox…</p>'); } }catch(e){} }
+    statoCarica("Mi collego a Dropbox", 0, 0, "Nella finestra di Dropbox entra e tocca «Consenti»");
+    dbxAccedi(w).then(function(){
       statoCarica("Guardo la cartella dei referti", 0, 0, cart);
       var tutti=[];
       function giro(r){ tutti=tutti.concat(r.entries||[]); if(r.has_more) return dbxApi("https://api.dropboxapi.com/2/files/list_folder/continue",{cursor:r.cursor}).then(giro); return tutti; }
