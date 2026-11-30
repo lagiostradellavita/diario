@@ -1630,8 +1630,10 @@
           <button type="button" class="fc-head" id="headStRep"><span>📊 Crea un report dei valori</span><span class="fc-arrow">›</span></button>
           <div class="fc-body" id="bodyStRep" hidden>
             <p class="fineprint" style="margin:0 0 8px">Scrivi che cosa vuoi vedere, per esempio <b>emocromo</b>, <b>glicemia</b>, <b>tiroide</b>, <b>colesterolo</b>, <b>fegato</b>, <b>reni</b>, <b>ferro</b>, oppure il nome di un valore (es. <b>ferritina</b>), o <b>tutti</b> per avere tutti gli esami insieme. L'app mette in tabella tutti i valori trovati negli esami, data per data, e la puoi scaricare.</p>
-            <div style="display:flex;gap:8px"><input type="search" id="repValQ" inputmode="search" autocomplete="off" placeholder="es. emocromo" style="flex:1;min-width:0"><button class="primary" id="repValGo" type="button">Crea</button></div>
+            <div style="display:flex;gap:8px"><input type="text" id="repValQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="es. emocromo" style="flex:1;min-width:0"><button class="primary" id="repValGo" type="button" style="flex:none;width:auto;padding-left:18px;padding-right:18px">Crea</button></div>
             <button type="button" class="link-btn" id="repValTutti" style="margin-top:6px">📋 Tutti i valori di tutti gli esami</button>
+            <p class="group-lbl" style="margin-top:8px">Oppure per categoria di esame</p>
+            <div id="repValCat" class="chips" style="flex-wrap:wrap"></div>
             <div id="repValOut" style="margin-top:10px"></div>
           </div>
         </div>
@@ -6324,11 +6326,13 @@
     return !!gruppo && gruppo.some(function(g){ var gg=repNorm(g); return n===gg || (" "+n+" ").indexOf(" "+gg+" ")>=0; });
   }
   function repGruppoDi(k){ return Object.keys(REP_GRUPPI).filter(function(g){ return REP_GRUPPI[g].some(function(x){ var xx=repNorm(x); return k===xx || (" "+k+" ").indexOf(" "+xx+" ")>=0; }); })[0]||"altri"; }
-  function repValori(qRaw){
-    var tutti=/^(tutti|tutto|tutti gli esami|tutti i valori)?$/.test(repNorm(qRaw));
+  function repCatDi(x){ return (x.cat||"").trim()||"Altro"; }
+  function repValori(qRaw, cat){
+    var tutti=!!cat || /^(tutti|tutto|tutti gli esami|tutti i valori)?$/.test(repNorm(qRaw));
     var q=repNorm(qRaw), gk=REP_GRUPPI[q]?q:(REP_ALIAS[q]||Object.keys(REP_GRUPPI).filter(function(k){ return k.indexOf(q)===0; })[0]||null), gruppo=gk?REP_GRUPPI[gk]:null;
     var righe={}, ordine=[], date={};
     (storia.esami||[]).forEach(function(x){
+      if(cat && repCatDi(x)!==cat) return;
       var tipoOk=repNorm(x.tipo).indexOf(q)>=0 || (gk && repNorm(x.tipo).indexOf(gk)>=0);
       (x.valori||[]).forEach(function(r){
         if(!r || !(r.n||"").trim() || !(String(r.v||"").trim())) return;
@@ -6342,13 +6346,21 @@
     var ds=Object.keys(date).sort(), G=Object.keys(REP_GRUPPI).concat(["altri"]);
     ordine.forEach(function(k){ righe[k].gruppo=repGruppoDi(k); });
     if(tutti) ordine.sort(function(a,b){ return G.indexOf(righe[a].gruppo)-G.indexOf(righe[b].gruppo); });
-    return {titolo:tutti?"Tutti gli esami":(gk||qRaw), tutti:tutti, date:ds, righe:ordine.map(function(k){ return righe[k]; })};
+    return {titolo:cat?("Categoria «"+cat+"»"):tutti?"Tutti gli esami":(gk||qRaw), tutti:tutti, date:ds, righe:ordine.map(function(k){ return righe[k]; })};
+  }
+  // i pulsanti delle categorie: solo quelle che hanno esami con dei valori, con quanti esami
+  function repCategorie(){
+    var host=document.getElementById("repValCat"); if(!host) return;
+    var n={}; (storia.esami||[]).forEach(function(x){ if((x.valori||[]).some(function(r){ return r&&r.n&&String(r.v||"").trim(); })){ var c=repCatDi(x); n[c]=(n[c]||0)+1; } });
+    var cs=EXAM_CATS.filter(function(c){ return n[c]; }).concat(Object.keys(n).filter(function(c){ return EXAM_CATS.indexOf(c)<0; }));
+    host.innerHTML=cs.length?"":'<p class="fineprint" style="margin:0">Nessun esame con dei valori, per ora.</p>';
+    cs.forEach(function(c){ var b=document.createElement("button"); b.type="button"; b.className="chip-sel"; b.textContent=c+" ("+n[c]+")"; b.onclick=function(){ repMostra(c); }; host.appendChild(b); });
   }
   function repDataIt(d){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||""); return m?(m[3]+"/"+m[2]+"/"+m[1]):(d||"senza data"); }
-  function repMostra(){
+  function repMostra(cat){
     var qEl=document.getElementById("repValQ"), out=document.getElementById("repValOut"); if(!qEl||!out) return;
-    var q=qEl.value.trim();
-    var R=repValori(q);
+    var q=cat?"":qEl.value.trim();
+    var R=repValori(q, cat);
     if(!R.righe.length){ out.innerHTML='<p class="fineprint">Non ho trovato valori per «'+e2(q)+'». I valori si leggono dagli esami salvati qui sotto: aggiungi un esame con i suoi valori (anche dalla foto del referto con «📷 Foto: leggi e salva»).</p>'; return; }
     var h='<p class="rep-sum" style="margin:0 0 6px"><b>'+e2(R.titolo.charAt(0).toUpperCase()+R.titolo.slice(1))+'</b> · '+R.righe.length+(R.righe.length===1?' valore':' valori')+' in '+R.date.length+(R.date.length===1?' esame':' esami')+'</p>';
     h+='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e5e7eb;border-radius:10px"><table style="border-collapse:collapse;font-size:14px;min-width:100%"><thead><tr><th style="position:sticky;left:0;background:#f5f5f5;text-align:left;padding:7px 8px;border-bottom:1px solid #e5e7eb">Valore</th>';
@@ -6364,14 +6376,15 @@
       var rows=[(R.tutti?["Gruppo"]:[]).concat(["Valore","Unità"]).concat(R.date.map(repDataIt))].concat(R.righe.map(function(r){ return (R.tutti?[r.gruppo.charAt(0).toUpperCase()+r.gruppo.slice(1)]:[]).concat([r.nome,r.u]).concat(R.date.map(function(d){ return (r.per[d]||"").replace(/\./g,","); })); }));
       var csv="﻿"+rows.map(function(r){ return r.map(cella).join(";"); }).join("\r\n");
       var blob=new Blob([csv],{type:"text/csv;charset=utf-8"}), url=URL.createObjectURL(blob), a=document.createElement("a");
-      a.href=url; a.download="report-"+repNorm(R.titolo).replace(/ /g,"-")+".csv"; document.body.appendChild(a); a.click();
+      a.href=url; a.download="report-"+repNorm(R.titolo.replace(/[«»]/g,"")).replace(/ /g,"-")+".csv"; document.body.appendChild(a); a.click();
       setTimeout(function(){ try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} },1500);
       toast("Report scaricato ✓");
     };
   }
   (function(){ var go=document.getElementById("repValGo"), q=document.getElementById("repValQ");
-    if(go) go.onclick=repMostra;
-    var tt=document.getElementById("repValTutti"); if(tt) tt.onclick=function(){ if(q) q.value="tutti"; repMostra(); }; if(q) q.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); q.blur(); repMostra(); } });
+    if(go) go.onclick=function(){ repMostra(); };
+    var tt=document.getElementById("repValTutti"); if(tt) tt.onclick=function(){ if(q) q.value="tutti"; repMostra(); };
+    var hd=document.getElementById("headStRep"); if(hd) hd.addEventListener("click", repCategorie); if(q) q.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); q.blur(); repMostra(); } });
   })();
   function renderStoriaEsami(){
     var host=document.getElementById("storiaEsameList"); if(!host) return; host.innerHTML="";
