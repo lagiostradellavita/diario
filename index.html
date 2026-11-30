@@ -808,6 +808,14 @@
   .stat-legend-note{font-weight:500;}
 
   /* ---- toast ---- */
+  .carica-stato{position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
+    z-index:49; width:min(480px, calc(100% - 24px)); background:#fff; color:var(--ink); border:2px solid var(--accent,#c2562a);
+    border-radius:16px; padding:14px 16px; box-shadow:0 12px 34px -10px rgba(0,0,0,.45); font-size:15px;}
+  .carica-stato b{font-size:16px} .carica-stato .cs-det{margin:4px 0 8px; font-size:13.5px; opacity:.8; overflow-wrap:anywhere}
+  .carica-stato .cs-barra{height:10px; border-radius:6px; background:#eee; overflow:hidden}
+  .carica-stato .cs-barra i{display:block; height:100%; background:var(--accent,#c2562a); transition:width .3s}
+  .carica-stato .cs-az{display:flex; gap:10px; justify-content:flex-end; margin-top:10px}
+  .carica-stato.fine{border-color:#2b7b53}
   .toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px));
     transform:translateX(-50%); z-index:50; max-width:calc(100% - 28px);
     display:flex; align-items:center; gap:14px; background:var(--ink); color:var(--bg);
@@ -6362,6 +6370,15 @@
   }
   // cartelle che non contengono referti: i PDF generati dal Diario, le copie vecchie, le ricette (sono richieste, non risultati)
   var CARTELLE_NO=/(^|\/)(old|app|file generati|00 - storia clinica[^\/]*|ricett[ae][^\/]*|[^\/]*esami da fare[^\/]*)(\/|$)/i;
+  // il riquadro fisso che dice «sto caricando» e poi «ho finito»: resta finche' non lo chiudi
+  function statoBox(){ var b=document.getElementById("caricaStato"); if(!b){ b=document.createElement("div"); b.id="caricaStato"; b.className="carica-stato"; b.setAttribute("role","status"); b.setAttribute("aria-live","polite"); document.body.appendChild(b); } return b; }
+  function statoCarica(titolo, fatti, tot, det){ var b=statoBox(); b.className="carica-stato"; b.hidden=false;
+    var pc=tot?Math.round(fatti*100/tot):0;
+    b.innerHTML='<b>⏳ '+esc(titolo)+'</b><div class="cs-det">'+(tot?(fatti+' di '+tot+' · '):'')+esc(det||'Non chiudere la pagina')+'</div>'+(tot?'<div class="cs-barra"><i style="width:'+pc+'%"></i></div>':''); }
+  function statoFine(righe, conReport){ var b=statoBox(); b.className="carica-stato fine"; b.hidden=false;
+    b.innerHTML='<b>✅ Ho finito</b><div class="cs-det">'+righe.map(esc).join('<br>')+'</div><div class="cs-az">'+(conReport?'<button type="button" class="link-btn" id="csReport">📊 Vedi il report</button>':'')+'<button type="button" class="link-btn" id="csChiudi">Chiudi</button></div>';
+    document.getElementById("csChiudi").onclick=function(){ b.hidden=true; };
+    var r=document.getElementById("csReport"); if(r) r.onclick=function(){ b.hidden=true; var cb=document.getElementById("collapStRep"); if(cb) cb.scrollIntoView({behavior:"smooth", block:"start"}); }; }
   function percorsoDi(f){ return (f._percorso||f.webkitRelativePath||"").replace(/[^\/]*$/,""); }
   function importaReferti(fs){
     var saltati=0;
@@ -6369,8 +6386,8 @@
     fs=fs.filter(function(f){ return /pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)||/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name); });
     if(!fs.length){ toast(saltati?"Nessun referto: le cartelle scelte contengono solo ricette o file generati":"Nessun PDF o foto da caricare"); return; }
     var nuovi=0, collegati=0, letti=0, falliti=[], catena=Promise.resolve(), tocca=[];
-    toast("Carico e leggo "+fs.length+(fs.length===1?" referto…":" referti…"));
-    fs.forEach(function(f,i){ catena=catena.then(function(){ if(fs.length>5 && i%5===0) toast("Leggo "+(i+1)+" di "+fs.length+"…"); return salvaReferto(f).then(function(rec){
+    statoCarica("Sto caricando i referti", 0, fs.length, "Comincio…");
+    fs.forEach(function(f,i){ catena=catena.then(function(){ statoCarica("Sto caricando i referti", i, fs.length, f.name); return salvaReferto(f).then(function(rec){
       var g=refertoDaNome(f.name), isPdf=/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome);
       return (isPdf?pdfRighe(rec.buf).catch(function(){ return []; }):Promise.resolve([])).then(function(righe){
         var testo=righe.join(" "), data=g.data||dataDaTesto(righe), vals=labLeggi(righe);
@@ -6389,8 +6406,9 @@
     catena.then(function(){
       if(nuovi||collegati){ saveStoria(); renderStoriaEsami(); }
       var msg=[]; if(nuovi) msg.push(nuovi+(nuovi===1?" esame nuovo":" esami nuovi")); if(collegati) msg.push(collegati+" collegati a esami che c'erano già"); if(letti) msg.push("valori letti in "+letti); if(saltati) msg.push(saltati+" saltati (ricette e file generati)");
-      toast(msg.length?msg.join(" · "):"Nessun referto caricato");
-      if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300);
+      var righe=[fs.length+(fs.length===1?" referto esaminato":" referti esaminati")].concat(msg.length?msg:["nessun referto caricato"]);
+      if(falliti.length) righe.push(falliti.length+" non caricati: "+falliti.slice(0,5).join(", ")+(falliti.length>5?"…":""));
+      statoFine(righe, letti>0);
       // e subito il report di quello che si e' caricato
       if(letti){ try{ var cb=document.getElementById("collapStRep"), bb=document.getElementById("bodyStRep"); if(cb&&bb){ bb.hidden=false; cb.classList.add("open"); }
         repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; tocca.forEach(function(x){ repSel.tipi[repNorm(x.tipo||"")]=1; }); repScelte(); repMostra(); cb.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
@@ -6412,8 +6430,9 @@
     if(!DROPBOX_APP_KEY){ alert("Il collegamento con Dropbox non è ancora attivo: l'amministratore deve impostare la chiave dell'app Dropbox. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
     (window.Dropbox&&window.Dropbox.choose?Promise.resolve():caricaScript("https://www.dropbox.com/static/api/2/dropins.js",{id:"dropboxjs","data-app-key":DROPBOX_APP_KEY})).then(function(){
       window.Dropbox.choose({ linkType:"direct", multiselect:true, extensions:[".pdf",".jpg",".jpeg",".png",".heic"],
-        success:function(files){ toast("Scarico "+files.length+(files.length===1?" referto da Dropbox…":" referti da Dropbox…"));
-          Promise.all(files.map(function(f){ return scaricaComeFile(f.link, f.name).catch(function(e){ toast(e.message); return null; }); })).then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); }); } });
+        success:function(files){ var presi=0; statoCarica("Sto scaricando da Dropbox", 0, files.length);
+          Promise.all(files.map(function(f){ return scaricaComeFile(f.link, f.name).then(function(x){ statoCarica("Sto scaricando da Dropbox", ++presi, files.length, f.name); return x; }).catch(function(e){ statoCarica("Sto scaricando da Dropbox", ++presi, files.length, e.message); return null; }); }))
+            .then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); else statoFine(["Non sono riuscito a scaricare nessun file da Dropbox"], false); }); } });
     }).catch(function(e){ toast(e.message); });
   }
   var gToken=null;
@@ -6435,9 +6454,9 @@
       var G=window.google.picker, vista=new G.DocsView().setIncludeFolders(true).setSelectFolderEnabled(false).setMimeTypes("application/pdf,image/jpeg,image/png,image/heic");
       var b=new G.PickerBuilder().addView(vista).enableFeature(G.Feature.MULTISELECT_ENABLED).setOAuthToken(gToken).setDeveloperKey(GOOGLE_API_KEY).setLocale("it")
         .setCallback(function(d){ if(d[G.Response.ACTION]!==G.Action.PICKED) return; var docs=d[G.Response.DOCUMENTS]||[];
-          toast("Scarico "+docs.length+(docs.length===1?" referto da Google Drive…":" referti da Google Drive…"));
-          Promise.all(docs.map(function(doc){ return scaricaComeFile("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(doc[G.Document.ID])+"?alt=media", doc[G.Document.NAME], {Authorization:"Bearer "+gToken}).catch(function(e){ toast(e.message); return null; }); }))
-            .then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); }); });
+          var presi=0; statoCarica("Sto scaricando da Google Drive", 0, docs.length);
+          Promise.all(docs.map(function(doc){ return scaricaComeFile("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(doc[G.Document.ID])+"?alt=media", doc[G.Document.NAME], {Authorization:"Bearer "+gToken}).then(function(x){ statoCarica("Sto scaricando da Google Drive", ++presi, docs.length, doc[G.Document.NAME]); return x; }).catch(function(e){ statoCarica("Sto scaricando da Google Drive", ++presi, docs.length, e.message); return null; }); }))
+            .then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); else statoFine(["Non sono riuscito a scaricare nessun file da Google Drive"], false); }); });
       if(GOOGLE_APP_ID) b=b.setAppId(GOOGLE_APP_ID);
       b.build().setVisible(true);
     }
@@ -6852,9 +6871,9 @@
       }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
     var lv=document.getElementById("storiaLeggiValori"); if(lv) lv.onclick=function(){
       var da=(storia.esami||[]).filter(function(x){ return x.allegato && !repHaValori(x); }); if(!da.length){ toast("Nessun referto caricato senza valori"); return; }
-      toast("Leggo "+da.length+" referti…"); var letti=0, catena=Promise.resolve();
-      da.forEach(function(x){ catena=catena.then(function(){ return docGet(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
-      catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } toast(letti?("Valori letti in "+letti+" referti: controllali con ✏️"):"Non ho trovato valori leggibili (forse sono scansioni)"); });
+      var letti=0, catena=Promise.resolve(); statoCarica("Sto leggendo i valori", 0, da.length);
+      da.forEach(function(x,i){ catena=catena.then(function(){ statoCarica("Sto leggendo i valori", i, da.length, x.file||x.tipo||""); return docGet(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
+      catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } statoFine([da.length+" referti guardati", letti?("valori letti in "+letti+": controllali con ✏️"):"nessun valore leggibile (forse sono scansioni)"], letti>0); });
     };
     zonaFile("storiaDropMolti","storiaDropMoltiFile",importaReferti);
     var bDbx=document.getElementById("storiaDaDropbox"); if(bDbx) bDbx.onclick=daDropbox;
