@@ -56,6 +56,20 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/config/pubblica", tags=["system"])
+def config_pubblica():
+    """Le chiavi PUBBLICHE che le pagine usano per far scegliere i file da Dropbox e
+    da Google Drive (Chooser e Picker). Non sono segreti: finirebbero comunque nel
+    codice della pagina. Mai qui l'App secret o i token."""
+    import os
+    return {
+        "dropbox_app_key": os.getenv("DROPBOX_APP_KEY") or os.getenv("APAYAYE_DROPBOX_APP_KEY") or "",
+        "google_client_id": os.getenv("GOOGLE_CLIENT_ID") or "",
+        "google_api_key": os.getenv("GOOGLE_API_KEY") or "",
+        "google_app_id": os.getenv("GOOGLE_APP_ID") or "",
+    }
+
+
 # APAYAYE vive nello stesso servizio (Giostra Digital Lab), sotto /apayaye, con
 # il SUO archivio e le SUE impostazioni (prefisso APAYAYE_): i dati dei minori
 # del progetto non si mescolano con quelli delle famiglie.
