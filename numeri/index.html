@@ -177,6 +177,7 @@ button{cursor:pointer}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dbtn{display:flex;flex-direction:column;align-items:center;gap:2px;border:4px solid transparent;border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--edge);padding:10px 6px;font-family:var(--f-display);font-weight:800;font-size:1.15rem}
 .dbtn small{font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted);text-align:center;line-height:1.2}
+.dbtn small.cons{color:var(--ink);font-weight:700}
 .dbtn.sel{border-color:var(--sun-deep);background:var(--sun-soft)}
 .pips{display:flex;gap:4px}
 .pips i{width:12px;height:12px;border-radius:50%;background:var(--line)}
@@ -1130,7 +1131,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-28 20:36';
+const APP_VERSIONE = '2026-11-30 14:18';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2073,7 +2074,14 @@ let ME = null, NEGOZIO = '';
 const NOMI_PIANO = { sociale: 'Giostra Sociale (gratuito)', prova: 'Prova gratuita', base: 'Base', premium: 'Premium' };
 const giorniMancanti = d => d ? Math.ceil((new Date(d) - Date.now()) / 864e5) : null;
 const dataIt = d => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-function startApp() { renderHome(); if (store.profiles.length > 1) { renderWho(); show('who'); } else if (!save.settings.mondo) apriMondo(); else show('home'); }
+// i dati che servono per scegliere giochi e livello: senza, prima di giocare si compila il profilo
+const profiloIncompleto = p => !p || !p.info.nome || !p.info.nascita || !p.info.classe || !p.info.genere;
+function startApp() {
+  renderHome();
+  if (store.profiles.length > 1) { renderWho(); show('who'); }
+  else if (profiloIncompleto(prof)) openProfile(prof, true);
+  else if (!save.settings.mondo) apriMondo(); else show('home');
+}
 // l'informativa: chi si iscrive la accetta nel modulo, chi era gia' iscritto
 // (o ha l'account da un acquisto) la accetta qui, una volta per versione
 const PRIVACY_V = '2026-10';
@@ -4564,7 +4572,26 @@ const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
 // alla media si vedono solo i giochi della media, alla primaria solo gli altri
 // alla media nell'ordine del programma di prima media
 const ORDINE_MEDIA = ['insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia'];
-const giochiDi = c => Object.entries(GAMES).filter(([, G]) => G.cat === c && !!G.media === allaMedia(prof))
+// che cosa e quanto difficile, in funzione della classe (o, se manca, dell'eta'):
+// infanzia -> pochi giochi e facili; 1a primaria facile, 2a media difficolta', dalla 3a difficile;
+// alla media: 1a facile, 2a medio, 3a difficile. Si puo' sempre cambiare a mano.
+const PER_INFANZIA = ['lettere', 'l20', 'calc', 'forme'];
+function gradoDi(info) {
+  const sc = scuolaDi(info && info.classe), n = +(((info && info.classe) || '').match(/^(\d)/) || [])[1] || 0;
+  if (sc) return { sc, n };
+  const e = +(info && (info.eta || etaDa(info.nascita))) || 0;
+  if (!e) return { sc: '', n: 0 };
+  return e <= 5 ? { sc: 'infanzia', n: 0 } : e <= 10 ? { sc: 'primaria', n: Math.min(5, e - 5) } : { sc: 'media', n: Math.min(3, e - 10) };
+}
+function diffConsigliata(info) {
+  const { sc, n } = gradoDi(info);
+  if (sc === 'infanzia') return 0;
+  if (sc === 'media') return n >= 3 ? 2 : n === 2 ? 1 : 0;
+  if (sc === 'primaria') return n >= 3 ? 2 : n === 2 ? 1 : 0;
+  return 0;
+}
+const nomeGrado = info => { const { sc, n } = gradoDi(info); return sc === 'infanzia' ? "la scuola dell'infanzia" : sc && n ? `la ${n}ª ${sc}` : ''; };
+const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && !!G.media === allaMedia(prof) && (gradoDi(prof.info).sc !== 'infanzia' || PER_INFANZIA.includes(k)))
   .sort(([a], [b]) => (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
 function renderList() {
   const c = save.last.cat || 'mat';
@@ -4591,7 +4618,7 @@ function renderCat() {
   const on = save.last.types[g] || GAMES[g].types.map(t => t[0]);
   $('#exToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 7h9M11.5 13h9M11.5 19h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${$('#typeChips').hidden ? 'Scegli gli esercizi' : 'Chiudi gli esercizi'} (${on.length} su ${GAMES[g].types.length})`;
   $('#typeChips').innerHTML = GAMES[g].types.map(([k, n]) => `<button class="chip" data-t="${k}" aria-pressed="${on.includes(k)}">${n}</button>`).join('');
-  $('#diffBtns').innerHTML = DIFF.map((n, d) => `<button class="dbtn ${d === save.last.diff ? 'sel' : ''}" data-d="${d}" aria-pressed="${d === save.last.diff}"><span class="pips">${[0, 1, 2].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>${n}<small>${GAMES[g].diffs[d]}</small></button>`).join('');
+  $('#diffBtns').innerHTML = DIFF.map((n, d) => `<button class="dbtn ${d === save.last.diff ? 'sel' : ''}" data-d="${d}" aria-pressed="${d === save.last.diff}"><span class="pips">${[0, 1, 2].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>${n}<small>${GAMES[g].diffs[d]}</small>${d === diffConsigliata(prof.info) && nomeGrado(prof.info) ? `<small class="cons">consigliato per ${nomeGrado(prof.info)}</small>` : ''}</button>`).join('');
 }
 $$('[data-cat]').forEach(b => b.onclick = () => {
   SND.tick(); const c = b.dataset.cat; openList(c);
@@ -4625,6 +4652,7 @@ $('#playerGrid').addEventListener('click', e => {
     return openProfile(null);
   }
   switchTo(b.dataset.pid); renderHome();
+  if (profiloIncompleto(prof)) return openProfile(prof, true);
   if (!save.settings.mondo) { apriMondo(); if (save.settings.voice) { guidaDetta.mondo = true; say(guidaTesto('mondo')); } return; }
   guidaDetta.home = true; show('home'); if (save.settings.voice) say(guidaTesto('home'));
 });
@@ -4645,9 +4673,10 @@ function guida(k) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-guida]'); if (!b) return; guidaDetta[b.dataset.guida] = true; guidaInAttesa = null; say(guidaTesto(b.dataset.guida)); });
 let draft = null, delArm = false;
-function openProfile(p) {
-  draft = { id: p ? p.id : null, info: { ...(p ? p.info : newInfo()) }, persona: p ? (p.data.settings.persona || 'cartoon') : 'cartoon' };
-  $('#profTitle').textContent = p ? 'Il mio profilo' : 'Nuovo giocatore';
+function openProfile(p, primaVolta) {
+  draft = { id: p ? p.id : null, info: { ...(p ? p.info : newInfo()) }, persona: p ? (p.data.settings.persona || 'cartoon') : 'cartoon', primaVolta: !!primaVolta };
+  $('#profTitle').textContent = primaVolta ? 'Prima di giocare: chi sei?' : p ? 'Il mio profilo' : 'Nuovo giocatore';
+  $('#profBack').hidden = !!primaVolta;   // senza i dati non si entra nei giochi
   $('#pfNome').value = draft.info.nome; $('#pfCognome').value = draft.info.cognome; $('#pfNascita').value = draft.info.nascita || '';
   const sc = scuolaDi(draft.info.classe); $('#pfScuola').value = sc; classiPer(sc, ((draft.info.classe || '').match(/^(\d)/) || [])[1]); $('#pfMsg').hidden = true;
   $('#pfDel').hidden = !p || store.profiles.length < 2; delArm = false; $('#pfDel').textContent = 'Elimina questo profilo';
@@ -4687,10 +4716,15 @@ $('#pfSave').onclick = () => {
   const nuovo = !p;
   if (!p) { p = { id: uid(), info: {}, data: clone(DEF) }; store.profiles.push(p); }
   if (nuovo && !draft.personaScelta && /media/i.test(draft.info.classe || '') && draft.info.genere !== 'm') draft.persona = 'maestra';
+  const classeCambiata = nuovo || (p.info.classe || '') !== (draft.info.classe || '');
   p.info = { ...draft.info }; p.data = normalize(p.data); p.data.settings.persona = draft.persona;
+  // con una classe nuova si riparte dal livello giusto per quella classe; poi si puo' cambiare a mano
+  if (classeCambiata) { p.data.last.diff = diffConsigliata(p.info); if (gradoDi(p.info).sc === 'infanzia' && !PER_INFANZIA.includes(p.data.last.game)) p.data.last.game = 'l20'; }
   switchTo(p.id);
   if (!persist()) { toast('Spazio pieno: prova con una foto più piccola', '', 'help'); return; }
-  renderHome(); show('home'); toast('Profilo salvato', '', 'good'); sayEmph(welcomeMsg());
+  renderHome(); $('#profBack').hidden = false;
+  if (draft.primaVolta && !save.settings.mondo) { apriMondo(); toast('Profilo salvato', nomeGrado(p.info) ? `Giochi e livello per ${nomeGrado(p.info)}` : '', 'good'); return; }
+  show('home'); toast('Profilo salvato', nomeGrado(p.info) ? `Giochi e livello per ${nomeGrado(p.info)}` : '', 'good'); sayEmph(welcomeMsg());
 };
 $('#pfDel').onclick = () => {
   if (!delArm) { delArm = true; $('#pfDel').textContent = 'Tocca ancora: si cancellano anche premi e risultati'; return; }
