@@ -6504,6 +6504,9 @@
     }
   }
   function esameUrl(x){
+    // la cartella privata di Dropbox («dropbox.com/home/...») vale piu' dei vecchi link pubblici, che sono stati chiusi
+    var privata=/dropbox\.com\/home\//i.test(storia.dropbox||"");
+    if(privata && x.file){ return storia.dropbox.split("?")[0].replace(/\/+$/,"")+"?preview="+encodeURIComponent(x.file); }
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
       // Costruisce il link diretto al file tenendo SOLO rlkey (chiave persistente) e
