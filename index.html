@@ -1629,8 +1629,9 @@
         <div class="food-cat" id="collapStRep" style="margin-top:12px">
           <button type="button" class="fc-head" id="headStRep"><span>📊 Crea un report dei valori</span><span class="fc-arrow">›</span></button>
           <div class="fc-body" id="bodyStRep" hidden>
-            <p class="fineprint" style="margin:0 0 8px">Scrivi che cosa vuoi vedere, per esempio <b>emocromo</b>, <b>glicemia</b>, <b>tiroide</b>, <b>colesterolo</b>, <b>fegato</b>, <b>reni</b>, <b>ferro</b>, oppure il nome di un valore (es. <b>ferritina</b>). L'app mette in tabella tutti i valori trovati negli esami, data per data, e la puoi scaricare.</p>
+            <p class="fineprint" style="margin:0 0 8px">Scrivi che cosa vuoi vedere, per esempio <b>emocromo</b>, <b>glicemia</b>, <b>tiroide</b>, <b>colesterolo</b>, <b>fegato</b>, <b>reni</b>, <b>ferro</b>, oppure il nome di un valore (es. <b>ferritina</b>), o <b>tutti</b> per avere tutti gli esami insieme. L'app mette in tabella tutti i valori trovati negli esami, data per data, e la puoi scaricare.</p>
             <div style="display:flex;gap:8px"><input type="search" id="repValQ" inputmode="search" autocomplete="off" placeholder="es. emocromo" style="flex:1;min-width:0"><button class="primary" id="repValGo" type="button">Crea</button></div>
+            <button type="button" class="link-btn" id="repValTutti" style="margin-top:6px">📋 Tutti i valori di tutti gli esami</button>
             <div id="repValOut" style="margin-top:10px"></div>
           </div>
         </div>
@@ -6322,40 +6323,45 @@
     if(n.indexOf(q)>=0) return true;
     return !!gruppo && gruppo.some(function(g){ var gg=repNorm(g); return n===gg || (" "+n+" ").indexOf(" "+gg+" ")>=0; });
   }
+  function repGruppoDi(k){ return Object.keys(REP_GRUPPI).filter(function(g){ return REP_GRUPPI[g].some(function(x){ var xx=repNorm(x); return k===xx || (" "+k+" ").indexOf(" "+xx+" ")>=0; }); })[0]||"altri"; }
   function repValori(qRaw){
+    var tutti=/^(tutti|tutto|tutti gli esami|tutti i valori)?$/.test(repNorm(qRaw));
     var q=repNorm(qRaw), gk=REP_GRUPPI[q]?q:(REP_ALIAS[q]||Object.keys(REP_GRUPPI).filter(function(k){ return k.indexOf(q)===0; })[0]||null), gruppo=gk?REP_GRUPPI[gk]:null;
     var righe={}, ordine=[], date={};
     (storia.esami||[]).forEach(function(x){
       var tipoOk=repNorm(x.tipo).indexOf(q)>=0 || (gk && repNorm(x.tipo).indexOf(gk)>=0);
       (x.valori||[]).forEach(function(r){
         if(!r || !(r.n||"").trim() || !(String(r.v||"").trim())) return;
-        if(!tipoOk && !repParamOk(r.n,q,gruppo)) return;
+        if(!tutti && !tipoOk && !repParamOk(r.n,q,gruppo)) return;
         var k=repNorm(r.n), d=x.data||""; k=REP_SINONIMI[k]||k;
-        if(!righe[k]){ righe[k]={nome:REP_SINONIMI[repNorm(r.n)]?k.charAt(0).toUpperCase()+k.slice(1):r.n.trim(), u:(r.u||"").trim(), per:{}}; ordine.push(k); }
+        if(!righe[k]){ righe[k]={nome:REP_SINONIMI[repNorm(r.n)]?(k.length<=4?k.toUpperCase():k.charAt(0).toUpperCase()+k.slice(1)):r.n.trim(), u:(r.u||"").trim(), per:{}}; ordine.push(k); }
         righe[k].per[d]=String(r.v).trim()+(r.u&&r.u.trim()&&r.u.trim()!==righe[k].u?(" "+r.u.trim()):"");
         date[d]=1;
       });
     });
-    var ds=Object.keys(date).sort();
-    return {titolo:gk||qRaw, date:ds, righe:ordine.map(function(k){ return righe[k]; })};
+    var ds=Object.keys(date).sort(), G=Object.keys(REP_GRUPPI).concat(["altri"]);
+    ordine.forEach(function(k){ righe[k].gruppo=repGruppoDi(k); });
+    if(tutti) ordine.sort(function(a,b){ return G.indexOf(righe[a].gruppo)-G.indexOf(righe[b].gruppo); });
+    return {titolo:tutti?"Tutti gli esami":(gk||qRaw), tutti:tutti, date:ds, righe:ordine.map(function(k){ return righe[k]; })};
   }
   function repDataIt(d){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||""); return m?(m[3]+"/"+m[2]+"/"+m[1]):(d||"senza data"); }
   function repMostra(){
     var qEl=document.getElementById("repValQ"), out=document.getElementById("repValOut"); if(!qEl||!out) return;
-    var q=qEl.value.trim(); if(!q){ out.innerHTML='<p class="fineprint">Scrivi che cosa cercare, per esempio «emocromo».</p>'; return; }
+    var q=qEl.value.trim();
     var R=repValori(q);
     if(!R.righe.length){ out.innerHTML='<p class="fineprint">Non ho trovato valori per «'+e2(q)+'». I valori si leggono dagli esami salvati qui sotto: aggiungi un esame con i suoi valori (anche dalla foto del referto con «📷 Foto: leggi e salva»).</p>'; return; }
     var h='<p class="rep-sum" style="margin:0 0 6px"><b>'+e2(R.titolo.charAt(0).toUpperCase()+R.titolo.slice(1))+'</b> · '+R.righe.length+(R.righe.length===1?' valore':' valori')+' in '+R.date.length+(R.date.length===1?' esame':' esami')+'</p>';
     h+='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e5e7eb;border-radius:10px"><table style="border-collapse:collapse;font-size:14px;min-width:100%"><thead><tr><th style="position:sticky;left:0;background:#f5f5f5;text-align:left;padding:7px 8px;border-bottom:1px solid #e5e7eb">Valore</th>';
     R.date.forEach(function(d){ h+='<th style="background:#f5f5f5;padding:7px 8px;white-space:nowrap;border-bottom:1px solid #e5e7eb">'+e2(repDataIt(d))+'</th>'; });
     h+='</tr></thead><tbody>';
-    R.righe.forEach(function(r){ h+='<tr><td style="position:sticky;left:0;background:#fff;padding:7px 8px;font-weight:650;border-bottom:1px solid #f0f0f0">'+e2(r.nome)+(r.u?' <span style="color:#64748b;font-weight:400">('+e2(r.u)+')</span>':'')+'</td>';
+    var gPrima="";
+    R.righe.forEach(function(r){ if(R.tutti && r.gruppo!==gPrima){ gPrima=r.gruppo; h+='<tr><td colspan="'+(R.date.length+1)+'" style="position:sticky;left:0;background:#eef2f7;padding:6px 8px;font-weight:800;text-transform:capitalize">'+e2(r.gruppo)+'</td></tr>'; } h+='<tr><td style="position:sticky;left:0;background:#fff;padding:7px 8px;font-weight:650;border-bottom:1px solid #f0f0f0">'+e2(r.nome)+(r.u?' <span style="color:#64748b;font-weight:400">('+e2(r.u)+')</span>':'')+'</td>';
       R.date.forEach(function(d){ h+='<td style="padding:7px 8px;white-space:nowrap;text-align:right;border-bottom:1px solid #f0f0f0;color:#111">'+e2((r.per[d]||"–").replace(/(\d)\.(\d)/g,"$1,$2"))+'</td>'; }); h+='</tr>'; });
     h+='</tbody></table></div><div class="panel-actions" style="margin-top:8px"><button class="primary" id="repValCsv" type="button">⬇️ Scarica (Excel)</button></div>';
     out.innerHTML=h;
     document.getElementById("repValCsv").onclick=function(){
       var cella=function(t){ t=String(t==null?"":t); if(/^[=+\-@]/.test(t) && !/^-?\d/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; };
-      var rows=[["Valore","Unità"].concat(R.date.map(repDataIt))].concat(R.righe.map(function(r){ return [r.nome,r.u].concat(R.date.map(function(d){ return (r.per[d]||"").replace(/\./g,","); })); }));
+      var rows=[(R.tutti?["Gruppo"]:[]).concat(["Valore","Unità"]).concat(R.date.map(repDataIt))].concat(R.righe.map(function(r){ return (R.tutti?[r.gruppo.charAt(0).toUpperCase()+r.gruppo.slice(1)]:[]).concat([r.nome,r.u]).concat(R.date.map(function(d){ return (r.per[d]||"").replace(/\./g,","); })); }));
       var csv="﻿"+rows.map(function(r){ return r.map(cella).join(";"); }).join("\r\n");
       var blob=new Blob([csv],{type:"text/csv;charset=utf-8"}), url=URL.createObjectURL(blob), a=document.createElement("a");
       a.href=url; a.download="report-"+repNorm(R.titolo).replace(/ /g,"-")+".csv"; document.body.appendChild(a); a.click();
@@ -6364,7 +6370,8 @@
     };
   }
   (function(){ var go=document.getElementById("repValGo"), q=document.getElementById("repValQ");
-    if(go) go.onclick=repMostra; if(q) q.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); q.blur(); repMostra(); } });
+    if(go) go.onclick=repMostra;
+    var tt=document.getElementById("repValTutti"); if(tt) tt.onclick=function(){ if(q) q.value="tutti"; repMostra(); }; if(q) q.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); q.blur(); repMostra(); } });
   })();
   function renderStoriaEsami(){
     var host=document.getElementById("storiaEsameList"); if(!host) return; host.innerHTML="";
