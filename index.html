@@ -1625,6 +1625,10 @@
         <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:6px">📥 <b>Trascina qui i referti</b> (uno, tanti o una cartella intera)<br>oppure <b>tocca per sceglierli</b>.<br><span style="font-size:13px">L'app li collega agli esami che hai già, prende data e categoria, legge i valori e prepara il report.</span></div>
         <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer (anche quella di Dropbox o Google Drive)</button>
         <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
+        <div class="panel-actions" style="margin:4px 0 8px;flex-wrap:wrap;gap:8px">
+          <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Prendi da Dropbox</button>
+          <button type="button" class="chip-sel" id="storiaDaDrive">🟢 Prendi da Google Drive</button>
+        </div>
         <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
         <button type="button" class="link-btn" id="storiaLeggiValori" style="margin:0 0 8px">🔎 Leggi i valori dai referti PDF già caricati</button>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
@@ -5622,6 +5626,13 @@
 
   // ===== Cloud: login e sincronizzazione di TUTTI i moduli =====
   var API_BASE = "https://diario-salute-api.onrender.com";
+  // Collegamenti per scegliere i referti da Dropbox e da Google Drive (per tutti gli utenti).
+  // Non sono segreti: stanno nella pagina come quelli di qualunque sito. Si creano una volta sola:
+  // DROPBOX_APP_KEY  -> https://www.dropbox.com/developers/apps (app «Scoped», dominio Chooser: lagiostradellavita.github.io)
+  // GOOGLE_CLIENT_ID, GOOGLE_API_KEY, GOOGLE_APP_ID -> Google Cloud: progetto con Drive API e Picker API, ID client OAuth web
+  //   con origine https://lagiostradellavita.github.io, chiave API limitata a quel sito; APP_ID = numero del progetto.
+  var DROPBOX_APP_KEY = "";
+  var GOOGLE_CLIENT_ID = "", GOOGLE_API_KEY = "", GOOGLE_APP_ID = "";
   var cloudToken=null, cloudEmail=null, cloudStato=null;
   try{ cloudToken=localStorage.getItem("diario-cloud-token")||null; cloudEmail=localStorage.getItem("diario-cloud-email")||null; cloudStato=localStorage.getItem("diario-cloud-stato")||null; }catch(e){}
   var recuperoCode=""; try{ var _rm=location.search.match(/[?&]recupero=([^&#]+)/); if(_rm) recuperoCode=decodeURIComponent(_rm[1]); }catch(e){}
@@ -6374,6 +6385,39 @@
         repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}}; tocca.forEach(function(x){ repSel.tipi[repNorm(x.tipo||"")]=1; }); repScelte(); repMostra(); cb.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
     });
   }
+  // ---- prendere i referti da Dropbox (Chooser) e da Google Drive (Picker): ogni utente entra nel SUO account,
+  // sceglie i file e l'app li scarica e li tratta come se li avesse trascinati. Niente passa dal nostro server.
+  function caricaScript(src, attrs){ return new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; Object.keys(attrs||{}).forEach(function(k){ s.setAttribute(k,attrs[k]); }); s.onload=function(){ res(); }; s.onerror=function(){ rej(new Error("Non riesco a collegarmi (serve internet)")); }; document.head.appendChild(s); }); }
+  function scaricaComeFile(url, nome, headers){ return fetch(url,{headers:headers||{}}).then(function(r){ if(!r.ok) throw new Error("«"+nome+"» non si scarica ("+r.status+")"); return r.blob(); }).then(function(b){ return new File([b], nome, {type:b.type||(/\.pdf$/i.test(nome)?"application/pdf":"")}); }); }
+  function daDropbox(){
+    if(!DROPBOX_APP_KEY){ alert("Il collegamento con Dropbox non è ancora attivo: l'amministratore deve impostare la chiave dell'app Dropbox. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
+    (window.Dropbox&&window.Dropbox.choose?Promise.resolve():caricaScript("https://www.dropbox.com/static/api/2/dropins.js",{id:"dropboxjs","data-app-key":DROPBOX_APP_KEY})).then(function(){
+      window.Dropbox.choose({ linkType:"direct", multiselect:true, extensions:[".pdf",".jpg",".jpeg",".png",".heic"],
+        success:function(files){ toast("Scarico "+files.length+(files.length===1?" referto da Dropbox…":" referti da Dropbox…"));
+          Promise.all(files.map(function(f){ return scaricaComeFile(f.link, f.name).catch(function(e){ toast(e.message); return null; }); })).then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); }); } });
+    }).catch(function(e){ toast(e.message); });
+  }
+  var gToken=null;
+  function daDrive(){
+    if(!GOOGLE_CLIENT_ID||!GOOGLE_API_KEY){ alert("Il collegamento con Google Drive non è ancora attivo: l'amministratore deve impostare le chiavi di Google. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
+    Promise.all([ window.google&&window.google.accounts?Promise.resolve():caricaScript("https://accounts.google.com/gsi/client"),
+                  window.gapi?Promise.resolve():caricaScript("https://apis.google.com/js/api.js") ]).then(function(){
+      return new Promise(function(res){ window.gapi.load("picker",{callback:res}); });
+    }).then(function(){
+      var tc=window.google.accounts.oauth2.initTokenClient({ client_id:GOOGLE_CLIENT_ID, scope:"https://www.googleapis.com/auth/drive.file", callback:function(r){ if(r&&r.access_token){ gToken=r.access_token; apriPicker(); } else toast("Accesso a Google non riuscito"); } });
+      tc.requestAccessToken({prompt: gToken?"":"consent"});
+    }).catch(function(e){ toast(e.message); });
+    function apriPicker(){
+      var G=window.google.picker, vista=new G.DocsView().setIncludeFolders(true).setSelectFolderEnabled(false).setMimeTypes("application/pdf,image/jpeg,image/png,image/heic");
+      var b=new G.PickerBuilder().addView(vista).enableFeature(G.Feature.MULTISELECT_ENABLED).setOAuthToken(gToken).setDeveloperKey(GOOGLE_API_KEY).setLocale("it")
+        .setCallback(function(d){ if(d[G.Response.ACTION]!==G.Action.PICKED) return; var docs=d[G.Response.DOCUMENTS]||[];
+          toast("Scarico "+docs.length+(docs.length===1?" referto da Google Drive…":" referti da Google Drive…"));
+          Promise.all(docs.map(function(doc){ return scaricaComeFile("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(doc[G.Document.ID])+"?alt=media", doc[G.Document.NAME], {Authorization:"Bearer "+gToken}).catch(function(e){ toast(e.message); return null; }); }))
+            .then(function(fs){ fs=fs.filter(Boolean); if(fs.length) importaReferti(fs); }); });
+      if(GOOGLE_APP_ID) b=b.setAppId(GOOGLE_APP_ID);
+      b.build().setVisible(true);
+    }
+  }
   function esameUrl(x){
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
@@ -6789,6 +6833,8 @@
       catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } toast(letti?("Valori letti in "+letti+" referti: controllali con ✏️"):"Non ho trovato valori leggibili (forse sono scansioni)"); });
     };
     zonaFile("storiaDropMolti","storiaDropMoltiFile",importaReferti);
+    var bDbx=document.getElementById("storiaDaDropbox"); if(bDbx) bDbx.onclick=daDropbox;
+    var bDrv=document.getElementById("storiaDaDrive"); if(bDrv) bDrv.onclick=daDrive;
     var cartella=document.getElementById("storiaCartellaFile"), cartBtn=document.getElementById("storiaCartellaBtn");
     if(cartBtn&&cartella){ cartBtn.onclick=function(){ cartella.click(); }; cartella.addEventListener("change",function(){ var fs=[].slice.call(cartella.files||[]); cartella.value=""; if(fs.length) importaReferti(fs); }); }
     var dOpen=document.getElementById("storiaDropboxOpen"); if(dOpen) dOpen.onclick=function(){ if(storia.dropbox){ try{ window.open(storia.dropbox, "_blank"); }catch(e){} } else { var r=document.getElementById("storiaDropboxRow"); r.hidden=false; document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
