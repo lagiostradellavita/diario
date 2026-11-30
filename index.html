@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 281; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 282; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1702,7 +1702,9 @@
           <button type="button" class="fc-head" id="headStLeggi"><span>📥 Leggi i valori dai referti</span><span class="fc-arrow">›</span></button>
           <div class="fc-body" id="bodyStLeggi" hidden>
             <p class="fineprint" style="margin:0 0 8px">Scegli i PDF: l'app li collega agli esami che hai già, legge data, categoria e valori, e li usa nel report. I file non vengono copiati nell'app.</p>
-            <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Prendi da Dropbox</button>
+            <button type="button" class="primary" id="storiaLeggiTutto" style="width:100%">📦 Leggi tutti i valori da Dropbox</button>
+            <p class="fineprint" style="margin:6px 0 8px">Legge tutti i referti della cartella «Cartella dei referti su Dropbox», sottocartelle comprese, e li collega agli esami. La prima volta Dropbox chiede il permesso di sola lettura. Quelli già letti si saltano.</p>
+            <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Scegli i referti uno per uno</button>
             <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin:8px 0 6px;font-size:14px">💻 Dal computer: <b>trascina qui</b> i PDF o la cartella, oppure <b>tocca per sceglierli</b>.</div>
             <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer</button>
             <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
@@ -2026,7 +2028,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v281 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v282 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6505,6 +6507,60 @@
       if(!DROPBOX_APP_KEY) DROPBOX_APP_KEY=c.dropbox_app_key||""; if(!GOOGLE_CLIENT_ID) GOOGLE_CLIENT_ID=c.google_client_id||"";
       if(!GOOGLE_API_KEY) GOOGLE_API_KEY=c.google_api_key||""; if(!GOOGLE_APP_ID) GOOGLE_APP_ID=c.google_app_id||""; }).catch(function(){ _chiaviPrese=null; });
     return _chiaviPrese; }
+  // ---- leggere i referti direttamente dalla cartella Dropbox (permesso di sola lettura, con PKCE: nessuna chiave segreta)
+  var DBX_RITORNO=new URL("dropbox-ok.html", location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,"")).href;
+  function dbxToken(){ try{ var t=JSON.parse(localStorage.getItem("dbx-token")||"null"); if(t && t.scade>Date.now()+60000) return t.token; }catch(e){} return ""; }
+  function b64url(buf){ var s=""; new Uint8Array(buf).forEach(function(b){ s+=String.fromCharCode(b); }); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+  function dbxScambia(code){ var ver=""; try{ ver=localStorage.getItem("dbx-verifier")||""; }catch(e){}
+    var corpo=new URLSearchParams({code:code, grant_type:"authorization_code", client_id:DROPBOX_APP_KEY, redirect_uri:DBX_RITORNO, code_verifier:ver});
+    return fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST", body:corpo}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j.access_token) throw new Error("Dropbox non ha dato il permesso ("+(j.error_description||j.error||"errore")+")");
+      try{ localStorage.setItem("dbx-token", JSON.stringify({token:j.access_token, scade:Date.now()+(j.expires_in||14400)*1000})); localStorage.removeItem("dbx-verifier"); }catch(e){}
+      return j.access_token; }); }
+  function dbxAccedi(){ return prendiChiavi().then(function(){
+    if(!DROPBOX_APP_KEY) throw new Error("Il collegamento con Dropbox non è attivo (manca la chiave dell'app)");
+    var tk=dbxToken(); if(tk) return tk;
+    var arr=new Uint8Array(48); crypto.getRandomValues(arr); var ver=b64url(arr);
+    try{ localStorage.setItem("dbx-verifier", ver); }catch(e){}
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver)).then(function(h){
+      var u="https://www.dropbox.com/oauth2/authorize?client_id="+encodeURIComponent(DROPBOX_APP_KEY)+"&response_type=code&token_access_type=online&code_challenge_method=S256&code_challenge="+b64url(h)+"&redirect_uri="+encodeURIComponent(DBX_RITORNO);
+      var w=window.open(u, "dbxok");
+      return new Promise(function(res,rej){
+        function su(e){ if(!e.data||e.data.tipo!=="dropbox-ok") return; window.removeEventListener("message", su); clearInterval(gu);
+          if(!e.data.code) return rej(new Error("Dropbox: "+(e.data.errore||"permesso non dato")));
+          dbxScambia(e.data.code).then(res, rej); }
+        window.addEventListener("message", su);
+        var gu=setInterval(function(){ var c=null; try{ c=JSON.parse(localStorage.getItem("dbx-codice")||"null"); }catch(e){}
+          if(c){ try{ localStorage.removeItem("dbx-codice"); }catch(e){} su({data:c}); } else if(w && w.closed===true && !dbxToken()){ /* chiusa senza esito: si aspetta ancora un po' */ } }, 700);
+        setTimeout(function(){ window.removeEventListener("message", su); clearInterval(gu); rej(new Error("Il permesso di Dropbox non è arrivato: riprova")); }, 300000);
+      }); }); }); }
+  // al ritorno da Dropbox senza finestra di partenza: si conclude qui
+  (function(){ try{ var c=JSON.parse(localStorage.getItem("dbx-codice")||"null"); if(c && c.code && !dbxToken()){ localStorage.removeItem("dbx-codice"); prendiChiavi().then(function(){ return dbxScambia(c.code); }).then(function(){ toast("Dropbox collegato ✓: tocca di nuovo «Leggi tutti i valori»"); }).catch(function(e){ toast(e.message); }); } }catch(e){} })();
+  function dbxApi(url, arg, contenuto){
+    var t=dbxToken(), h={Authorization:"Bearer "+t};
+    if(contenuto){ h["Dropbox-API-Arg"]=JSON.stringify(arg).replace(/[\u007f-\uffff]/g,function(c){ return "\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4); }); return fetch(url,{method:"POST",headers:h}); }
+    h["Content-Type"]="application/json"; return fetch(url,{method:"POST",headers:h,body:JSON.stringify(arg)}).then(function(r){ if(!r.ok) return r.text().then(function(x){ throw new Error("Dropbox "+r.status+": "+x.slice(0,140)); }); return r.json(); }); }
+  function cartellaReferti(){ var m=(storia.dropbox||"").split("?")[0].split(/dropbox\.com\/home/i)[1]; if(!m) return ""; try{ m=decodeURIComponent(m); }catch(e){} return m.replace(/\/+$/,""); }
+  function leggiTuttoDaDropbox(){
+    var cart=cartellaReferti();
+    if(!cart){ alert("Prima scrivi la cartella dei referti: in fondo a «Esami e referti», «🔧 Cartella dei referti su Dropbox» → dropbox.com/home/0 - Personale/000 - Salute"); return; }
+    statoCarica("Mi collego a Dropbox", 0, 0, "Se si apre la finestra di Dropbox, tocca «Consenti»");
+    dbxAccedi().then(function(){
+      statoCarica("Guardo la cartella dei referti", 0, 0, cart);
+      var tutti=[];
+      function giro(r){ tutti=tutti.concat(r.entries||[]); if(r.has_more) return dbxApi("https://api.dropboxapi.com/2/files/list_folder/continue",{cursor:r.cursor}).then(giro); return tutti; }
+      return dbxApi("https://api.dropboxapi.com/2/files/list_folder",{path:cart, recursive:true, limit:2000}).then(giro);
+    }).then(function(voci){
+      var giaLetti={}; (storia.esami||[]).forEach(function(x){ if(x.file && repHaValori(x)) giaLetti[repNorm(x.file)]=1; });
+      var file=voci.filter(function(v){ return v[".tag"]==="file" && /\.(pdf|jpe?g|png)$/i.test(v.name) && !giaLetti[repNorm(v.name)] && !CARTELLE_NO.test(v.path_display.slice(cart.length).replace(/[^\/]*$/,"")); });
+      if(!file.length){ statoFine(["Tutti i referti della cartella sono già stati letti"], false); return; }
+      var presi=[], n=0;
+      return file.reduce(function(p,v){ return p.then(function(){ statoCarica("Scarico i referti da Dropbox", n, file.length, v.name);
+        return dbxApi("https://content.dropboxapi.com/2/files/download",{path:v.path_lower},true).then(function(r){ if(!r.ok) throw new Error(v.name+" non si scarica"); return r.blob(); })
+          .then(function(b){ var f=new File([b], v.name, {type:/\.pdf$/i.test(v.name)?"application/pdf":(b.type||"")}); try{ f._percorso=v.path_display.slice(cart.length); }catch(e){} presi.push(f); })
+          .catch(function(){}).then(function(){ n++; }); }); }, Promise.resolve()).then(function(){ if(presi.length) importaReferti(presi); else statoFine(["Non sono riuscito a scaricare i referti da Dropbox"], false); });
+    }).catch(function(e){ statoFine([e.message||"Errore con Dropbox"], false); });
+  }
   function daDropbox(){ if(!DROPBOX_APP_KEY){ toast("Mi collego a Dropbox…"); prendiChiavi().then(daDropboxOra); return; } daDropboxOra(); }
   function daDropboxOra(){
     if(!DROPBOX_APP_KEY){ alert("Il collegamento con Dropbox non è ancora attivo: l'amministratore deve impostare la chiave dell'app Dropbox. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
@@ -6778,11 +6834,11 @@
     var LAB=/emocrom|analisi|sangue|urin|vitamin|vit d|colesterol|ferritin|transaminas|glicem|tiroid|tsh|psa|creatinin/;
     var mancano=(storia.esami||[]).filter(function(x){ if(repHaValori(x)) return false; var tk=repNorm(x.tipo||"")+" "+repNorm(x.file||""); if(!LAB.test(tk)) return false;
       return R.senza.indexOf(x)>=0 || repUltime.some(function(q){ return q.length>=3 && tk.indexOf(q)>=0; }); });
-    if(mancano.length) h+='<div class="fineprint" style="margin:10px 0 0;padding:10px;border:1px solid #f0c38e;background:#fff7ed;border-radius:10px">⚠ '+mancano.length+(mancano.length===1?' esame non ha':' esami non hanno')+' ancora i valori letti dal PDF ('+e2(mancano.slice(0,4).map(function(x){ return repDataIt(x.data); }).join(", "))+(mancano.length>4?"…":"")+'). <button type="button" class="link-btn" id="repLeggiMancanti" style="padding:0">📦 Leggili da Dropbox</button>: scegli i loro PDF e rifai il report.</div>';
+    if(mancano.length) h+='<div class="fineprint" style="margin:10px 0 0;padding:10px;border:1px solid #f0c38e;background:#fff7ed;border-radius:10px">⚠ '+mancano.length+(mancano.length===1?' esame non ha':' esami non hanno')+' ancora i valori letti dal PDF ('+e2(mancano.slice(0,4).map(function(x){ return repDataIt(x.data); }).join(", "))+(mancano.length>4?"…":"")+'). <button type="button" class="link-btn" id="repLeggiMancanti" style="padding:0">📦 Leggi tutti i valori da Dropbox</button>, poi rifai il report.</div>';
     if(!R.righe.length && !R.senza.length) h+='<p class="fineprint">Con queste scelte non ci sono esami salvati.</p>';
     else h+='<div class="panel-actions" style="margin-top:8px"><button class="primary" id="repValCsv" type="button" style="width:100%">⬇️ Scarica (Excel)</button></div>';
     out.innerHTML=h;
-    var lm=document.getElementById("repLeggiMancanti"); if(lm) lm.onclick=daDropbox;
+    var lm=document.getElementById("repLeggiMancanti"); if(lm) lm.onclick=leggiTuttoDaDropbox;
     [].forEach.call(out.querySelectorAll("[data-all]"),function(b){ b.onclick=function(){ docView(b.getAttribute("data-all")); }; });
     document.getElementById("repValAzzera").onclick=function(){ repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}, esami:{}}; var q=document.getElementById("repValQ"); if(q) q.value=""; repScelte(); repMostra(); };
     var csvB=document.getElementById("repValCsv"); if(csvB) csvB.onclick=function(){
@@ -6987,6 +7043,7 @@
         else if(/^image\//.test(rec.tipo)) ocrHandleFile(f);
       }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
     var un=document.getElementById("storiaUnisci"); if(un) un.onclick=unisciDoppioni;
+    var lt=document.getElementById("storiaLeggiTutto"); if(lt) lt.onclick=leggiTuttoDaDropbox;
     var sl=document.getElementById("storiaSoloLink"); if(sl) sl.onclick=tornaASoloLink;
     var lv=document.getElementById("storiaLeggiValori"); if(lv) lv.onclick=function(){
       var da=(storia.esami||[]).filter(function(x){ return x.allegato && !repHaValori(x); }); if(!da.length){ toast("Nessun referto caricato senza valori"); return; }
