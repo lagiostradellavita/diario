@@ -1624,6 +1624,7 @@
         <p class="fineprint" style="margin:0 0 8px">Carica qui i referti (PDF o foto): restano nell'app, li vedi solo tu e si aprono con un tocco, anche su un altro dispositivo con lo stesso account. Oppure tieni i collegamenti a Dropbox.</p>
         <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:10px">📥 <b>Trascina qui uno o più referti</b><br>oppure <b>tocca per sceglierli</b>: ognuno diventa un esame, con la data presa dal nome del file se c'è</div>
         <input type="file" id="storiaDropMoltiFile" accept="application/pdf,image/*" multiple hidden>
+        <button type="button" class="link-btn" id="storiaLeggiValori" style="margin:0 0 8px">🔎 Leggi i valori dai referti PDF già caricati</button>
         <button class="primary" id="storiaDropboxOpen" style="width:100%">📁 Apri i referti su Dropbox</button>
         <button class="link-btn" id="storiaDropboxSet">🔧 Imposta / cambia il link della cartella Dropbox</button>
         <div id="storiaDropboxRow" hidden style="margin:4px 0 6px">
@@ -6262,6 +6263,45 @@
     z.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) gestisci([].slice.call(fs)); });
     inp.addEventListener("change",function(){ var fs=[].slice.call(inp.files||[]); inp.value=""; if(fs.length) gestisci(fs); });
   }
+  // ---- leggere i valori dentro un referto PDF (testo vero, non scansione) ----
+  var PDFJS_V="3.11.174";
+  function pdfLoad(){ return new Promise(function(res,rej){
+    if(window.pdfjsLib) return res(window.pdfjsLib);
+    var s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/pdfjs-dist@"+PDFJS_V+"/build/pdf.min.js";
+    s.onload=function(){ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@"+PDFJS_V+"/build/pdf.worker.min.js"; }catch(e){} res(window.pdfjsLib); };
+    s.onerror=function(){ rej(new Error("no-load")); }; document.head.appendChild(s); }); }
+  // il testo del PDF riga per riga (i pezzi con la stessa altezza nella pagina stanno sulla stessa riga)
+  function pdfRighe(buf){
+    return pdfLoad().then(function(L){ return L.getDocument({data:new Uint8Array(buf.slice(0))}).promise; }).then(function(doc){
+      var righe=[], catena=Promise.resolve();
+      for(var i=1;i<=Math.min(doc.numPages,15);i++){ (function(n){ catena=catena.then(function(){ return doc.getPage(n).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
+        var per={}; tc.items.forEach(function(it){ if(!it.str||!it.str.trim()) return; var y=Math.round(it.transform[5]/3); (per[y]=per[y]||[]).push(it); });
+        Object.keys(per).map(Number).sort(function(a,b){ return b-a; }).forEach(function(y){ righe.push(per[y].sort(function(a,b){ return a.transform[4]-b.transform[4]; }).map(function(it){ return it.str.trim(); }).join(" ")); });
+      }); }); })(i); }
+      return catena.then(function(){ return righe; });
+    });
+  }
+  // i nomi dei valori di laboratorio piu' comuni (come compaiono sui referti), dal piu' lungo al piu' corto
+  var LAB_NOMI=["emoglobina glicata","hba1c","emoglobina","hb","globuli rossi","eritrociti","rbc","globuli bianchi","leucociti","wbc","piastrine","plt","ematocrito","hct","mchc","mch","mcv","rdw","neutrofili","linfociti","monociti","eosinofili","basofili",
+    "glicemia","glucosio","creatinina","azotemia","urea","acido urico","colesterolo hdl","colesterolo ldl","colesterolo totale","colesterolo","hdl","ldl","trigliceridi","gamma gt","gamma-gt","ggt","ast","alt","got","gpt","bilirubina totale","bilirubina diretta","bilirubina","fosfatasi alcalina",
+    "ferritina","sideremia","ferro","transferrina","tsh","ft3","ft4","proteina c reattiva","pcr","ves","sodio","potassio","calcio","magnesio","cloro","vitamina d","vitamina b12","folati","acido folico","inr","aptt","ptt","fibrinogeno","albumina","proteine totali","ldh","cpk","psa","egfr"];
+  var LAB_SIGLE=["hb","hba1c","rbc","wbc","plt","hct","mch","mchc","mcv","rdw","hdl","ldl","gt","ggt","ast","alt","got","gpt","tsh","ft3","ft4","pcr","ves","inr","ptt","aptt","ldh","cpk","psa","egfr"];
+  function labNome(nome){ return nome.split(" ").map(function(w,i){ return LAB_SIGLE.indexOf(w)>=0?w.toUpperCase():(i===0?w.charAt(0).toUpperCase()+w.slice(1):w); }).join(" ").replace("Hba1c","HbA1c"); }
+  function labLeggi(righe){
+    var out=[], visti={};
+    righe.forEach(function(ln){
+      var n=repNorm(ln); if(!n || /\b\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}\b/.test(ln) || /riferimento|range|intervallo/.test(n)) return;
+      for(var i=0;i<LAB_NOMI.length;i++){ var nome=LAB_NOMI[i], k=repNorm(nome);
+        if((" "+n+" ").indexOf(" "+k+" ")<0) continue;
+        var pos=ln.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(nome.split(" ").pop());
+        var resto=ln.slice(pos+nome.split(" ").pop().length).replace(/\([^)]*\)/g," "), m=/(?:^|\s)([<>]?\s?\d{1,5}(?:[.,]\d{1,3})?)(?=\s|$)\s*([%a-zA-Zµμ\/\^0-9.]{0,12})/.exec(resto);
+        if(!m) break; var v=m[1].replace(/\s/g,""), u=(m[2]||"").replace(/^\d+$/,"").trim(); var ck=repChiave(nome);
+        if(!visti[ck]){ visti[ck]=1; out.push({n:labNome(nome), v:v.replace(",","."), u:u}); }
+        break; }
+    });
+    return out;
+  }
+  function valoriDaPdf(buf){ return pdfRighe(buf).then(labLeggi); }
   function esameUrl(x){
     if(x.link) return x.link;
     if(x.file && storia.dropbox){
@@ -6294,7 +6334,7 @@
   function storiaEsameRow(x){
     var row=document.createElement("div"); row.className="storia-row";
     var meta=(x.data?('<b>'+storiaDT(x.data)+'</b>'):'')+(x.tipo?('<span>'+esc(x.tipo)+'</span>'):'');
-    var esito=x.esito?('<div class="storia-txt">'+esc(x.esito)+'</div>'):'';
+    var esito=(x.esito?('<div class="storia-txt">'+esc(x.esito)+'</div>'):'')+(x.daControllare?'<div class="storia-txt" style="color:#B45309">⚠ valori letti dal PDF: controllali con ✏️</div>':'')+(repHaValori(x)?'<div class="storia-txt" style="color:#475569;font-size:13px">'+esc(esameValoriText(x))+'</div>':'');
     var u=esameUrl(x);
     if(x.allegato){
       var la='<button class="storia-link" type="button" aria-label="Apri referto">📄 Apri</button>';
@@ -6365,7 +6405,7 @@
     emocromo:["emoglobina","globuli rossi","globuli bianchi","piastrine","ematocrito","mcv","mch","mchc","rdw","neutrofili","linfociti","monociti","eosinofili","basofili"],
     glicemia:["glicemia","emoglobina glicata"],
     tiroide:["tsh","ft3","ft4","tireoglobulina"],
-    colesterolo:["colesterolo totale","hdl","ldl","trigliceridi"],
+    colesterolo:["colesterolo totale","colesterolo hdl","colesterolo ldl","hdl","ldl","trigliceridi"],
     fegato:["ast","alt","ggt","bilirubina","fosfatasi alcalina","albumina"],
     reni:["creatinina","azotemia","urea","egfr","acido urico","clearance"],
     ferro:["ferro","ferritina","transferrina"],
@@ -6656,7 +6696,7 @@
       var ecat=esCatSel();
       var vals=esameValori.filter(function(r){ return r && (r.n||r.v); }).map(function(r){ return {n:(r.n||"").trim(), v:(r.v||"").trim(), u:(r.u||"").trim()}; });
       if(!tipo && !data){ toast("Metti almeno il tipo o la data"); return; }
-      if(editEsameId){ storia.esami.forEach(function(x){ if(x.id===editEsameId){ x.data=data; x.tipo=tipo; x.esito=esito; x.file=file; x.cat=ecat; x.link=link; x.valori=vals; x.allegato=esameAllegato||""; } }); toast("Modifica salvata ✓"); }
+      if(editEsameId){ storia.esami.forEach(function(x){ if(x.id===editEsameId){ x.data=data; x.tipo=tipo; x.esito=esito; x.file=file; x.cat=ecat; x.link=link; x.valori=vals; x.allegato=esameAllegato||""; delete x.daControllare; } }); toast("Modifica salvata ✓"); }
       else { storia.esami.push({id:uid(), ts:Date.now(), data:data, tipo:tipo, esito:esito, file:file, cat:ecat, link:link, valori:vals, allegato:esameAllegato||""}); toast("Esame aggiunto ✓"); }
       saveStoria(); resetEsameForm(); renderStoriaEsami();
     };
@@ -6665,13 +6705,24 @@
       salvaReferto(f).then(function(rec){ esameAllegato=rec.id; mostraAllegatoForm();
         var g=refertoDaNome(f.name), tEl=document.getElementById("storiaEsameTipo"), dEl=document.getElementById("storiaEsameData");
         if(tEl && !tEl.value.trim() && g.tipo) tEl.value=g.tipo; if(dEl && !dEl.value && g.data) dEl.value=g.data;
-        toast("Referto caricato: ora tocca «Aggiungi esame»"); }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
+        toast("Referto caricato: ora tocca «Aggiungi esame»");
+        if(/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome)){ var box=document.getElementById("storiaOcrBox"); if(box){ box.hidden=false; box.innerHTML='<p class="fineprint" style="margin:0">Leggo i valori dentro il PDF…</p>'; }
+          valoriDaPdf(rec.buf).then(function(v){ ocrShowCandidates(v); }).catch(function(){ if(box) box.innerHTML='<p class="fineprint" style="margin:0">Non sono riuscito a leggere i valori del PDF (forse è una scansione, o manca internet). Puoi metterli a mano.</p>'; }); }
+        else if(/^image\//.test(rec.tipo)) ocrHandleFile(f);
+      }).catch(function(e){ toast((e&&e.message)||"Non riesco a caricare il file"); }); });
+    var lv=document.getElementById("storiaLeggiValori"); if(lv) lv.onclick=function(){
+      var da=(storia.esami||[]).filter(function(x){ return x.allegato && !repHaValori(x); }); if(!da.length){ toast("Nessun referto caricato senza valori"); return; }
+      toast("Leggo "+da.length+" referti…"); var letti=0, catena=Promise.resolve();
+      da.forEach(function(x){ catena=catena.then(function(){ return docGet(x.allegato).then(function(f){ if(!f||!f.buf||!(/pdf/i.test(f.tipo||"")||/\.pdf$/i.test(f.nome||""))) return; return valoriDaPdf(f.buf).then(function(v){ if(v.length){ x.valori=v; x.daControllare=true; letti++; } }); }).catch(function(){}); }); });
+      catena.then(function(){ if(letti){ saveStoria(); renderStoriaEsami(); } toast(letti?("Valori letti in "+letti+" referti: controllali con ✏️"):"Non ho trovato valori leggibili (forse sono scansioni)"); });
+    };
     zonaFile("storiaDropMolti","storiaDropMoltiFile",function(fs){
-      var fatti=0, falliti=[], catena=Promise.resolve();
+      var fatti=0, letti=0, falliti=[], catena=Promise.resolve(); toast("Carico e leggo i referti…");
       fs.forEach(function(f){ catena=catena.then(function(){ return salvaReferto(f).then(function(rec){ var g=refertoDaNome(f.name);
-        storia.esami.push({id:uid(), ts:Date.now()+fatti, data:g.data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}); fatti++; }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
+        var es={id:uid(), ts:Date.now()+fatti, data:g.data, tipo:g.tipo||f.name, esito:"", file:"", cat:"", link:"", valori:[], allegato:rec.id}; storia.esami.push(es); fatti++;
+        if(/pdf/i.test(rec.tipo)||/\.pdf$/i.test(rec.nome)) return valoriDaPdf(rec.buf).then(function(v){ if(v.length){ es.valori=v; es.daControllare=true; letti++; } }).catch(function(){}); }).catch(function(e){ falliti.push((e&&e.message)||f.name); }); }); });
       catena.then(function(){ if(fatti){ saveStoria(); renderStoriaEsami(); }
-        toast(fatti?(fatti===1?"1 referto caricato: completalo con ✏️":fatti+" referti caricati: completali con ✏️"):"Nessun referto caricato");
+        toast(fatti?((fatti===1?"1 referto caricato":fatti+" referti caricati")+(letti?" · valori letti in "+letti+": controllali con ✏️":": completali con ✏️")):"Nessun referto caricato");
         if(falliti.length) setTimeout(function(){ alert("Non caricati:\n"+falliti.join("\n")); },300); });
     });
     var dOpen=document.getElementById("storiaDropboxOpen"); if(dOpen) dOpen.onclick=function(){ if(storia.dropbox){ try{ window.open(storia.dropbox, "_blank"); }catch(e){} } else { var r=document.getElementById("storiaDropboxRow"); r.hidden=false; document.getElementById("storiaDropboxInput").value=storia.dropbox||""; try{ document.getElementById("storiaDropboxInput").focus(); }catch(e){} } };
