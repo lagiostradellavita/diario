@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Giostra della Vita</title>
+<meta name="description" content="Tutte le app della cooperativa La Giostra della Vita in un posto solo.">
+<meta name="theme-color" content="#FFC83D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La Giostra">
+<style>
+@font-face{font-family:'Andika';font-weight:400;font-display:swap;src:url(../numeri/fonts/Andika-400.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-weight:700;font-display:swap;src:url(../numeri/fonts/Andika-700.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(../numeri/fonts/Baloo2.woff2) format('woff2')}
+:root{--bg:#FFF8E6;--paper:#FFFFFF;--ink:#1E1838;--muted:#5C4A2E;--line:#EAD7A6;--sun:#FFC83D;--focus:#7A5CFF}
+@media (prefers-color-scheme:dark){:root{--bg:#15131C;--paper:#24212E;--ink:#FFF8EC;--muted:#D9C9A8;--line:#4A3E2C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Andika',system-ui,sans-serif;font-size:18px;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+header img{width:64px;height:auto;background:#fff;border-radius:16px;padding:6px}
+h1{font-family:'Baloo 2',system-ui,sans-serif;font-size:1.9rem;line-height:1.05;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:1rem}
+h2{font-family:'Baloo 2',system-ui,sans-serif;font-size:1.15rem;margin:26px 0 10px;color:var(--muted)}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+a.app{display:flex;align-items:center;gap:14px;padding:14px;background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);color:inherit;text-decoration:none;min-height:88px}
+a.app:hover{transform:translateY(-1px)}
+a.app:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+a.app:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+a.app img,a.app .ico{width:56px;height:56px;border-radius:14px;flex:none;object-fit:cover;background:#fff}
+a.app .ico{display:grid;place-items:center;background:var(--sun);color:#3A2600}
+a.app b{display:block;font-family:'Baloo 2',system-ui,sans-serif;font-size:1.2rem;line-height:1.1}
+a.app small{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+footer{margin-top:34px;color:var(--muted);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../numeri/logo-giostra.png" alt="">
+    <div><h1>La Giostra della Vita</h1><p>Tutte le app della cooperativa in un posto solo</p></div>
+  </header>
+
+  <div id="gruppi"></div>
+  <noscript><p>Per vedere le app serve JavaScript attivo.</p></noscript>
+
+  <footer>© La Giostra della Vita Società Cooperativa Sociale</footer>
+</div>
+<script>
+// LE APP DELLA COOPERATIVA. Per aggiungerne una nuova basta una riga qui sotto:
+// gruppo (il titolo sotto cui compare), nome, una frase, indirizzo e icona
+// (un'immagine, oppure lasciala vuota e compare l'icona gialla generica).
+// I gruppi si mostrano nell'ordine in cui compaiono la prima volta.
+const APP = [
+  { gruppo: "Per l'ufficio", nome: 'App Contabilità', frase: 'Movimenti, fatture, servizi e personale', url: 'https://app-contabilita.onrender.com/', icona: '' },
+  { gruppo: "Per l'ufficio", nome: 'APAYAYE Gestione', frase: 'Minori, presenze e rendicontazione del progetto', url: '../apayaye/gestione.html', icona: '../apayaye/apayaye-180.png' },
+  { gruppo: 'Per le famiglie e i ragazzi', nome: 'Leggo e Conto', frase: 'I giochi per imparare a leggere e a contare', url: '../numeri/', icona: '../numeri/icon-192.png' },
+  { gruppo: 'Per le famiglie e i ragazzi', nome: 'Esploratori APAYAYE', frase: 'Il gioco dei luoghi da scoprire', url: '../apayaye/', icona: '../apayaye/gioco-comic-180.png' },
+  { gruppo: 'Per le famiglie e i ragazzi', nome: 'Diario Salute', frase: 'Il diario personale della salute', url: '../', icona: '../icon-192.png' },
+];
+const GENERICA = '<span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2M16 11v7"/></svg></span>';
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const gruppi = [...new Set(APP.map(a => a.gruppo))];
+document.getElementById('gruppi').innerHTML = gruppi.map(g => '<h2>' + esc(g) + '</h2><div class="griglia">'
+  + APP.filter(a => a.gruppo === g).map(a => '<a class="app" href="' + esc(a.url) + '">'
+    + (a.icona ? '<img src="' + esc(a.icona) + '" alt="">' : GENERICA)
+    + '<span><b>' + esc(a.nome) + '</b><small>' + esc(a.frase) + '</small></span></a>').join('')
+  + '</div>').join('');
+</script>
+</body>
+</html>
