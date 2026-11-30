@@ -1627,7 +1627,7 @@
       <button type="button" class="fc-head" id="headStEsami"><span>🔗 Esami e referti</span><span class="fc-arrow">›</span></button>
       <div class="fc-body" id="bodyStEsami">
         <p class="fineprint" style="margin:0 0 8px">Carica qui i referti (PDF o foto): restano nell'app, li vedi solo tu e si aprono con un tocco, anche su un altro dispositivo con lo stesso account. Oppure tieni i collegamenti a Dropbox.</p>
-        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:6px">📥 <b>Trascina qui i referti</b> (uno, tanti o una cartella intera)<br>oppure <b>tocca per sceglierli</b>.<br><span style="font-size:13px">L'app li collega agli esami che hai già, prende data e categoria, legge i valori e prepara il report.</span></div>
+        <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin-bottom:6px">📥 <b>Trascina qui i referti</b> (uno, tanti o una cartella intera)<br>oppure <b>tocca per sceglierli</b>.<br><span style="font-size:13px">Dal telefono puoi sceglierli anche da Google Drive, iCloud o Dropbox. L'app li collega agli esami che hai già, prende data e categoria, legge i valori e prepara il report.</span></div>
         <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer (anche quella di Dropbox o Google Drive)</button>
         <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
         <div class="panel-actions" style="margin:4px 0 8px;flex-wrap:wrap;gap:8px">
@@ -6414,7 +6414,11 @@
   var gToken=null;
   function daDrive(){ if(!GOOGLE_CLIENT_ID||!GOOGLE_API_KEY){ prendiChiavi().then(daDriveOra); return; } daDriveOra(); }
   function daDriveOra(){
-    if(!GOOGLE_CLIENT_ID||!GOOGLE_API_KEY){ alert("Il collegamento con Google Drive non è ancora attivo: l'amministratore deve impostare le chiavi di Google. Intanto puoi scaricare i referti sul computer e trascinarli qui."); return; }
+    if(!GOOGLE_CLIENT_ID||!GOOGLE_API_KEY){
+      // senza il collegamento diretto si passa dalla finestra dei file del dispositivo, che sul telefono mostra anche Google Drive
+      var tel=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent||"");
+      alert(tel?"Nella finestra che si apre scegli «Drive» (su iPhone: «Sfoglia» → «Drive»; serve l'app Google Drive installata), poi seleziona i referti.":"Se sul computer hai «Google Drive per desktop», nella finestra che si apre vai sull'unità «Google Drive» e seleziona i referti. Altrimenti scaricali da drive.google.com e trascinali qui.");
+      var inp=document.getElementById("storiaDropMoltiFile"); if(inp) inp.click(); return; }
     Promise.all([ window.google&&window.google.accounts?Promise.resolve():caricaScript("https://accounts.google.com/gsi/client"),
                   window.gapi?Promise.resolve():caricaScript("https://apis.google.com/js/api.js") ]).then(function(){
       return new Promise(function(res){ window.gapi.load("picker",{callback:res}); });
