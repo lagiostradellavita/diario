@@ -1151,7 +1151,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-12-01 20:33';
+const APP_VERSIONE = '2026-12-01 20:39';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2580,11 +2580,11 @@ const GAMES = {
   vocabolario_m: { cat: 'let', media: true, name: 'Il Vocabolario di Vera', desc: 'Parole difficili e ricercate: impara il significato',
     types: [['significato', 'Che cosa vuol dire?'], ['parola', 'Trova la parola'], ['frase', 'Completa la frase']],
     diffs: ['Ricercate', 'Difficili', 'Da esperti'] },
-  scienzine: { cat: 'sci', name: 'Le Scienze di Nico', desc: 'Animali, piante, corpo umano, acqua e cielo',
-    types: [['animali', 'Gli animali'], ['piante', 'Le piante'], ['corpo', 'Il corpo e i sensi'], ['materia', 'Acqua, ghiaccio e vapore'], ['cielo', 'Sole, luna e stagioni']],
+  scienzine: { cat: 'sci', name: 'Le Scienze di Nico', desc: 'Viventi, animali, piante, corpo, materiali, acqua e cielo',
+    types: [['viventi', 'Viventi e non viventi'], ['animali', 'Gli animali'], ['piante', 'Le piante'], ['corpo', 'Il corpo e i sensi'], ['materia', 'Acqua, ghiaccio e vapore'], ['cielo', 'Sole, luna e stagioni']],
     diffs: ['Facile', 'Medio', 'Difficile'] },
-  scienze: { cat: 'sci', media: true, name: 'Le Scienze di Lia', desc: 'Metodo scientifico, grandezze, materia, calore e temperatura',
-    types: [['metodo', 'Il metodo scientifico'], ['grandezze', 'Massa, peso, volume e densità'], ['materia', 'La materia e i suoi stati'], ['calore', 'Calore e temperatura']],
+  scienze: { cat: 'sci', media: true, name: 'Le Scienze di Lia', desc: 'Metodo scientifico, grandezze, materia, calore, la cellula e i viventi',
+    types: [['metodo', 'Il metodo scientifico'], ['grandezze', 'Massa, peso, volume e densità'], ['materia', 'La materia e i suoi stati'], ['calore', 'Calore e temperatura'], ['viventi', 'La cellula e i viventi']],
     diffs: ['Le basi', 'Medio', 'Con i calcoli'] },
 };
 // IL PROGRAMMA DI PRIMA MEDIA, mese per mese (da quando a quando si fa in classe, di solito).
@@ -2594,7 +2594,7 @@ const PROGRAMMA = {
   ortografia: [9, 10], grammatica: [10, 1], verbi: [1, 4],
   insiemi: [9, 9], numeri: [9, 11], potenze: [11, 12], divisibilita: [12, 1], grafici: [1, 2], frazioni: [2, 5],
   misure: [9, 10], geometria: [10, 11], angoli: [11, 1], figure: [1, 4],
-  scienze: [9, 1], 'scienze:metodo': [9, 9], 'scienze:grandezze': [10, 10], 'scienze:materia': [11, 11], 'scienze:calore': [12, 1],
+  scienze: [9, 5], 'scienze:metodo': [9, 9], 'scienze:grandezze': [10, 10], 'scienze:materia': [11, 11], 'scienze:calore': [12, 1], 'scienze:viventi': [2, 5],
 };
 const MESI_NOMI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const meseScuola = m => (m - 9 + 12) % 12;     // settembre = 0
@@ -4646,6 +4646,17 @@ const SCIENZE_P = {
     [2, 'Che cosa fanno i serpenti quando la pelle diventa stretta?', 'Fanno la muta: cambiano pelle', ['Si gonfiano', 'Vanno in letargo', 'Perdono le squame per sempre'], 'Il serpente cresce e la vecchia pelle si stacca tutta intera: si chiama muta.'],
     [2, 'Gli animali con la colonna vertebrale si chiamano:', 'Vertebrati', ['Invertebrati', 'Insetti', 'Molluschi'], 'Vertebrati vuol dire che hanno le vertebre, cioè la colonna vertebrale, come pesci, uccelli e mammiferi.'],
     [2, 'Quale di questi animali è un invertebrato?', 'La lumaca', ['Il cane', 'La rana', 'L\'aquila'], 'La lumaca non ha ossa né colonna vertebrale: è un invertebrato.'],
+    [0, 'Come si chiama la casa delle api?', 'Alveare', ['Tana', 'Nido', 'Stalla'], 'Le api vivono nell\'alveare, dove fanno il miele nelle cellette di cera.'],
+    [0, 'Il cane è un animale:', 'Domestico', ['Selvatico', 'Marino', 'Che vola'], 'Il cane vive con l\'uomo da migliaia di anni: è un animale domestico.'],
+    [0, 'Quale animale ha il guscio sulla schiena?', 'La tartaruga', ['Il gatto', 'La mucca', 'Il pappagallo'], 'La tartaruga ha un guscio duro che la protegge e dentro cui si ritira.'],
+    [0, 'Il lupo è un animale:', 'Selvatico', ['Domestico', 'Di peluche', 'Marino'], 'Il lupo vive libero nei boschi, lontano dall\'uomo: è selvatico.'],
+    [1, 'Quali animali hanno il corpo coperto di squame?', 'I pesci e i rettili', ['Gli uccelli', 'I cani', 'Le api'], 'Le squame sono piccole placche che coprono pesci, serpenti e lucertole.'],
+    [1, 'I piccoli dei mammiferi si nutrono:', 'Con il latte della mamma', ['Con il miele', 'Con i sassolini', 'Solo con l\'acqua'], 'Mammifero vuol dire proprio che la mamma allatta i piccoli.'],
+    [1, 'Come si muove il serpente?', 'Striscia', ['Vola', 'Salta su due zampe', 'Corre su quattro zampe'], 'Il serpente non ha zampe: si muove strisciando con il corpo.'],
+    [1, 'Quale animale ha la proboscide?', 'L\'elefante', ['La giraffa', 'Il leone', 'Il cavallo'], 'La proboscide è il naso lunghissimo dell\'elefante, che usa anche per bere e prendere le cose.'],
+    [2, 'Come si chiamano gli animali che mangiano insetti?', 'Insettivori', ['Erbivori', 'Frugivori', 'Granivori'], 'Insettivoro vuol dire che mangia insetti, come la rondine e il riccio.'],
+    [2, 'Perché il gufo caccia di notte?', 'Vede bene al buio e ha un udito finissimo', ['Perché ha paura del sole', 'Perché di giorno dorme a scuola', 'Perché non ha le ali'], 'Il gufo è un animale notturno: occhi grandi e orecchie fini lo aiutano a cacciare al buio.'],
+    [2, 'Quale di questi animali è un anfibio?', 'La rana', ['Il gatto', 'Il passero', 'La trota'], 'Anfibio vuol dire che vive sia in acqua sia sulla terra, come la rana.'],
   ],
   piante: [
     [0, 'Di che cosa ha bisogno una pianta per crescere?', 'Acqua, luce e terra', ['Solo buio', 'Solo sassi', 'Latte e biscotti'], 'La pianta vive con acqua, luce del sole, aria e terra.'],
@@ -4664,6 +4675,14 @@ const SCIENZE_P = {
     [1, 'Quale parte della pianta fa il cibo con la luce del sole?', 'La foglia', ['La radice', 'Il fiore', 'Il seme'], 'Nelle foglie la pianta usa la luce del sole per fabbricarsi il nutrimento.'],
     [2, 'Come si chiama il seme della quercia?', 'Ghianda', ['Nocciolo', 'Pigna', 'Chicco'], 'La ghianda è il frutto con dentro il seme della quercia.'],
     [2, 'Perché le piante in casa si mettono vicino alla finestra?', 'Perché hanno bisogno di luce', ['Per prendere il vento', 'Per vedere fuori', 'Per stare al fresco'], 'Senza luce le foglie non possono fare il cibo per la pianta.'],
+    [0, 'Quale parte della pianta tiene su i fiori e le foglie?', 'Il fusto', ['La radice', 'Il seme', 'Il frutto'], 'Il fusto è come una colonna che sostiene la pianta e porta in su l\'acqua.'],
+    [0, 'Di che cosa è fatto il quaderno?', 'Di carta, che viene dagli alberi', ['Di plastica del mare', 'Di sassi', 'Di vetro'], 'La carta si fa con il legno degli alberi: per questo è giusto non sprecarla.'],
+    [1, 'Come si chiama il momento in cui il seme comincia a crescere?', 'Germinazione', ['Fioritura', 'Letargo', 'Muta'], 'Nella germinazione dal seme escono la radichetta e il germoglio.'],
+    [1, 'In quale stagione molte piante fanno i fiori?', 'In primavera', ['In inverno', 'Mai', 'Solo di notte'], 'In primavera tornano il caldo e la luce, e le piante fioriscono.'],
+    [1, 'Quale di questi è un ortaggio?', 'L\'insalata', ['La rosa', 'La quercia', 'Il pino'], 'L\'insalata si coltiva nell\'orto e se ne mangiano le foglie.'],
+    [2, 'Che cosa prendono le radici dalla terra?', 'Acqua e sali minerali', ['Luce', 'Ossigeno dal cielo', 'Rumori'], 'Le radici succhiano dalla terra l\'acqua con i sali che servono alla pianta.'],
+    [2, 'Perché i semi del soffione volano lontano?', 'Per far nascere nuove piante in altri posti', ['Per giocare', 'Perché sono stanchi', 'Per tornare indietro'], 'Il vento porta lontano i semi, così la pianta si diffonde.'],
+    [2, 'Quale di questi alberi perde le foglie in inverno?', 'Il melo', ['Il pino', 'L\'abete', 'Il cipresso'], 'Il melo è una pianta a foglie caduche; pino, abete e cipresso sono sempreverdi.'],
   ],
   corpo: [
     [0, 'Con che cosa sentiamo i suoni?', 'Con le orecchie', ['Con il naso', 'Con gli occhi', 'Con le mani'], 'Le orecchie ci fanno sentire i suoni: è il senso dell\'udito.'],
@@ -4682,6 +4701,15 @@ const SCIENZE_P = {
     [1, 'Che cosa protegge il cervello?', 'Il cranio', ['Il cuore', 'Le costole', 'La pelle delle mani'], 'Il cranio è una scatola di ossa che protegge il cervello.'],
     [2, 'Che cosa portano i vasi sanguigni?', 'Il sangue in tutto il corpo', ['L\'aria nei polmoni', 'Il cibo nello stomaco', 'I suoni alle orecchie'], 'Arterie e vene sono tubicini che portano il sangue dal cuore a tutto il corpo e ritorno.'],
     [2, 'Che cosa ci serve per crescere sani?', 'Mangiare vario, dormire e muoversi', ['Mangiare solo dolci', 'Dormire pochissimo', 'Stare sempre seduti'], 'Il corpo ha bisogno di cibi diversi, di riposo e di movimento.'],
+    [0, 'Con che cosa vediamo?', 'Con gli occhi', ['Con le orecchie', 'Con la lingua', 'Con il naso'], 'Gli occhi ci fanno vedere colori e forme: è il senso della vista.'],
+    [0, 'Prima di mangiare è bene:', 'Lavarsi le mani', ['Correre', 'Dormire', 'Togliersi le scarpe'], 'Sulle mani ci sono germi invisibili: lavandole non li mangiamo.'],
+    [0, 'Perché dobbiamo bere acqua?', 'Perché il nostro corpo ne ha bisogno', ['Per diventare blu', 'Non serve', 'Solo per lavarci'], 'Il nostro corpo è fatto in gran parte di acqua, e la perde sudando e respirando.'],
+    [1, 'Che cosa ci dà la frutta e la verdura?', 'Vitamine che ci tengono in salute', ['Solo zucchero', 'Niente', 'Febbre'], 'Frutta e verdura hanno vitamine e fibre che aiutano il corpo a funzionare bene.'],
+    [1, 'Il cuore batte più veloce quando:', 'Corriamo', ['Dormiamo', 'Stiamo seduti', 'Leggiamo piano'], 'Quando ci muoviamo i muscoli hanno bisogno di più sangue, e il cuore accelera.'],
+    [1, 'Come si chiamano i denti che cadono da bambini?', 'Denti da latte', ['Denti del giudizio', 'Denti di ferro', 'Denti finti'], 'I denti da latte cadono e al loro posto crescono i denti definitivi.'],
+    [2, 'Che cosa succede ai polmoni quando inspiriamo?', 'Si riempiono d\'aria', ['Si svuotano', 'Si fermano', 'Diventano duri'], 'Inspirando l\'aria entra nei polmoni; espirando esce.'],
+    [2, 'Quale cibo ci dà più energia per giocare?', 'La pasta e il pane', ['Le patatine sempre', 'Le caramelle', 'L\'acqua frizzante'], 'Pasta e pane hanno carboidrati, che il corpo trasforma in energia.'],
+    [2, 'Quante ore dovrebbe dormire un bambino?', 'Circa 10 ore', ['2 ore', '24 ore', 'Non serve dormire'], 'Un bambino ha bisogno di dormire circa 10 ore per crescere e stare attento.'],
   ],
   materia: [
     [0, 'Che cosa succede al ghiaccio al caldo?', 'Si scioglie e diventa acqua', ['Diventa più duro', 'Diventa sasso', 'Non cambia mai'], 'Al caldo il ghiaccio, che è acqua solida, fonde e diventa liquido.'],
@@ -4699,6 +4727,15 @@ const SCIENZE_P = {
     [1, 'Quale di questi è un materiale naturale?', 'Il legno', ['La plastica', 'Il vetro', 'Il nylon'], 'Il legno viene dagli alberi, così com\'è in natura; plastica e nylon li fabbrica l\'uomo.'],
     [2, 'Perché d\'inverno si appannano i vetri?', 'Il vapore dell\'aria calda tocca il vetro freddo e diventa goccioline', ['Perché il vetro suda', 'Perché entra la neve', 'Perché il vetro si scioglie'], 'L\'aria calda della stanza ha vapore: sul vetro freddo si raffredda e torna acqua.'],
     [2, 'In quale bidone va la buccia della banana?', 'Nell\'organico (l\'umido)', ['Nella plastica', 'Nella carta', 'Nel vetro'], 'Gli avanzi di cibo vanno nell\'umido: diventano terriccio per le piante.'],
+    [0, 'Quale di questi è un solido?', 'Il sasso', ['L\'acqua', 'L\'aria', 'Il vapore'], 'Il sasso ha una forma sua che non cambia.'],
+    [0, 'Quale di questi è un liquido?', 'Il latte', ['Il legno', 'Il ferro', 'La sabbia'], 'Il latte scorre e prende la forma del bicchiere.'],
+    [0, 'L\'aria che respiriamo è:', 'Un gas', ['Un solido', 'Un liquido', 'Non esiste'], 'L\'aria non si vede ma c\'è: la senti quando soffia il vento.'],
+    [1, 'Quale materiale è elastico?', 'La gomma', ['Il vetro', 'La pietra', 'Il gesso'], 'Un materiale elastico si allunga e poi torna come prima, come un elastico di gomma.'],
+    [1, 'Quale materiale è fragile?', 'Il vetro', ['La gomma', 'La lana', 'La plastica morbida'], 'Fragile vuol dire che si rompe facilmente se cade.'],
+    [1, 'Che cosa serve perché una cosa bruci?', 'Ossigeno, cioè aria', ['Acqua', 'Ghiaccio', 'Sabbia'], 'Il fuoco ha bisogno dell\'ossigeno dell\'aria: per spegnerlo si copre.'],
+    [2, 'Se metti un cucchiaio di sabbia nell\'acqua, la sabbia:', 'Va sul fondo', ['Si scioglie', 'Vola via', 'Diventa sale'], 'La sabbia non si scioglie ed è più pesante dell\'acqua: cade sul fondo.'],
+    [2, 'Quale di questi oggetti è attratto dalla calamita?', 'Un chiodo', ['Una matita di legno', 'Una gomma', 'Un foglio'], 'Il chiodo è di ferro, e la calamita attira il ferro.'],
+    [2, 'Che cosa vuol dire riciclare?', 'Usare di nuovo i materiali per fare cose nuove', ['Buttare tutto insieme', 'Bruciare i rifiuti', 'Nascondere i rifiuti'], 'Riciclando carta, vetro e plastica si risparmiano materiali e si inquina meno.'],
   ],
   cielo: [
     [0, 'Che cosa ci dà luce e calore durante il giorno?', 'Il sole', ['La luna', 'Le nuvole', 'Il vento'], 'Il sole è una stella vicina che ci scalda e ci illumina.'],
@@ -4717,6 +4754,30 @@ const SCIENZE_P = {
     [2, 'Il Sole è:', 'Una stella', ['Un pianeta', 'Una luna', 'Una nuvola di fuoco'], 'Il Sole è una stella come quelle che vediamo di notte, solo molto più vicina.'],
     [2, 'Su quale pianeta viviamo?', 'La Terra', ['Marte', 'Giove', 'Saturno'], 'Viviamo sulla Terra, il terzo pianeta dal Sole.'],
     [2, 'Che cosa sono i lampi e i tuoni?', 'Scariche elettriche del temporale e il loro rumore', ['Stelle che cadono', 'Il sole che si arrabbia', 'Il vento che fischia'], 'Il lampo è una grande scintilla elettrica; il tuono è il rumore che fa. Si vede prima il lampo perché la luce è più veloce del suono.'],
+    [0, 'Come si chiama il momento in cui il sole sorge?', 'Alba', ['Tramonto', 'Mezzanotte', 'Pomeriggio'], 'All\'alba il sole sale all\'orizzonte e comincia il giorno.'],
+    [0, 'Come si chiama il momento in cui il sole scende e va giù?', 'Tramonto', ['Alba', 'Mattina', 'Mezzogiorno'], 'Al tramonto il sole scompare all\'orizzonte e arriva la sera.'],
+    [1, 'Quale strumento indica da dove soffia il vento?', 'La banderuola', ['Il termometro', 'L\'orologio', 'La bilancia'], 'La banderuola gira e si mette nella direzione del vento.'],
+    [1, 'Come si chiama la pioggia leggerissima a goccioline?', 'Pioggerella', ['Grandine', 'Neve', 'Uragano'], 'La pioggerella è fatta di gocce piccolissime che cadono piano.'],
+    [1, 'Che cosa sono i chicchi di ghiaccio che cadono durante un temporale?', 'Grandine', ['Neve', 'Rugiada', 'Nebbia'], 'La grandine è acqua che gela dentro le nuvole e cade a palline di ghiaccio.'],
+    [2, 'Che cos\'è la nebbia?', 'Una nuvola molto bassa, vicino a terra', ['Fumo di un camino', 'Neve sciolta', 'Polvere del deserto'], 'La nebbia è fatta di goccioline d\'acqua sospese nell\'aria vicino al suolo.'],
+    [2, 'Le goccioline sull\'erba al mattino si chiamano:', 'Rugiada', ['Brina', 'Grandine', 'Pioggia'], 'Di notte l\'aria si raffredda e il vapore diventa goccioline sull\'erba: è la rugiada.'],
+    [2, 'Quanto tempo impiega la Terra a girare su se stessa?', 'Un giorno', ['Un anno', 'Un mese', 'Un\'ora'], 'Girando su se stessa in un giorno, la Terra fa il dì e la notte.'],
+  ],
+  viventi: [
+    [0, 'Quale di questi è un essere vivente?', 'Un albero', ['Un sasso', 'Una sedia', 'Una nuvola'], 'L\'albero nasce, cresce, si nutre e muore: è vivo.'],
+    [0, 'Quale di questi NON è un essere vivente?', 'Un sasso', ['Un gatto', 'Un fiore', 'Un bambino'], 'Il sasso non nasce, non si nutre e non cresce: non è vivo.'],
+    [0, 'Che cosa fanno tutti gli esseri viventi?', 'Nascono, crescono, si nutrono e muoiono', ['Parlano e scrivono', 'Volano', 'Stanno sempre fermi'], 'Queste sono le cose che accomunano piante, animali e persone.'],
+    [0, 'La bicicletta è un essere vivente?', 'No, è un oggetto', ['Sì, perché si muove', 'Sì, perché ha le ruote', 'Solo quando è nuova'], 'La bicicletta si muove solo se qualcuno pedala: non nasce, non mangia e non cresce.'],
+    [0, 'Una pianta è un essere vivente?', 'Sì', ['No, perché sta ferma', 'Solo quando fiorisce', 'No, perché non parla'], 'La pianta nasce dal seme, cresce, si nutre e muore: è viva anche se non si sposta.'],
+    [1, 'Il fuoco si muove e cresce: è un essere vivente?', 'No', ['Sì', 'Solo di notte', 'Solo se è grande'], 'Il fuoco non nasce da un altro fuoco come un figlio, non si nutre come un vivente e non fa figli: non è vivo.'],
+    [1, 'L\'ambiente in cui vive un animale si chiama:', 'Habitat', ['Cuccia', 'Letargo', 'Nido'], 'Habitat è il posto dove un animale trova cibo, riparo e il clima adatto.'],
+    [1, 'Quale animale vive nel deserto?', 'Il cammello', ['Il pinguino', 'La balena', 'La trota'], 'Il cammello sopporta il caldo e beve poco: è fatto per il deserto.'],
+    [1, 'Quale animale vive nel bosco?', 'Lo scoiattolo', ['Il delfino', 'Il cammello', 'L\'orso polare'], 'Lo scoiattolo vive sugli alberi del bosco e mangia noci e ghiande.'],
+    [1, 'Il ciclo della vita di un essere vivente è:', 'Nasce, cresce, si riproduce e muore', ['Mangia, dorme e gioca', 'Nasce e resta sempre uguale', 'Muore e poi nasce'], 'Tutti i viventi passano da queste fasi, e facendo figli la vita continua.'],
+    [2, 'Che cosa vuol dire che un vivente si riproduce?', 'Che fa nascere altri esseri come lui', ['Che si muove', 'Che dorme', 'Che cambia colore'], 'Riprodursi vuol dire fare figli, uova o semi da cui nasce un nuovo vivente.'],
+    [2, 'In una catena alimentare, che cosa viene prima?', 'La pianta', ['Il leone', 'L\'aquila', 'Il lupo'], 'La pianta fa il cibo da sola con il sole; poi l\'erbivoro mangia la pianta e il carnivoro l\'erbivoro.'],
+    [2, 'Erba → coniglio → volpe: chi mangia il coniglio?', 'La volpe', ['L\'erba', 'Nessuno', 'Il sole'], 'Nella catena ognuno mangia quello che viene prima: la volpe mangia il coniglio.'],
+    [2, 'I funghi sono:', 'Esseri viventi', ['Sassi', 'Oggetti fatti dall\'uomo', 'Pezzi di nuvola'], 'I funghi nascono, crescono e si nutrono: sono vivi, anche se non sono né piante né animali.'],
   ],
 };
 function scPDomanda(type, d) {
@@ -4739,6 +4800,13 @@ const SCIENZE = {
     [1, 'Perché un esperimento deve poter essere ripetuto da altri?', 'Per controllare che il risultato sia sempre lo stesso', ['Per farlo durare di più', 'Per cambiare il risultato', 'Non serve ripeterlo']],
     [2, 'In un esperimento si cambia una cosa sola alla volta. Come si chiama ciò che si cambia?', 'La variabile', ['La costante', 'La conclusione', 'Il campione']],
     [2, 'Una misura che si ottiene da un calcolo con altre misure (per esempio la densità) è una misura:', 'Indiretta', ['Diretta', 'Sbagliata', 'Fondamentale']],
+    [1, 'Che cosa è un campione in un esperimento?', 'Una parte scelta per rappresentare il tutto', ['Il vincitore della gara', 'Lo strumento di misura', 'La conclusione'], 'Non potendo misurare tutto, si studia una parte che rappresenti il resto.'],
+    [1, 'Perché in un esperimento si ripete la misura più volte?', 'Per ridurre gli errori e fare la media', ['Per perdere tempo', 'Per cambiare il risultato', 'Perché lo strumento è rotto'], 'Ripetendo e facendo la media, gli errori casuali si compensano.'],
+    [1, 'Un grafico cartesiano serve a:', 'Mostrare come cambia una grandezza rispetto a un\'altra', ['Disegnare paesaggi', 'Scrivere le conclusioni', 'Misurare la massa'], 'Sugli assi si mettono due grandezze, e la linea mostra come sono legate.'],
+    [2, 'Il gruppo di controllo in un esperimento è:', 'Quello in cui non si cambia la variabile, per confronto', ['Quello che vince', 'Quello con più persone', 'Quello che controlla gli strumenti'], 'Confrontando con il gruppo di controllo si vede l\'effetto vero della variabile.'],
+    [2, 'Che cos\'è l\'errore di misura?', 'La differenza fra il valore misurato e quello vero', ['Uno sbaglio di calcolo', 'Una misura vietata', 'Il nome dello strumento'], 'Ogni misura ha un margine di incertezza, dovuto allo strumento e a chi misura.'],
+    [2, 'La sensibilità di uno strumento è:', 'La più piccola quantità che può misurare', ['Quanto è delicato da toccare', 'Il valore più grande che misura', 'Quanto costa'], 'Un righello con i millimetri ha sensibilità 1 mm.'],
+    [2, 'La portata di uno strumento è:', 'Il valore più grande che può misurare', ['Il valore più piccolo', 'Il suo peso', 'Quanto dura'], 'Una bilancia da cucina con portata 5 kg non può pesare 10 kg.'],
   ],
   grandezze: [
     [0, 'La massa è:', 'La quantità di materia di un corpo', ['La forza con cui la Terra attira un corpo', 'Lo spazio occupato da un corpo', 'Quanto è caldo un corpo']],
@@ -4757,6 +4825,12 @@ const SCIENZE = {
     [1, 'Un corpo galleggia nell\'acqua se la sua densità è:', "Minore di quella dell'acqua", ["Maggiore di quella dell'acqua", "Uguale a zero", 'Uguale al suo peso']],
     [2, 'Per misurare il volume di un sasso si usa un cilindro con acqua. È una misura:', 'Indiretta, per differenza', ['Diretta', 'Impossibile', 'Fatta con la bilancia']],
     [2, "La densità dell'acqua è circa:", '1 g/cm³', ['10 g/cm³', '0,1 g/cm³', '100 g/cm³']],
+    [1, 'Quante grandezze fondamentali ha il Sistema Internazionale?', 'Sette', ['Tre', 'Dieci', 'Cinque'], 'Lunghezza, massa, tempo, temperatura, corrente, quantità di sostanza e intensità luminosa.'],
+    [1, 'Nel Sistema Internazionale il tempo si misura in:', 'Secondi', ['Minuti', 'Ore', 'Giorni'], 'L\'unità del tempo è il secondo; minuti e ore sono suoi multipli.'],
+    [2, '1 m³ è uguale a:', '1000 litri', ['100 litri', '10 litri', '1 litro'], 'Un metro cubo è 1000 dm³, e ogni dm³ è un litro.'],
+    [2, 'Un corpo di massa 60 kg sulla Terra pesa circa:', '600 N', ['60 N', '6 N', '6000 N'], 'Sulla Terra il peso in newton è circa la massa per 10: 60 × 10 = 600 N.'],
+    [2, 'Il ferro affonda nell\'acqua perché:', 'È più denso dell\'acqua', ['È più leggero dell\'acqua', 'È freddo', 'È magnetico'], 'La densità del ferro (circa 7,8 g/cm³) è molto più grande di quella dell\'acqua.'],
+    [2, 'Come mai una nave di ferro galleggia?', 'Perché è vuota dentro: in media è meno densa dell\'acqua', ['Perché il ferro galleggia sempre', 'Perché il mare è salato e basta', 'Perché è dipinta'], 'Con l\'aria che contiene, la nave intera ha una densità media minore dell\'acqua.'],
   ],
   materia: [
     [0, 'La materia è:', 'Tutto ciò che ha una massa e occupa uno spazio', ['Solo ciò che si può toccare', 'Solo i corpi solidi', 'Solo ciò che è vivo']],
@@ -4775,6 +4849,14 @@ const SCIENZE = {
     [2, 'Come si separa la sabbia dall\'acqua?', 'Con la filtrazione', ["Con l'evaporazione", 'Con la calamita', 'Non si può']],
     [2, 'Come si recupera il sale sciolto nell\'acqua?', "Con l'evaporazione", ['Con la filtrazione', 'Con la calamita', 'Con la decantazione']],
     [2, 'Come si separa la limatura di ferro dalla sabbia?', 'Con una calamita', ['Con la filtrazione', "Con l'evaporazione", 'Con il setaccio']],
+    [1, 'Le particelle più piccole di un elemento si chiamano:', 'Atomi', ['Cellule', 'Molecole di acqua', 'Granelli'], 'Tutta la materia è fatta di atomi, piccolissimi e invisibili.'],
+    [1, 'Due o più atomi legati insieme formano:', 'Una molecola', ['Una cellula', 'Un miscuglio', 'Un tessuto'], 'Per esempio due atomi di idrogeno e uno di ossigeno formano una molecola d\'acqua.'],
+    [1, 'La formula dell\'acqua è:', 'H₂O', ['CO₂', 'O₂', 'NaCl'], 'Una molecola d\'acqua ha due atomi di idrogeno (H) e uno di ossigeno (O).'],
+    [1, 'In una soluzione di acqua e zucchero, lo zucchero è:', 'Il soluto', ['Il solvente', 'Il filtro', 'Il precipitato'], 'Il soluto è ciò che si scioglie; il solvente (l\'acqua) è ciò in cui si scioglie.'],
+    [2, 'Una soluzione si dice satura quando:', 'Non riesce più a sciogliere altro soluto', ['È molto calda', 'È appena fatta', 'È trasparente'], 'Oltre un certo limite il soluto non si scioglie più e si deposita sul fondo.'],
+    [2, 'Con la decantazione si separano:', 'Un solido più pesante che si deposita da un liquido', ['Due gas', 'Il sale sciolto dall\'acqua', 'Il ferro dal legno'], 'Si lascia riposare: il solido va sul fondo e si versa via il liquido.'],
+    [2, 'Con la distillazione si può separare:', 'L\'acqua pura dall\'acqua salata', ['La sabbia dai sassi', 'Il ferro dalla sabbia', 'L\'olio dall\'aceto con un setaccio'], 'Si fa bollire l\'acqua, il vapore si raffredda in un tubo e si raccoglie pura.'],
+    [2, 'Una sostanza pura è:', 'Fatta di un solo tipo di sostanza, come l\'acqua distillata', ['Un insieme di sostanze diverse', 'Sempre un solido', 'Sempre un metallo'], 'Una sostanza pura ha sempre la stessa composizione e le stesse proprietà.'],
   ],
   calore: [
     [0, 'Con quale strumento si misura la temperatura?', 'Il termometro', ['Il dinamometro', 'Il barometro', 'Il cronometro']],
@@ -4801,6 +4883,30 @@ const SCIENZE = {
     [2, "L'aria calda di un termosifone sale e scalda la stanza per:", 'Convezione', ['Conduzione', 'Irraggiamento', 'Sublimazione']],
     [2, "Perché il ghiaccio galleggia sull'acqua?", "Perché quando gela l'acqua aumenta di volume e diventa meno densa", ['Perché è più pesante', "Perché è più freddo dell'acqua", 'Perché contiene aria colorata']],
     [2, 'Si mescolano acqua a 80 °C e acqua a 20 °C. La temperatura finale sarà:', 'Fra 20 °C e 80 °C', ['100 °C', 'Più di 80 °C', 'Meno di 20 °C']],
+    [2, 'A quale temperatura in kelvin corrisponde lo zero assoluto?', '0 K', ['273 K', '100 K', '−273 K'], 'Lo zero assoluto (−273 °C) è la temperatura più bassa possibile: 0 K.'],
+    [2, 'Perché i binari dei treni hanno piccoli spazi fra un pezzo e l\'altro?', 'Per la dilatazione: d\'estate il metallo si allunga', ['Per far passare la pioggia', 'Per risparmiare ferro', 'Per fare rumore'], 'Col caldo il ferro si dilata: senza spazio i binari si deformerebbero.'],
+    [2, 'Il thermos tiene calde le bevande perché:', 'Limita conduzione, convezione e irraggiamento', ['Produce calore', 'È colorato', 'È pesante'], 'Le pareti con il vuoto e l\'interno a specchio ostacolano i tre modi in cui il calore si propaga.'],
+    [2, 'La temperatura di ebollizione dell\'acqua in alta montagna è:', 'Più bassa di 100 °C', ['Più alta di 100 °C', 'Sempre 100 °C', 'Uguale a 0 °C'], 'In montagna la pressione dell\'aria è minore, e l\'acqua bolle prima di arrivare a 100 °C.'],
+  ],
+  viventi: [
+    [0, 'Qual è la più piccola unità vivente?', 'La cellula', ['L\'atomo', 'Il tessuto', 'L\'organo'], 'Ogni essere vivente è fatto di cellule: è la parte più piccola che è ancora viva.'],
+    [0, 'Chi osservò per primo le cellule al microscopio?', 'Robert Hooke', ['Galileo Galilei', 'Albert Einstein', 'Isaac Newton'], 'Nel 1665 Hooke guardò il sughero al microscopio e chiamò «cellule» le piccole cavità che vide.'],
+    [0, 'Con quale strumento si osservano le cellule?', 'Il microscopio', ['Il telescopio', 'Il dinamometro', 'Il termometro'], 'Le cellule sono troppo piccole per l\'occhio: il microscopio le ingrandisce.'],
+    [0, 'Gli organismi fatti di una sola cellula si chiamano:', 'Unicellulari', ['Pluricellulari', 'Vertebrati', 'Invertebrati'], 'Unicellulare vuol dire «di una sola cellula», come i batteri.'],
+    [0, 'Quale struttura contiene il DNA nella cellula eucariote?', 'Il nucleo', ['La membrana', 'Il citoplasma', 'La parete cellulare'], 'Il nucleo custodisce il DNA, le istruzioni della cellula.'],
+    [0, 'Chi diede ai viventi il nome scientifico con due parole (es. Homo sapiens)?', 'Linneo', ['Darwin', 'Mendel', 'Pasteur'], 'Carlo Linneo inventò la nomenclatura binomia: il genere e la specie.'],
+    [1, 'Quale struttura hanno le cellule vegetali e non quelle animali?', 'La parete cellulare e i cloroplasti', ['La membrana', 'Il nucleo', 'Il citoplasma'], 'Le piante hanno una parete rigida e i cloroplasti, dove fanno la fotosintesi.'],
+    [1, 'Nei cloroplasti avviene:', 'La fotosintesi', ['La digestione', 'La respirazione dei polmoni', 'La riproduzione'], 'I cloroplasti contengono la clorofilla e con la luce producono zuccheri e ossigeno.'],
+    [1, 'I mitocondri servono a:', 'Produrre l\'energia per la cellula', ['Fare la fotosintesi', 'Contenere il DNA', 'Proteggere la cellula'], 'Nei mitocondri avviene la respirazione cellulare, che libera energia.'],
+    [1, 'Le cellule senza nucleo, come i batteri, si chiamano:', 'Procariote', ['Eucariote', 'Vegetali', 'Nervose'], 'Procariote vuol dire «prima del nucleo»: il DNA è libero nel citoplasma.'],
+    [1, 'Quanti sono i regni dei viventi nella classificazione più usata a scuola?', 'Cinque', ['Due', 'Dieci', 'Tre'], 'Monere, protisti, funghi, piante e animali.'],
+    [1, 'In quale regno stanno i funghi?', 'In un regno a sé: i funghi', ['Fra le piante', 'Fra gli animali', 'Fra le monere'], 'I funghi non fanno la fotosintesi e non sono animali: hanno un regno tutto loro.'],
+    [1, 'Gli organismi che fanno il cibo da soli con la luce si chiamano:', 'Autotrofi', ['Eterotrofi', 'Parassiti', 'Decompositori'], 'Autotrofo vuol dire «che si nutre da sé», come le piante.'],
+    [2, 'Gli organismi che si nutrono di altri viventi si chiamano:', 'Eterotrofi', ['Autotrofi', 'Produttori', 'Minerali'], 'Eterotrofo vuol dire «che si nutre di altri»: animali e funghi.'],
+    [2, 'Ordina dal più piccolo al più grande:', 'Cellula, tessuto, organo, apparato', ['Organo, cellula, tessuto, apparato', 'Tessuto, cellula, apparato, organo', 'Apparato, organo, tessuto, cellula'], 'Tante cellule fanno un tessuto, più tessuti un organo, più organi un apparato.'],
+    [2, 'La specie è:', 'L\'insieme di individui simili che fanno figli fertili fra loro', ['Un gruppo di regni', 'Un tipo di cellula', 'Un organo'], 'Due individui della stessa specie possono avere figli che a loro volta fanno figli.'],
+    [2, 'Che cosa dice la teoria cellulare?', 'Tutti i viventi sono fatti di cellule, che nascono da altre cellule', ['Le cellule nascono dal fango', 'Solo gli animali hanno cellule', 'Le cellule sono tutte uguali'], 'È il principio della biologia scoperto nell\'Ottocento da Schleiden, Schwann e Virchow.'],
+    [2, 'Qual è la sequenza dei gruppi dal più grande al più piccolo?', 'Regno, phylum, classe, ordine, famiglia, genere, specie', ['Specie, genere, famiglia, ordine, classe, phylum, regno', 'Classe, regno, specie, famiglia, ordine, genere, phylum', 'Regno, specie, genere, classe, ordine, famiglia, phylum'], 'Si parte dal gruppo più largo, il regno, fino al più stretto, la specie.'],
   ],
 };
 // domande calcolate: densita' (grandezze) e da Celsius a kelvin (calore)
@@ -4890,9 +4996,9 @@ function scCalcolo(type) {
 function scDomanda(type, d) {
   return qScelta(nuova(() => {
     if (d >= 2 && (type === 'grandezze' || type === 'calore') && Math.random() < .35) return scCalcolo(type);
-    const [, q, a, w] = pick(SCIENZE[type].filter(x => x[0] <= d));
+    const [, q, a, w, perche] = pick(SCIENZE[type].filter(x => x[0] <= d)), pq = perche || PERCHE_SC[q];
     return { chiave: 'sc' + q, text: q, say: q, giusta: a, sbagliate: shuffle(w), parole: true, quante: d === 0 ? 3 : 4,
-      spiega: PERCHE_SC[q] ? `La risposta giusta è: ${a.replace(/[.!]+$/, '')}. ${PERCHE_SC[q]}` : undefined };
+      spiega: pq ? `La risposta giusta è: ${a.replace(/[.!]+$/, '')}. ${pq}` : undefined };
   }));
 }
 // ---- insiemi
