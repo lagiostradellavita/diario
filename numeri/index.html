@@ -1149,7 +1149,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-11-30 17:36';
+const APP_VERSIONE = '2026-12-01 19:17';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1248,7 +1248,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, scienze: { name: 'Lia', art: OWL }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, scienze: { name: 'Lia', art: OWL }, vocabolario: { name: 'Vera', art: OWL }, vocabolario_m: { name: 'Vera', art: OWL }, scienzine: { name: 'Nico', art: FROG }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1947,7 +1947,7 @@ function decisi(svg) {
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
 // un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
-const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc', scienze: 'sillabe' };
+const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc', scienze: 'sillabe', vocabolario: 'leggo', vocabolario_m: 'leggo', scienzine: 'cifre' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
 Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
 const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
@@ -2572,6 +2572,15 @@ const GAMES = {
   ortografia: { cat: 'let', media: true, name: "L'Ortografia di Gaia", desc: 'Accenti, acca e apostrofi',
     types: [['spazi', 'Completa la frase'], ['parole', 'Come si scrive?']],
     diffs: ['Facile', 'Medio', 'Difficile'] },
+  vocabolario: { cat: 'let', name: 'Le Parole Nuove di Vera', desc: 'Parole poco usate: che cosa vogliono dire',
+    types: [['significato', 'Che cosa vuol dire?'], ['parola', 'Trova la parola'], ['frase', 'Completa la frase']],
+    diffs: ['Parole facili', 'Parole medie', 'Parole difficili'] },
+  vocabolario_m: { cat: 'let', media: true, name: 'Il Vocabolario di Vera', desc: 'Parole difficili e ricercate: impara il significato',
+    types: [['significato', 'Che cosa vuol dire?'], ['parola', 'Trova la parola'], ['frase', 'Completa la frase']],
+    diffs: ['Ricercate', 'Difficili', 'Da esperti'] },
+  scienzine: { cat: 'sci', name: 'Le Scienze di Nico', desc: 'Animali, piante, corpo umano, acqua e cielo',
+    types: [['animali', 'Gli animali'], ['piante', 'Le piante'], ['corpo', 'Il corpo e i sensi'], ['materia', 'Acqua, ghiaccio e vapore'], ['cielo', 'Sole, luna e stagioni']],
+    diffs: ['Facile', 'Medio', 'Difficile'] },
   scienze: { cat: 'sci', media: true, name: 'Le Scienze di Lia', desc: 'Metodo scientifico, grandezze, materia, calore e temperatura',
     types: [['metodo', 'Il metodo scientifico'], ['grandezze', 'Massa, peso, volume e densità'], ['materia', 'La materia e i suoi stati'], ['calore', 'Calore e temperatura']],
     diffs: ['Le basi', 'Medio', 'Con i calcoli'] },
@@ -2651,6 +2660,8 @@ function makeQ(g, d, type) {
   if (g === 'verbi') return ({ tempo: iTempo, persona: iPersona, coniug: iConiug })[type](d);
   if (g === 'ortografia') return ({ spazi: oSpazi, parole: oParole })[type](d);
   if (g === 'scienze') return scDomanda(type, d);
+  if (g === 'vocabolario' || g === 'vocabolario_m') return vocDomanda(g === 'vocabolario_m', type, d);
+  if (g === 'scienzine') return scPDomanda(type, d);
   if (g === 'frazioni') return ({ parte: qFrParte, volte: qFrVolte, dellafraz: qFrDellaFraz, dellevolte: qFrDelleVolte, inverso: qFrInverso })[type](d);
   if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione })[type](d);
   if (g === 'lettere') return ({ iniziale: qIniziale, vocale: qVocale, maiusc: qMaiusc, suono: qSuono })[type](d);
@@ -2741,8 +2752,8 @@ function judge(ok) {
       run.locked = true; run.res.push('help'); run.i++;
       if (q.reveal) q.reveal();
       const nm = prof.info.nome ? ' ' + prof.info.nome : '';
-      const m = q.oneShot ? `Guarda dove arriva ${HEROES[run.game].name}. Non fa niente${nm}, la prossima la indovini!` : `Non fa niente${nm}! Ecco la risposta giusta: la prossima ce la fai!`;
-      toast(m, '', 'help'); if (save.settings.voice) say(m);
+      const m = q.spiega ? `Non fa niente${nm}! ${q.spiega}` : q.oneShot ? `Guarda dove arriva ${HEROES[run.game].name}. Non fa niente${nm}, la prossima la indovini!` : `Non fa niente${nm}! Ecco la risposta giusta: la prossima ce la fai!`;
+      toast(m, '', 'help', q.spiega ? 12000 : 1300); if (save.settings.voice) say(m);   // la spiegazione resta a lungo: e' li' che si impara la parola
       renderDots();
       $('#nextRow').hidden = false;
     } else {
@@ -4411,6 +4422,162 @@ function msSI(d) {
     return { chiave: `si${gr}`, text: `Nel Sistema Internazionale, l'unità di misura della ${gr} è:`, say: `Nel Sistema Internazionale, qual è l'unità di misura della ${gr}?`, giusta: u, sbagliate: shuffle(SI.map(x => x[1]).filter(x => x !== u)).concat(['grammo', 'ora']), parole: true };
   }));
 }
+// ---- il vocabolario: parole poco usate, da scoprire. [livello, parola, che cosa vuol dire, una frase d'esempio con la parola]
+// Si sbaglia una volta sola: subito si vede la risposta giusta, con il significato e l'esempio, cosi' la parola si impara
+const PAROLE_P = [
+  [0, 'minuscolo', 'piccolissimo', 'La formica è un animale minuscolo.'],
+  [0, 'gigantesco', 'grandissimo, enorme', 'Il dinosauro era un animale gigantesco.'],
+  [0, 'affamato', 'che ha tanta fame', 'Il lupo affamato cercava qualcosa da mangiare.'],
+  [0, 'assetato', 'che ha tanta sete', 'Dopo la corsa ero assetato e ho bevuto due bicchieri d\'acqua.'],
+  [0, 'coraggioso', 'che non ha paura', 'Il cavaliere coraggioso entrò nel castello.'],
+  [0, 'timido', 'che si vergogna a parlare con gli altri', 'Il bambino timido si nascose dietro la mamma.'],
+  [0, 'rapido', 'molto veloce', 'Il ghepardo è un animale rapido.'],
+  [0, 'sbadigliare', 'aprire la bocca quando si ha sonno', 'Alla sera comincio a sbadigliare.'],
+  [0, 'gelido', 'freddissimo', 'D\'inverno soffiava un vento gelido.'],
+  [0, 'rovente', 'caldissimo, che scotta', 'Non toccare la pentola: è rovente!'],
+  [0, 'stanco', 'che ha bisogno di riposare', 'Dopo la passeggiata il nonno era stanco.'],
+  [0, 'allegro', 'contento, di buon umore', 'Il cagnolino allegro muoveva la coda.'],
+  [1, 'curioso', 'che vuole sapere e scoprire tante cose', 'Il gatto curioso guardava dentro la scatola.'],
+  [1, 'goloso', 'che ama tanto i cibi buoni e i dolci', 'Mio fratello è goloso di cioccolato.'],
+  [1, 'distratto', 'che non sta attento', 'Ero distratto e ho dimenticato lo zaino.'],
+  [1, 'paziente', 'che sa aspettare senza arrabbiarsi', 'La maestra è paziente e ci spiega tutto due volte.'],
+  [1, 'fragile', 'che si rompe facilmente', 'Il vaso di vetro è fragile.'],
+  [1, 'robusto', 'forte, che non si rompe facilmente', 'Il tavolo di legno è robusto.'],
+  [1, 'buffo', 'che fa ridere', 'Il pagliaccio aveva un naso buffo.'],
+  [1, 'sussurrare', 'parlare a voce bassissima', 'In biblioteca si deve sussurrare.'],
+  [1, 'brontolare', 'lamentarsi a bassa voce', 'Il nonno brontola quando piove.'],
+  [1, 'scorbutico', 'che si arrabbia facilmente ed è poco gentile', 'Il vicino scorbutico non salutava nessuno.'],
+  [1, 'ingordo', 'che mangia troppo e in fretta', 'Il cane ingordo finì la pappa in un attimo.'],
+  [1, 'radioso', 'pieno di luce, molto felice', 'Il giorno della festa aveva un sorriso radioso.'],
+  [2, 'intrepido', 'che non ha nessuna paura, molto coraggioso', 'L\'esploratore intrepido attraversò la giungla.'],
+  [2, 'astuto', 'furbo, che trova sempre una soluzione', 'La volpe astuta ingannò il corvo.'],
+  [2, 'generoso', 'che dà volentieri agli altri', 'Il bambino generoso divise la merenda con l\'amico.'],
+  [2, 'sbalordito', 'molto sorpreso, a bocca aperta', 'Rimasi sbalordito davanti allo spettacolo di magia.'],
+  [2, 'scrosciare', 'cadere forte e con rumore, come la pioggia', 'La pioggia cominciò a scrosciare sul tetto.'],
+  [2, 'esausto', 'stanchissimo, senza più forze', 'Dopo la partita ero esausto.'],
+  [2, 'spaventoso', 'che fa tanta paura', 'Nel bosco si sentì un ruggito spaventoso.'],
+  [2, 'luccicare', 'brillare, mandare piccoli lampi di luce', 'Le stelle luccicano nel cielo.'],
+  [2, 'pigro', 'che non ha voglia di fare niente', 'Il gatto pigro dormiva tutto il giorno.'],
+  [2, 'testardo', 'che non cambia mai idea', 'Il mulo testardo non voleva camminare.'],
+  [2, 'goffo', 'che si muove in modo impacciato', 'Il pinguino cammina in modo goffo.'],
+  [2, 'sgattaiolare', 'scappare via di nascosto, senza farsi vedere', 'Il topo riuscì a sgattaiolare sotto la porta.'],
+];
+const PAROLE_M = [
+  [0, 'effimero', 'che dura pochissimo', 'La sua gioia fu effimera: dopo un minuto era di nuovo triste.'],
+  [0, 'loquace', 'che parla molto', 'Il mio compagno di banco è loquace e chiacchiera sempre.'],
+  [0, 'taciturno', 'che parla pochissimo', 'Il nonno è taciturno, ma quando parla dice cose sagge.'],
+  [0, 'perspicace', 'che capisce le cose in fretta e bene', 'Una detective perspicace risolve il caso in poche ore.'],
+  [0, 'parsimonioso', 'che spende poco e non spreca', 'Mia zia è parsimoniosa e mette da parte i soldi.'],
+  [0, 'magnanimo', 'generoso e capace di perdonare', 'Il re magnanimo liberò i prigionieri.'],
+  [0, 'fortuito', 'che succede per caso', 'Ci siamo incontrati per un caso fortuito alla stazione.'],
+  [0, 'zelante', 'che fa il suo lavoro con molto impegno', 'Il bibliotecario zelante rimette ogni libro al suo posto.'],
+  [0, 'ameno', 'piacevole, bello a vedersi', 'La casa sorgeva in un luogo ameno, fra gli ulivi.'],
+  [0, 'procrastinare', 'rimandare a più tardi le cose da fare', 'Se continui a procrastinare, i compiti non finiscono mai.'],
+  [0, 'sagace', 'intelligente e pronto nel rispondere', 'Ha dato una risposta sagace e tutti hanno riso.'],
+  [0, 'veemente', 'molto forte e impetuoso', 'Il discorso veemente dell\'allenatore caricò la squadra.'],
+  [1, 'ineluttabile', 'che non si può evitare', 'Il tramonto del sole è ineluttabile.'],
+  [1, 'pletora', 'una quantità eccessiva', 'C\'era una pletora di regole che nessuno ricordava.'],
+  [1, 'ridondante', 'che ripete cose già dette, superfluo', 'Il tema era ridondante: diceva tre volte la stessa cosa.'],
+  [1, 'ubiquo', 'che sembra essere dappertutto nello stesso momento', 'Lo smartphone è ormai ubiquo.'],
+  [1, 'lapalissiano', 'così evidente che non serve dirlo', 'Che l\'acqua bagni è lapalissiano.'],
+  [1, 'farraginoso', 'confuso e complicato', 'Le istruzioni erano farraginose e nessuno le capiva.'],
+  [1, 'inveterato', 'radicato da tanto tempo, difficile da cambiare', 'Ha l\'abitudine inveterata di arrivare in ritardo.'],
+  [1, 'indolente', 'pigro, che evita la fatica', 'Lo studente indolente non apriva mai il libro.'],
+  [1, 'meticoloso', 'preciso e attento a ogni dettaglio', 'Un orologiaio meticoloso controlla ogni ingranaggio.'],
+  [1, 'eclettico', 'che si interessa di molte cose diverse', 'Leonardo da Vinci era un genio eclettico.'],
+  [1, 'irascibile', 'che si arrabbia facilmente', 'Il capitano irascibile urlava a ogni errore.'],
+  [1, 'esiguo', 'molto piccolo, scarso', 'Avevamo un tempo esiguo per finire la verifica.'],
+  [1, 'intransigente', 'che non accetta compromessi', 'L\'arbitro fu intransigente e non concesse il rigore.'],
+  [2, 'idiosincrasia', 'una forte avversione verso qualcosa', 'Ha un\'idiosincrasia per le verdure bollite.'],
+  [2, 'serendipità', 'trovare per caso una cosa bella mentre se ne cercava un\'altra', 'Fu serendipità: cercando una penna trovò la vecchia foto.'],
+  [2, 'perentorio', 'che non ammette discussioni', 'Con tono perentorio disse: «Silenzio!».'],
+  [2, 'reticente', 'che non dice tutto quello che sa', 'Il testimone reticente nascondeva qualcosa.'],
+  [2, 'pusillanime', 'che ha poco coraggio, vile', 'Solo un pusillanime abbandona i compagni.'],
+  [2, 'sibillino', 'difficile da capire, misterioso', 'Mi rispose con una frase sibillina.'],
+  [2, 'obsoleto', 'vecchio e non più usato', 'Il floppy disk è un oggetto obsoleto.'],
+  [2, 'ottemperare', 'rispettare un ordine o una regola', 'Bisogna ottemperare al regolamento della scuola.'],
+  [2, 'sinergia', 'collaborazione che dà più forza a tutti', 'Grazie alla sinergia della squadra vincemmo il torneo.'],
+  [2, 'antitesi', 'il contrario di qualcosa', 'Il suo carattere è l\'antitesi di quello del fratello.'],
+  [2, 'empatia', 'la capacità di capire quello che provano gli altri', 'Con empatia consolò l\'amica triste.'],
+  [2, 'resilienza', 'la capacità di rialzarsi dopo una difficoltà', 'Ha mostrato grande resilienza dopo l\'infortunio.'],
+  [2, 'nefasto', 'che porta sventura, dannoso', 'Fu una giornata nefasta: tutto andò storto.'],
+  [2, 'ponderare', 'pensare con attenzione prima di decidere', 'Prima di scegliere bisogna ponderare bene.'],
+];
+function vocDomanda(media, type, d) {
+  const banca = media ? PAROLE_M : PAROLE_P, pool = banca.filter(x => x[0] <= d);
+  return (() => {
+    const c = nuova(() => {
+      const [, p, sig, es] = pick(pool), altre = shuffle(banca.filter(x => x[1] !== p));
+      const spiega = `«${p[0].toUpperCase() + p.slice(1)}» vuol dire: ${sig}. Per esempio: ${es}`;
+      if (type === 'significato') return { chiave: 'v' + p, text: `Che cosa vuol dire «${p}»?`, say: `Che cosa vuol dire ${p}?`, giusta: sig, sbagliate: altre.slice(0, 3).map(x => x[2]), parole: true, quante: d === 0 && !media ? 3 : 4, spiega };
+      if (type === 'parola') return { chiave: 'w' + p, text: `Quale parola vuol dire «${sig}»?`, say: `Quale parola vuol dire ${sig}?`, giusta: p, sbagliate: altre.slice(0, 3).map(x => x[1]), parole: true, quante: d === 0 && !media ? 3 : 4, spiega };
+      const [, p2, sig2, es2] = pick(pool.filter(x => new RegExp('(^|[^\\p{L}])' + x[1] + '([^\\p{L}]|$)', 'iu').test(x[3])));
+      const spiega2 = `«${p2[0].toUpperCase() + p2.slice(1)}» vuol dire: ${sig2}. Per esempio: ${es2}`, frase = es2.replace(new RegExp(p2, 'i'), '_____');
+      return { chiave: 'e' + p2, text: `Quale parola completa la frase? ${frase}`, html: `Quale parola completa la frase?<br><small>${frase}</small>`, say: `Quale parola completa la frase? ${frase.replace('_____', 'bip')}`, giusta: p2, sbagliate: shuffle(banca.filter(x => x[1] !== p2)).slice(0, 3).map(x => x[1]), parole: true, quante: d === 0 && !media ? 3 : 4, spiega: spiega2 };
+    });
+    const q = qScelta(c); q.oneShot = true; q.spiega = c.spiega; return q;
+  })();
+}
+// ---- le scienze dei piu' piccoli (2a e 3a primaria). [livello, domanda, giusta, sbagliate, perche']
+const SCIENZE_P = {
+  animali: [
+    [0, 'Quale animale vive nell\'acqua?', 'Il pesce', ['Il gatto', 'La gallina', 'Il cavallo'], 'Il pesce vive nell\'acqua e respira con le branchie.'],
+    [0, 'Che cosa mangia la mucca?', 'L\'erba', ['La carne', 'I pesci', 'I sassi'], 'La mucca è erbivora: mangia erba e fieno.'],
+    [0, 'Quale animale ha le piume?', 'L\'uccello', ['Il cane', 'La rana', 'Il pesce'], 'Solo gli uccelli hanno le piume.'],
+    [0, 'Come si chiama il piccolo della gallina?', 'Il pulcino', ['Il vitellino', 'Il gattino', 'L\'agnellino'], 'Il piccolo della gallina nasce dall\'uovo e si chiama pulcino.'],
+    [1, 'Un animale che mangia solo piante si chiama:', 'Erbivoro', ['Carnivoro', 'Onnivoro', 'Velenoso'], 'Erbivoro vuol dire che mangia erba e piante.'],
+    [1, 'Un animale che mangia altri animali si chiama:', 'Carnivoro', ['Erbivoro', 'Vegetale', 'Domestico'], 'Carnivoro vuol dire che mangia la carne di altri animali, come il leone.'],
+    [1, 'Che cosa diventa il girino quando cresce?', 'Una rana', ['Un pesce', 'Una lucertola', 'Una farfalla'], 'Il girino vive nell\'acqua, poi gli spuntano le zampe e diventa rana.'],
+    [1, 'Da che cosa nasce la farfalla?', 'Da un bruco', ['Da un uovo di gallina', 'Da un fiore', 'Da una formica'], 'Il bruco si chiude nel bozzolo e ne esce farfalla.'],
+    [2, 'Quale animale è un mammifero?', 'La balena', ['Lo squalo', 'Il pinguino', 'La tartaruga'], 'La balena vive nel mare ma è un mammifero: allatta i piccoli e respira aria.'],
+    [2, 'Gli animali che dormono tutto l\'inverno, come il ghiro, vanno in:', 'Letargo', ['Vacanza', 'Migrazione', 'Muta'], 'Il letargo è il lungo sonno invernale di alcuni animali.'],
+    [2, 'Le rondini d\'autunno volano verso paesi caldi: questo si chiama', 'Migrazione', ['Letargo', 'Metamorfosi', 'Muta'], 'La migrazione è il viaggio degli animali verso luoghi più caldi.'],
+  ],
+  piante: [
+    [0, 'Di che cosa ha bisogno una pianta per crescere?', 'Acqua, luce e terra', ['Solo buio', 'Solo sassi', 'Latte e biscotti'], 'La pianta vive con acqua, luce del sole, aria e terra.'],
+    [0, 'Quale parte della pianta sta sotto terra?', 'La radice', ['Il fiore', 'La foglia', 'Il frutto'], 'Le radici tengono la pianta ferma e bevono l\'acqua dalla terra.'],
+    [0, 'Da che cosa nasce una nuova pianta?', 'Da un seme', ['Da un sasso', 'Da una foglia secca', 'Da una nuvola'], 'Il seme nella terra germoglia e diventa una piantina.'],
+    [1, 'Di che colore sono di solito le foglie?', 'Verdi', ['Blu', 'Nere', 'Viola'], 'Le foglie sono verdi per la clorofilla, che usa la luce del sole.'],
+    [1, 'Quale parte della pianta diventa frutto?', 'Il fiore', ['La radice', 'Il fusto', 'La corteccia'], 'Dal fiore, dopo che le api lo visitano, nasce il frutto.'],
+    [1, 'Il tronco degli alberi è un tipo di:', 'Fusto', ['Radice', 'Foglia', 'Seme'], 'Il fusto porta l\'acqua dalle radici alle foglie; negli alberi si chiama tronco.'],
+    [2, 'In autunno molti alberi:', 'Perdono le foglie', ['Fanno i fiori', 'Diventano più alti di colpo', 'Si spostano'], 'D\'autunno le foglie ingialliscono e cadono, per riposare d\'inverno.'],
+    [2, 'Gli alberi che restano verdi tutto l\'anno, come il pino, si chiamano:', 'Sempreverdi', ['Caducifoglie', 'Frutteti', 'Arbusti'], 'Sempreverde vuol dire che tiene le foglie anche d\'inverno.'],
+  ],
+  corpo: [
+    [0, 'Con che cosa sentiamo i suoni?', 'Con le orecchie', ['Con il naso', 'Con gli occhi', 'Con le mani'], 'Le orecchie ci fanno sentire i suoni: è il senso dell\'udito.'],
+    [0, 'Con che cosa sentiamo gli odori?', 'Con il naso', ['Con le orecchie', 'Con i piedi', 'Con i capelli'], 'Il naso sente gli odori: è il senso dell\'olfatto.'],
+    [0, 'Quanti sono i cinque sensi?', 'Vista, udito, olfatto, gusto e tatto', ['Mangiare, dormire, correre, saltare e giocare', 'Testa, braccia, gambe, mani e piedi', 'Rosso, giallo, blu, verde e nero'], 'I cinque sensi ci fanno conoscere il mondo intorno a noi.'],
+    [1, 'Quale organo fa circolare il sangue?', 'Il cuore', ['Lo stomaco', 'Il cervello', 'I polmoni'], 'Il cuore è un muscolo che pompa il sangue in tutto il corpo.'],
+    [1, 'Con che cosa respiriamo?', 'Con i polmoni', ['Con il cuore', 'Con lo stomaco', 'Con le ossa'], 'I polmoni prendono l\'aria e portano l\'ossigeno al sangue.'],
+    [1, 'Che cosa tiene in piedi il nostro corpo?', 'Lo scheletro, cioè le ossa', ['I capelli', 'La pelle', 'Le unghie'], 'Lo scheletro è fatto di ossa e sostiene il corpo.'],
+    [2, 'Dove va il cibo dopo che lo abbiamo mangiato?', 'Nello stomaco', ['Nei polmoni', 'Nel cuore', 'Nelle orecchie'], 'Il cibo passa per l\'esofago e arriva nello stomaco, dove si digerisce.'],
+    [2, 'Che cosa comanda tutto il corpo?', 'Il cervello', ['Il ginocchio', 'Lo stomaco', 'Il naso'], 'Il cervello comanda i movimenti, i pensieri e i sensi.'],
+  ],
+  materia: [
+    [0, 'Che cosa succede al ghiaccio al caldo?', 'Si scioglie e diventa acqua', ['Diventa più duro', 'Diventa sasso', 'Non cambia mai'], 'Al caldo il ghiaccio, che è acqua solida, fonde e diventa liquido.'],
+    [0, 'L\'acqua nel freezer diventa:', 'Ghiaccio', ['Vapore', 'Sabbia', 'Latte'], 'Al freddo l\'acqua gela e diventa ghiaccio, cioè solida.'],
+    [1, 'Quando l\'acqua bolle in pentola diventa:', 'Vapore', ['Ghiaccio', 'Neve', 'Sale'], 'Scaldata molto, l\'acqua evapora e diventa vapore, un gas.'],
+    [1, 'Quali sono i tre stati dell\'acqua?', 'Solido, liquido e gassoso', ['Caldo, freddo e tiepido', 'Grande, medio e piccolo', 'Dolce, salato e amaro'], 'Ghiaccio (solido), acqua (liquido) e vapore (gassoso).'],
+    [1, 'Quale oggetto galleggia sull\'acqua?', 'Un tappo di sughero', ['Un sasso', 'Una chiave', 'Una moneta'], 'Il sughero è leggero rispetto all\'acqua e galleggia.'],
+    [2, 'Da dove viene la pioggia?', 'Dalle nuvole', ['Dal mare direttamente', 'Dal sole', 'Dalla luna'], 'Il vapore sale, forma le nuvole, si raffredda e cade come pioggia.'],
+    [2, 'Il giro dell\'acqua (mare, nuvole, pioggia, fiumi) si chiama:', 'Ciclo dell\'acqua', ['Arcobaleno', 'Letargo', 'Terremoto'], 'L\'acqua gira sempre: evapora, forma le nuvole, piove e torna al mare.'],
+    [2, 'Quale materiale attira la calamita?', 'Il ferro', ['Il legno', 'La carta', 'La plastica'], 'La calamita attira gli oggetti di ferro.'],
+  ],
+  cielo: [
+    [0, 'Che cosa ci dà luce e calore durante il giorno?', 'Il sole', ['La luna', 'Le nuvole', 'Il vento'], 'Il sole è una stella vicina che ci scalda e ci illumina.'],
+    [0, 'Quante sono le stagioni?', 'Quattro', ['Due', 'Sette', 'Dodici'], 'Primavera, estate, autunno e inverno.'],
+    [1, 'In quale stagione cadono le foglie?', 'In autunno', ['In estate', 'In primavera', 'In nessuna'], 'D\'autunno fa più fresco e molti alberi perdono le foglie.'],
+    [1, 'Che cosa gira intorno alla Terra?', 'La Luna', ['Il Sole', 'Le nuvole', 'Le stelle cadenti'], 'La Luna è il satellite della Terra e le gira intorno.'],
+    [2, 'La Terra gira intorno a:', 'Il Sole', ['La Luna', 'Marte', 'Le nuvole'], 'La Terra fa il giro intorno al Sole in un anno.'],
+    [2, 'Perché c\'è il giorno e la notte?', 'Perché la Terra gira su se stessa', ['Perché il sole si spegne', 'Perché la luna copre il sole', 'Perché arrivano le nuvole'], 'La Terra gira su se stessa: la parte verso il Sole ha il giorno, l\'altra la notte.'],
+    [2, 'I colori dell\'arcobaleno si vedono quando:', 'Il sole illumina le gocce di pioggia', ['C\'è la neve', 'È notte', 'Soffia il vento'], 'La luce del sole passa dentro le goccioline e si divide nei colori.'],
+  ],
+};
+function scPDomanda(type, d) {
+  const c = nuova(() => { const [, q, a, w, perche] = pick(SCIENZE_P[type].filter(x => x[0] <= d));
+    return { chiave: 'sp' + q, text: q, say: q, giusta: a, sbagliate: shuffle(w), parole: true, quante: d === 0 ? 3 : 4, spiega: `La risposta giusta è: ${a}. ${perche}` }; });
+  const q = qScelta(c); q.oneShot = true; q.spiega = c.spiega; return q;
+}
 // ---- scienze di prima media: le domande per argomento. [livello minimo, domanda, giusta, sbagliate]
 const SCIENZE = {
   metodo: [
@@ -4673,7 +4840,7 @@ function renderHome() {
   $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
   { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria, scienze' : 'Lettere o numeri'; }
   $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : 'Contare, conti e forme';
-  $('.cat-sci').hidden = !med;
+  $('.cat-sci').hidden = !med && gradoDi(prof.info).sc === 'infanzia'; $('.cat-sci .cat-desc').textContent = med ? 'Metodo scientifico, materia, calore e temperatura' : 'Animali, piante, corpo umano, acqua e cielo';
   $('.cat-geo').hidden = !med; $('.cat-geo .cat-desc').textContent = 'Misure, punti e rette, angoli, triangoli e perimetri';
   if (prof.info.genere) document.documentElement.dataset.gen = prof.info.genere; else delete document.documentElement.dataset.gen;
   const li = lvlInfo(save.xp), g = save.last.game;
@@ -4716,7 +4883,7 @@ function toyBlocks(ch, kind) {
 const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
 // alla media si vedono solo i giochi della media, alla primaria solo gli altri
 // alla media nell'ordine del programma di prima media
-const ORDINE_MEDIA = ['scienze', 'insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia'];
+const ORDINE_MEDIA = ['scienze', 'insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia', 'vocabolario_m'];
 // che cosa e quanto difficile, in funzione della classe (o, se manca, dell'eta'):
 // infanzia -> pochi giochi e facili; 1a primaria facile, 2a media difficolta', dalla 3a difficile;
 // alla media: 1a facile, 2a medio, 3a difficile. Si puo' sempre cambiare a mano.
@@ -4742,7 +4909,7 @@ const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && !!
 const ORDINE_STATO = { adesso: 0, fatto: 1, '': 1, dopo: 2 };
 function renderList() {
   const c = save.last.cat || 'mat';
-  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria', sci: 'Scienze' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : 'Giochi con i numeri';
+  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria', sci: 'Scienze' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : c === 'sci' ? 'Scienze' : 'Giochi con i numeri';
   $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
