@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 284; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 285; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2028,7 +2028,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v284 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v285 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -2411,7 +2411,7 @@
       try{ localStorage.setItem("statAperte", apri?"1":"0"); }catch(e){}
       if(apri) renderStats();
     }
-    var salvato="0"; try{ salvato=localStorage.getItem("statAperte")||"0"; }catch(e){}
+    var salvato="1"; try{ salvato=localStorage.getItem("statAperte")||"1"; }catch(e){}   // aperte di partenza: il grafico si vede subito
     mostra(salvato==="1");
     head.onclick=function(){ mostra(body.hidden); };
   })();
