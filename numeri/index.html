@@ -1151,7 +1151,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-12-01 20:30';
+const APP_VERSIONE = '2026-12-01 20:33';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -4635,6 +4635,17 @@ const SCIENZE_P = {
     [2, 'Quale animale è un mammifero?', 'La balena', ['Lo squalo', 'Il pinguino', 'La tartaruga'], 'La balena vive nel mare ma è un mammifero: allatta i piccoli e respira aria.'],
     [2, 'Gli animali che dormono tutto l\'inverno, come il ghiro, vanno in:', 'Letargo', ['Vacanza', 'Migrazione', 'Muta'], 'Il letargo è il lungo sonno invernale di alcuni animali.'],
     [2, 'Le rondini d\'autunno volano verso paesi caldi: questo si chiama', 'Migrazione', ['Letargo', 'Metamorfosi', 'Muta'], 'La migrazione è il viaggio degli animali verso luoghi più caldi.'],
+    [0, 'Quale animale fa le uova?', 'La gallina', ['La mucca', 'Il cane', 'Il gatto'], 'La gallina depone le uova; i mammiferi come mucca, cane e gatto partoriscono i piccoli.'],
+    [0, 'Quante zampe ha un ragno?', 'Otto', ['Sei', 'Quattro', 'Due'], 'I ragni hanno otto zampe: non sono insetti, che invece ne hanno sei.'],
+    [0, 'Quante zampe ha un insetto, come la formica?', 'Sei', ['Otto', 'Quattro', 'Dieci'], 'Tutti gli insetti hanno sei zampe.'],
+    [0, 'Quale animale produce il miele?', 'L\'ape', ['La mosca', 'La farfalla', 'La formica'], 'L\'ape raccoglie il nettare dei fiori e lo trasforma in miele.'],
+    [1, 'Come respirano i pesci?', 'Con le branchie', ['Con i polmoni', 'Con il naso', 'Con la pelle soltanto'], 'Le branchie prendono l\'ossigeno sciolto nell\'acqua.'],
+    [1, 'Quale animale cambia colore per mimetizzarsi?', 'Il camaleonte', ['Il leone', 'Il cavallo', 'Il pinguino'], 'Il camaleonte cambia il colore della pelle per confondersi con quello che ha intorno.'],
+    [1, 'Un animale che mangia sia piante sia carne si chiama:', 'Onnivoro', ['Erbivoro', 'Carnivoro', 'Insettivoro'], 'Onnivoro vuol dire che mangia di tutto, come l\'orso e come noi.'],
+    [1, 'Dove vive il pinguino?', 'Nei posti freddissimi, come il Polo Sud', ['Nel deserto', 'Nella giungla', 'In montagna fra gli alberi'], 'Il pinguino vive dove fa molto freddo e nuota nel mare gelato.'],
+    [2, 'Che cosa fanno i serpenti quando la pelle diventa stretta?', 'Fanno la muta: cambiano pelle', ['Si gonfiano', 'Vanno in letargo', 'Perdono le squame per sempre'], 'Il serpente cresce e la vecchia pelle si stacca tutta intera: si chiama muta.'],
+    [2, 'Gli animali con la colonna vertebrale si chiamano:', 'Vertebrati', ['Invertebrati', 'Insetti', 'Molluschi'], 'Vertebrati vuol dire che hanno le vertebre, cioè la colonna vertebrale, come pesci, uccelli e mammiferi.'],
+    [2, 'Quale di questi animali è un invertebrato?', 'La lumaca', ['Il cane', 'La rana', 'L\'aquila'], 'La lumaca non ha ossa né colonna vertebrale: è un invertebrato.'],
   ],
   piante: [
     [0, 'Di che cosa ha bisogno una pianta per crescere?', 'Acqua, luce e terra', ['Solo buio', 'Solo sassi', 'Latte e biscotti'], 'La pianta vive con acqua, luce del sole, aria e terra.'],
@@ -4645,6 +4656,14 @@ const SCIENZE_P = {
     [1, 'Il tronco degli alberi è un tipo di:', 'Fusto', ['Radice', 'Foglia', 'Seme'], 'Il fusto porta l\'acqua dalle radici alle foglie; negli alberi si chiama tronco.'],
     [2, 'In autunno molti alberi:', 'Perdono le foglie', ['Fanno i fiori', 'Diventano più alti di colpo', 'Si spostano'], 'D\'autunno le foglie ingialliscono e cadono, per riposare d\'inverno.'],
     [2, 'Gli alberi che restano verdi tutto l\'anno, come il pino, si chiamano:', 'Sempreverdi', ['Caducifoglie', 'Frutteti', 'Arbusti'], 'Sempreverde vuol dire che tiene le foglie anche d\'inverno.'],
+    [0, 'Che cosa fanno le api quando volano da un fiore all\'altro?', 'Aiutano a fare i frutti portando il polline', ['Fanno cadere le foglie', 'Fanno crescere le radici', 'Fanno piovere'], 'Le api portano il polline da un fiore all\'altro, e così nascono i frutti.'],
+    [0, 'Quale di questi è un frutto?', 'La mela', ['La carota', 'L\'insalata', 'La patata'], 'La mela nasce dal fiore e contiene i semi: è un frutto.'],
+    [0, 'Il cactus vive bene:', 'Nel deserto, con poca acqua', ['Sott\'acqua', 'Al buio', 'Sulla neve'], 'Il cactus conserva l\'acqua nel fusto grosso e vive dove piove poco.'],
+    [1, 'La carota che mangiamo è:', 'La radice della pianta', ['Il fiore', 'Il frutto', 'Il seme'], 'La carota è una radice grossa, piena di cibo per la pianta.'],
+    [1, 'Che cosa respirano le piante e restituiscono all\'aria?', 'L\'ossigeno', ['Il fumo', 'Il vapore di sale', 'La sabbia'], 'Con la luce del sole le piante producono ossigeno, che serve a noi per respirare.'],
+    [1, 'Quale parte della pianta fa il cibo con la luce del sole?', 'La foglia', ['La radice', 'Il fiore', 'Il seme'], 'Nelle foglie la pianta usa la luce del sole per fabbricarsi il nutrimento.'],
+    [2, 'Come si chiama il seme della quercia?', 'Ghianda', ['Nocciolo', 'Pigna', 'Chicco'], 'La ghianda è il frutto con dentro il seme della quercia.'],
+    [2, 'Perché le piante in casa si mettono vicino alla finestra?', 'Perché hanno bisogno di luce', ['Per prendere il vento', 'Per vedere fuori', 'Per stare al fresco'], 'Senza luce le foglie non possono fare il cibo per la pianta.'],
   ],
   corpo: [
     [0, 'Con che cosa sentiamo i suoni?', 'Con le orecchie', ['Con il naso', 'Con gli occhi', 'Con le mani'], 'Le orecchie ci fanno sentire i suoni: è il senso dell\'udito.'],
@@ -4655,6 +4674,14 @@ const SCIENZE_P = {
     [1, 'Che cosa tiene in piedi il nostro corpo?', 'Lo scheletro, cioè le ossa', ['I capelli', 'La pelle', 'Le unghie'], 'Lo scheletro è fatto di ossa e sostiene il corpo.'],
     [2, 'Dove va il cibo dopo che lo abbiamo mangiato?', 'Nello stomaco', ['Nei polmoni', 'Nel cuore', 'Nelle orecchie'], 'Il cibo passa per l\'esofago e arriva nello stomaco, dove si digerisce.'],
     [2, 'Che cosa comanda tutto il corpo?', 'Il cervello', ['Il ginocchio', 'Lo stomaco', 'Il naso'], 'Il cervello comanda i movimenti, i pensieri e i sensi.'],
+    [0, 'Con che cosa sentiamo i sapori?', 'Con la lingua', ['Con le orecchie', 'Con le dita', 'Con i capelli'], 'Sulla lingua ci sono le papille, che sentono dolce, salato, amaro e acido: è il gusto.'],
+    [0, 'Con che cosa sentiamo se una cosa è liscia o ruvida?', 'Con la pelle, toccando', ['Con il naso', 'Con le orecchie', 'Con gli occhi chiusi'], 'Il tatto sta nella pelle, soprattutto nei polpastrelli delle dita.'],
+    [0, 'Perché dobbiamo lavarci i denti?', 'Per togliere i residui di cibo e non fare le carie', ['Per farli crescere', 'Per cambiarne il colore', 'Non serve'], 'I resti di cibo e i batteri rovinano i denti e fanno le carie.'],
+    [1, 'Quante ossa ha più o meno un adulto?', 'Circa 200', ['Circa 20', 'Circa 2000', 'Circa 5'], 'Lo scheletro di un adulto ha circa 206 ossa.'],
+    [1, 'Che cosa muove le ossa?', 'I muscoli', ['I capelli', 'Le unghie', 'Il sangue'], 'I muscoli sono attaccati alle ossa e, contraendosi, le fanno muovere.'],
+    [1, 'Che cosa protegge il cervello?', 'Il cranio', ['Il cuore', 'Le costole', 'La pelle delle mani'], 'Il cranio è una scatola di ossa che protegge il cervello.'],
+    [2, 'Che cosa portano i vasi sanguigni?', 'Il sangue in tutto il corpo', ['L\'aria nei polmoni', 'Il cibo nello stomaco', 'I suoni alle orecchie'], 'Arterie e vene sono tubicini che portano il sangue dal cuore a tutto il corpo e ritorno.'],
+    [2, 'Che cosa ci serve per crescere sani?', 'Mangiare vario, dormire e muoversi', ['Mangiare solo dolci', 'Dormire pochissimo', 'Stare sempre seduti'], 'Il corpo ha bisogno di cibi diversi, di riposo e di movimento.'],
   ],
   materia: [
     [0, 'Che cosa succede al ghiaccio al caldo?', 'Si scioglie e diventa acqua', ['Diventa più duro', 'Diventa sasso', 'Non cambia mai'], 'Al caldo il ghiaccio, che è acqua solida, fonde e diventa liquido.'],
@@ -4665,6 +4692,13 @@ const SCIENZE_P = {
     [2, 'Da dove viene la pioggia?', 'Dalle nuvole', ['Dal mare direttamente', 'Dal sole', 'Dalla luna'], 'Il vapore sale, forma le nuvole, si raffredda e cade come pioggia.'],
     [2, 'Il giro dell\'acqua (mare, nuvole, pioggia, fiumi) si chiama:', 'Ciclo dell\'acqua', ['Arcobaleno', 'Letargo', 'Terremoto'], 'L\'acqua gira sempre: evapora, forma le nuvole, piove e torna al mare.'],
     [2, 'Quale materiale attira la calamita?', 'Il ferro', ['Il legno', 'La carta', 'La plastica'], 'La calamita attira gli oggetti di ferro.'],
+    [0, 'Quale di questi oggetti è trasparente?', 'Il vetro della finestra', ['Il muro', 'La porta di legno', 'Il quaderno'], 'Trasparente vuol dire che lascia passare la luce e ci si vede attraverso.'],
+    [0, 'Che cosa succede allo zucchero nell\'acqua calda?', 'Si scioglie', ['Diventa sasso', 'Galleggia per sempre', 'Diventa ghiaccio'], 'Lo zucchero si scioglie nell\'acqua e non si vede più, ma l\'acqua diventa dolce.'],
+    [1, 'Il legno galleggia o affonda?', 'Galleggia', ['Affonda subito', 'Si scioglie', 'Diventa vapore'], 'Il legno è più leggero dell\'acqua che sposta, e galleggia.'],
+    [1, 'Quale materiale si usa per fare le bottiglie di plastica riciclata?', 'La plastica', ['La carta', 'Il vetro', 'Il ferro'], 'La plastica si raccoglie nella differenziata e si ricicla per fare oggetti nuovi.'],
+    [1, 'Quale di questi è un materiale naturale?', 'Il legno', ['La plastica', 'Il vetro', 'Il nylon'], 'Il legno viene dagli alberi, così com\'è in natura; plastica e nylon li fabbrica l\'uomo.'],
+    [2, 'Perché d\'inverno si appannano i vetri?', 'Il vapore dell\'aria calda tocca il vetro freddo e diventa goccioline', ['Perché il vetro suda', 'Perché entra la neve', 'Perché il vetro si scioglie'], 'L\'aria calda della stanza ha vapore: sul vetro freddo si raffredda e torna acqua.'],
+    [2, 'In quale bidone va la buccia della banana?', 'Nell\'organico (l\'umido)', ['Nella plastica', 'Nella carta', 'Nel vetro'], 'Gli avanzi di cibo vanno nell\'umido: diventano terriccio per le piante.'],
   ],
   cielo: [
     [0, 'Che cosa ci dà luce e calore durante il giorno?', 'Il sole', ['La luna', 'Le nuvole', 'Il vento'], 'Il sole è una stella vicina che ci scalda e ci illumina.'],
@@ -4674,6 +4708,15 @@ const SCIENZE_P = {
     [2, 'La Terra gira intorno a:', 'Il Sole', ['La Luna', 'Marte', 'Le nuvole'], 'La Terra fa il giro intorno al Sole in un anno.'],
     [2, 'Perché c\'è il giorno e la notte?', 'Perché la Terra gira su se stessa', ['Perché il sole si spegne', 'Perché la luna copre il sole', 'Perché arrivano le nuvole'], 'La Terra gira su se stessa: la parte verso il Sole ha il giorno, l\'altra la notte.'],
     [2, 'I colori dell\'arcobaleno si vedono quando:', 'Il sole illumina le gocce di pioggia', ['C\'è la neve', 'È notte', 'Soffia il vento'], 'La luce del sole passa dentro le goccioline e si divide nei colori.'],
+    [0, 'Di notte nel cielo vediamo:', 'La luna e le stelle', ['Il sole', 'L\'arcobaleno', 'Il tramonto'], 'Di notte il sole non si vede, e compaiono la luna e le stelle.'],
+    [0, 'In quale stagione fa più caldo?', 'In estate', ['In inverno', 'In autunno', 'Sempre uguale'], 'D\'estate il sole sta più in alto nel cielo e le giornate sono lunghe.'],
+    [0, 'Che cosa cade dal cielo quando fa freddissimo?', 'La neve', ['La sabbia', 'Le foglie', 'Le stelle'], 'Quando fa molto freddo le gocce delle nuvole gelano e cadono come neve.'],
+    [1, 'Quanti giorni ha una settimana?', 'Sette', ['Cinque', 'Dieci', 'Trenta'], 'Lunedì, martedì, mercoledì, giovedì, venerdì, sabato e domenica: sette giorni.'],
+    [1, 'Quanti mesi ha un anno?', 'Dodici', ['Dieci', 'Sette', 'Trenta'], 'L\'anno ha dodici mesi, da gennaio a dicembre.'],
+    [1, 'Come si chiama la Luna quando si vede tutta tonda?', 'Luna piena', ['Luna nuova', 'Mezza luna', 'Luna storta'], 'Quando il Sole la illumina tutta, la Luna è piena.'],
+    [2, 'Il Sole è:', 'Una stella', ['Un pianeta', 'Una luna', 'Una nuvola di fuoco'], 'Il Sole è una stella come quelle che vediamo di notte, solo molto più vicina.'],
+    [2, 'Su quale pianeta viviamo?', 'La Terra', ['Marte', 'Giove', 'Saturno'], 'Viviamo sulla Terra, il terzo pianeta dal Sole.'],
+    [2, 'Che cosa sono i lampi e i tuoni?', 'Scariche elettriche del temporale e il loro rumore', ['Stelle che cadono', 'Il sole che si arrabbia', 'Il vento che fischia'], 'Il lampo è una grande scintilla elettrica; il tuono è il rumore che fa. Si vede prima il lampo perché la luce è più veloce del suono.'],
   ],
 };
 function scPDomanda(type, d) {
