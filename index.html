@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 285; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 286; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1702,9 +1702,8 @@
           <button type="button" class="fc-head" id="headStLeggi"><span>📥 Leggi i valori dai referti</span><span class="fc-arrow">›</span></button>
           <div class="fc-body" id="bodyStLeggi" hidden>
             <p class="fineprint" style="margin:0 0 8px">Scegli i PDF: l'app li collega agli esami che hai già, legge data, categoria e valori, e li usa nel report. I file non vengono copiati nell'app.</p>
-            <button type="button" class="primary" id="storiaLeggiTutto" style="width:100%">📦 Leggi tutti i valori da Dropbox</button>
-            <p class="fineprint" style="margin:6px 0 8px">Legge tutti i referti della cartella «Cartella dei referti su Dropbox», sottocartelle comprese, e li collega agli esami. La prima volta Dropbox chiede il permesso di sola lettura. Quelli già letti si saltano.</p>
-            <button type="button" class="chip-sel" id="storiaDaDropbox">📦 Scegli i referti uno per uno</button>
+            <button type="button" class="primary" id="storiaDaDropbox" style="width:100%">📦 Scegli i referti su Dropbox</button>
+            <p class="fineprint" style="margin:6px 0 8px">Nella finestra di Dropbox entra nella cartella dei referti e spunta la <b>casellina in alto</b> per prenderli tutti insieme, poi «Scegli». Quelli già letti restano come sono.</p>
             <div id="storiaDropMolti" class="drop-zone" tabindex="0" role="button" style="margin:8px 0 6px;font-size:14px">💻 Dal computer: <b>trascina qui</b> i PDF o la cartella, oppure <b>tocca per sceglierli</b>.</div>
             <button type="button" class="link-btn" id="storiaCartellaBtn" style="margin:0 0 2px">📂 Scegli una cartella del computer</button>
             <input type="file" id="storiaCartellaFile" webkitdirectory directory multiple hidden>
@@ -2028,7 +2027,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v285 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v286 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -6845,11 +6844,11 @@
     var LAB=/emocrom|analisi|sangue|urin|vitamin|vit d|colesterol|ferritin|transaminas|glicem|tiroid|tsh|psa|creatinin/;
     var mancano=(storia.esami||[]).filter(function(x){ if(repHaValori(x)) return false; var tk=repNorm(x.tipo||"")+" "+repNorm(x.file||""); if(!LAB.test(tk)) return false;
       return R.senza.indexOf(x)>=0 || repUltime.some(function(q){ return q.length>=3 && tk.indexOf(q)>=0; }); });
-    if(mancano.length) h+='<div class="fineprint" style="margin:10px 0 0;padding:10px;border:1px solid #f0c38e;background:#fff7ed;border-radius:10px">⚠ '+mancano.length+(mancano.length===1?' esame non ha':' esami non hanno')+' ancora i valori letti dal PDF ('+e2(mancano.slice(0,4).map(function(x){ return repDataIt(x.data); }).join(", "))+(mancano.length>4?"…":"")+'). <button type="button" class="link-btn" id="repLeggiMancanti" style="padding:0">📦 Leggi tutti i valori da Dropbox</button>, poi rifai il report.</div>';
+    if(mancano.length) h+='<div class="fineprint" style="margin:10px 0 0;padding:10px;border:1px solid #f0c38e;background:#fff7ed;border-radius:10px">⚠ '+mancano.length+(mancano.length===1?' esame non ha':' esami non hanno')+' ancora i valori letti dal PDF ('+e2(mancano.slice(0,4).map(function(x){ return repDataIt(x.data); }).join(", "))+(mancano.length>4?"…":"")+'). <button type="button" class="link-btn" id="repLeggiMancanti" style="padding:0">📦 Scegli i loro PDF su Dropbox</button>, poi rifai il report.</div>';
     if(!R.righe.length && !R.senza.length) h+='<p class="fineprint">Con queste scelte non ci sono esami salvati.</p>';
     else h+='<div class="panel-actions" style="margin-top:8px"><button class="primary" id="repValCsv" type="button" style="width:100%">⬇️ Scarica (Excel)</button></div>';
     out.innerHTML=h;
-    var lm=document.getElementById("repLeggiMancanti"); if(lm) lm.onclick=leggiTuttoDaDropbox;
+    var lm=document.getElementById("repLeggiMancanti"); if(lm) lm.onclick=daDropbox;
     [].forEach.call(out.querySelectorAll("[data-all]"),function(b){ b.onclick=function(){ docView(b.getAttribute("data-all")); }; });
     document.getElementById("repValAzzera").onclick=function(){ repSel={valori:{}, gruppi:{}, cat:{}, tipi:{}, esami:{}}; var q=document.getElementById("repValQ"); if(q) q.value=""; repScelte(); repMostra(); };
     var csvB=document.getElementById("repValCsv"); if(csvB) csvB.onclick=function(){
@@ -6918,7 +6917,7 @@
   function resetEsameForm(){ editEsameId=null; esameAllegato=null; try{ mostraAllegatoForm(); }catch(e){} ["storiaEsameData","storiaEsameTipo","storiaEsameEsito","storiaEsameFile","storiaEsameLink"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; }); try{ storiaEsameCatG.clear(); }catch(e){} esameValori=[]; try{ renderEsameValori(); }catch(e){} var _ob=document.getElementById("storiaOcrBox"); if(_ob){ _ob.hidden=true; _ob.innerHTML=""; } document.getElementById("storiaEsameAdd").textContent="Aggiungi esame"; document.getElementById("storiaEsameCancel").hidden=true; }
   // ---- Valori di un esame (con lettura da foto / OCR) ----
   var esameValori=[];
-  function esameValoriText(x){ return ((x&&x.valori)||[]).filter(function(r){return r&&(r.n||r.v);}).map(function(r){ return ((r.n||"")+" "+(r.v||"")+(r.u?(" "+r.u):"")).trim(); }).join(" · "); }
+  function esameValoriText(x){ return ((x&&x.valori)||[]).filter(function(r){return r&&(r.n||r.v);}).map(function(r){ return ((r.n||"")+" "+String(r.v||"").replace(/(\d)\.(\d)/g,"$1,$2")+(r.u?(" "+r.u):"")).trim(); }).join(" · "); }
   function renderEsameValori(){
     var host=document.getElementById("storiaEsameValori"); if(!host) return; host.innerHTML="";
     esameValori.forEach(function(r,i){
@@ -7114,7 +7113,7 @@
   // ===== Suggerimenti di ogni sezione, da leggere o da ascoltare =====
   var GUIDE={
     menu:["Benvenuto nel Diario Salute! Qui tieni in un posto solo tutto quello che riguarda la tua salute.","Per cominciare tocca «Scegli le funzioni da mostrare» e tieni solo quelle che ti servono.","Tocca una tessera per aprire una funzione.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
-    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","I referti restano su Dropbox: nell'elenco ogni esame si apre con «Apri», direttamente dal tuo Dropbox. In fondo, «Cartella dei referti su Dropbox» dice all'app dove stanno.","Per il report apri «Crea un report» e scrivi quello che vuoi vedere, anche più cose separate da virgola: emocromo, ferritina, RMN, RX, ecografia. Poi tocca «Crea» e «Scarica (Excel)».","I valori di laboratorio si leggono dai PDF una volta sola: apri «Leggi i valori dai referti», tocca «Prendi da Dropbox» e scegli i PDF. I file non vengono copiati nell'app.","Se il report dice che ad alcuni esami mancano i valori, tocca «Leggili da Dropbox» e scegli i loro PDF.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il foglio completo da stampare o salvare in PDF si fa con «Foglio della storia clinica», in cima."],
+    storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","I referti restano su Dropbox: nell'elenco ogni esame si apre con «Apri», direttamente dal tuo Dropbox. In fondo, «Cartella dei referti su Dropbox» dice all'app dove stanno.","Per il report apri «Crea un report» e scrivi quello che vuoi vedere, anche più cose separate da virgola: emocromo, ferritina, RMN, RX, ecografia. Poi tocca «Crea» e «Scarica (Excel)».","I valori di laboratorio si leggono dai PDF una volta sola: apri «Leggi i valori dai referti», tocca «Scegli i referti su Dropbox», spunta la casellina in alto per prenderli tutti e premi «Scegli». I file non vengono copiati nell'app.","Se il report dice che ad alcuni esami mancano i valori, tocca «Scegli i loro PDF su Dropbox» e prendi quei referti.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il foglio completo da stampare o salvare in PDF si fa con «Foglio della storia clinica», in cima."],
     salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
     pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
     fumo:["Segna ogni sigaretta con un tocco: vedrai quante al giorno e a che ora.","Guarda l'andamento della settimana: ridurre di poco ogni giorno funziona meglio che smettere di colpo senza un piano."],
