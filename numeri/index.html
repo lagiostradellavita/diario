@@ -212,7 +212,9 @@ button{cursor:pointer}
 .opt{min-width:5.556rem;font-family:var(--f-body);font-size:2.4rem;padding:10px 18px}
 .opt.good{background:var(--sun);box-shadow:0 4px 0 var(--sun-deep)}
 .opt.bad{opacity:.35;animation:shake .4s}
-#nextRow{display:flex;justify-content:center;margin-top:16px}
+#nextRow{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px}
+.spiega-box{margin:0;width:100%;box-sizing:border-box;background:#FFF7D6;border:3px solid #FFD000;border-radius:18px;padding:12px 16px;font-size:1.15rem;line-height:1.4;color:#1E1838;overflow-wrap:anywhere}
+.spiega-box:empty{display:none}
 #nextRow .btn{font-size:1.6rem;padding:14px 40px}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
@@ -907,7 +909,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
     </div>
     <div class="stage" id="stage"></div>
     <div class="controls" id="controls"></div>
-    <div id="nextRow" hidden><button class="btn go" id="nextBtn">Avanti</button></div>
+    <div id="nextRow" hidden><p id="spiegaBox" class="spiega-box"></p><button class="btn go" id="nextBtn">Avanti</button></div>
   </section>
 
   <section id="result" hidden>
@@ -1149,7 +1151,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-12-01 19:17';
+const APP_VERSIONE = '2026-12-01 20:09';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2681,7 +2683,7 @@ function nextQ() {
   const q = run.q = makeQ(run.game, run.diff, pickType());
   $('#qText').innerHTML = q.html;
   $('#qSub').innerHTML = q.subHtml; $('#qSub').hidden = !q.subHtml;
-  $('#nextRow').hidden = true;
+  $('#nextRow').hidden = true; $('#spiegaBox').textContent = '';
   const st = $('#stage'), ct = $('#controls');
   st.innerHTML = ''; ct.innerHTML = ''; st.hidden = false;
   q.mount(st, ct); requestAnimationFrame(adatta);
@@ -2748,12 +2750,14 @@ function judge(ok) {
     Promise.race([p, new Promise(r => setTimeout(r, 20000))]).then(() => setTimeout(() => { if (run && run.q === q) nextQ(); }, RM ? 200 : 500));
   } else {
     run.attempts++; run.streak = 0; SND.soft();
-    if (run.attempts >= 2 || q.oneShot) {
+    // regola di tutta l'app: se sbagli, subito la risposta giusta, scritta e letta a voce, con la spiegazione
+    if (true) {
       run.locked = true; run.res.push('help'); run.i++;
       if (q.reveal) q.reveal();
       const nm = prof.info.nome ? ' ' + prof.info.nome : '';
-      const m = q.spiega ? `Non fa niente${nm}! ${q.spiega}` : q.oneShot ? `Guarda dove arriva ${HEROES[run.game].name}. Non fa niente${nm}, la prossima la indovini!` : `Non fa niente${nm}! Ecco la risposta giusta: la prossima ce la fai!`;
-      toast(m, '', 'help', q.spiega ? 12000 : 1300); if (save.settings.voice) say(m);   // la spiegazione resta a lungo: e' li' che si impara la parola
+      const sp = spiegazioneDi(q);
+      $('#spiegaBox').textContent = sp;
+      toast(`Non fa niente${nm}!`, '', 'help', 1300); if (save.settings.voice) say(`Non fa niente${nm}! ${sp}`);
       renderDots();
       $('#nextRow').hidden = false;
     } else {
@@ -2764,6 +2768,27 @@ function judge(ok) {
     }
     hud();
   }
+}
+const APICI = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function testoRisposta(h) {
+  return String(h).replace(/<sup>(\d+)<\/sup>/g, (x, n) => n.split('').map(c => APICI[c]).join(''))
+    .replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/ ([²³⁰¹⁴⁵⁶⁷⁸⁹]+)/g, '$1').trim().replace(/^[\d ]+$/, x => x.replace(/ /g, ''));
+}
+// la risposta giusta in parole: dalla domanda se la dice, altrimenti dal pulsante verde che reveal() ha acceso
+function rispostaDi(q) {
+  if (q.risposta) return q.risposta;
+  const g = $$('#controls .good, #stage .good').map(e => testoRisposta(e.innerHTML)).filter(Boolean);
+  return g.length ? g.join(', ') : '';
+}
+function spiegazioneDi(q) {
+  if (q.spiega) return q.spiega;
+  const r = rispostaDi(q);
+  if (!r) return q.oneShot ? `Guarda dove arriva ${HEROES[run.game].name}: è quella la risposta giusta.` : 'Guarda la risposta giusta: è quella colorata.';
+  // un conto: si rilegge con il risultato al posto del punto di domanda
+  const src = (q.sub || q.text || '').replace(/<[^>]*>/g, '');
+  const rr = r.replace(/[.!]+$/, '');
+  if (/=\s*\?/.test(src)) return `La risposta giusta è ${rr}, perché ${src.replace(/\?/, rr).replace(/\s+/g, ' ').replace(/(\S+) \1(?=\s|$)/g, '$1').trim()}.`;
+  return `La risposta giusta è: ${rr}.`;
 }
 function hud() { $('#stelN').textContent = (save.stelline || 0) % 20; $('#stelDots').textContent = '●'.repeat((save.corrette || 0) % 3) + '○'.repeat(3 - (save.corrette || 0) % 3); $('#streakN').textContent = run.streak; $('#ptsN').textContent = run.pts; $('#streakPill').classList.toggle('hot', run.streak >= 3); }
 function renderDots() { $('#dots').innerHTML = Array.from({ length: run.len }, (_, i) => `<i class="dot ${run.res[i] || ''} ${i === run.i && !run.res[i] ? 'now' : ''}"></i>`).join(''); }
@@ -2936,14 +2961,14 @@ function qTrova(cfg) {
   const t = targetFor(cfg); let L, ui;
   return Q({ text: `Trova il numero ${t}`, sub: cfg.step === 10 ? 'Le decine sono le tacche rosse' : '',
     mount(st, ct) { L = lineView(st, cfg); ui = placeUI(ct, L, cfg, v => judge(v === t), 0); },
-    reveal() { L.pin(t, 'sol'); L.bubble(t); L.scrollTo(t); ui.lock(true); } });
+    risposta: String(t), reveal() { L.pin(t, 'sol'); L.bubble(t); L.scrollTo(t); ui.lock(true); } });
 }
 function qQuale(cfg, g, d) {
   const t = targetFor(cfg); let L, op;
   const pool = cfg.step === 10 ? [t + 10, t - 10, t + 20, t - 20] : null;
   return Q({ text: 'Che numero indica la freccia?',
     mount(st, ct) { L = lineView(st, cfg); L.arrow(t); setTimeout(() => L.scrollTo(t), 50); op = optionsUI(ct, distract(t, cfg.max, d === 0 ? 3 : 4, pool), t); },
-    reveal() { op.reveal(); L.unarrow(); L.pin(t, 'sol'); L.bubble(t); } });
+    risposta: String(t), reveal() { op.reveal(); L.unarrow(); L.pin(t, 'sol'); L.bubble(t); } });
 }
 function qVicini(cfg, g, d) {
   const dir = pick([1, -1]), st = cfg.step; let n;
@@ -2996,7 +3021,7 @@ function qSalti(cfg, g, d) {
       L = lineView(st, cfg); L.frog(a); setTimeout(() => L.scrollTo(a), 50);
       ui = placeUI(ct, L, cfg, async v => { run.locked = true; ui.lock(true); await L.hops(a, stepsFor(g, b)); run.locked = false; judge(v === ans); }, a);
     },
-    reveal() { L.pin(ans, 'sol'); L.bubble(ans); } });
+    risposta: String(ans), reveal() { L.pin(ans, 'sol'); L.bubble(ans); } });
 }
 function qQuanti(cfg, g) {
   let a, c, st;
@@ -3059,7 +3084,7 @@ function qCostruisci(d) {
   return Q({ text: 'Conta i blocchi e scrivi il numero', sub: d === 2 ? 'Quadrato verde = 100, barra rossa = 10, cubetto blu = 1' : 'Barra rossa = 10, cubetto blu = 1',
     say: d === 2 ? 'Conta i blocchi e scrivi il numero. Il quadrato verde vale cento, la barra rossa vale dieci, il cubetto blu vale uno.' : 'Conta i blocchi e scrivi il numero. La barra rossa vale dieci, il cubetto blu vale uno.',
     mount(st, ct) { st.innerHTML = blocksHTML(n, cols) + legend(cols); bx = boxesUI(ct, cols, n); },
-    reveal() { bx.fill(n); } });
+    risposta: String(n), reveal() { bx.fill(n); } });
 }
 function qDettato(d) {
   const n = cifreN(d), cols = colsFor(d), w = parole(n); let bx;
@@ -3069,7 +3094,7 @@ function qDettato(d) {
       $('[data-say]', st).onclick = () => say(w);
       bx = boxesUI(ct, cols, n);
     },
-    reveal() { bx.fill(n); } });
+    risposta: String(n), reveal() { bx.fill(n); } });
 }
 const POW = { h: 100, da: 10, u: 1 };
 const digitOf = (n, c) => Math.floor(n / POW[c]) % 10;
@@ -3100,7 +3125,7 @@ function qAbaco(d) {
       ct.innerHTML = '<div class="adj"><button class="btn go" data-fine>Fatto</button></div>';
       $('[data-fine]', ct).onclick = () => { if (run.locked) return; judge(cols.reduce((a, c, i) => a + vals[i] * POW[c], 0) === n); };
     },
-    reveal() { vals = cols.map(c => digitOf(n, c)); paint(); } });
+    risposta: String(n), reveal() { vals = cols.map(c => digitOf(n, c)); paint(); } });
 }
 function qQuanteDa(d) {
   const n = cifreN(d, true), pl = placesOf(n), ask = d === 0 ? pick(['da', 'u']) : pick(pl), ans = digitOf(n, ask); let op, st0;
@@ -3133,7 +3158,7 @@ function qCambio(d) {
       $('[data-aiuto]', st).onclick = e => { $('.cuberows', st).classList.add('show'); e.currentTarget.hidden = true; say('Ogni fila di dieci cubetti è una decina.'); };
       bx = boxesUI(ct, ['da', 'u'], n);
     },
-    reveal() { $('.cuberows', st0).classList.add('show'); bx.fill(n); } });
+    risposta: String(n), reveal() { $('.cuberows', st0).classList.add('show'); bx.fill(n); } });
 }
 function qPosto(d) {
   const n = cifreN(d, true), cols = colsFor(d), s = String(n), pl = placesOf(n), ask = pick(pl);
@@ -3280,7 +3305,7 @@ function qCalcola(d) {
       $('[data-aiuto]', st).onclick = e => { $('[data-vis]', st).hidden = false; e.currentTarget.hidden = true; say('Ecco un aiutino: conta i pallini.'); };
       bx = boxesUI(ct, cols, P.res);
     },
-    reveal() { bx.fill(P.res); $('.eqq', st0).innerHTML = numHTML(P.res); $('[data-vis]', st0).hidden = false; } });
+    risposta: String(P.res), reveal() { bx.fill(P.res); $('.eqq', st0).innerHTML = numHTML(P.res); $('[data-vis]', st0).hidden = false; } });
 }
 function qMancante(d) {
   const P = calcPair(d, pick([1, -1])), form = P.op > 0 ? pick(['b', 'a']) : 'b', ans = form === 'a' ? P.a : P.b;
@@ -3429,7 +3454,7 @@ function qDividi(d) {
         judge(cuts.size === ok.size && [...ok].every(i => cuts.has(i)));
       };
     },
-    reveal() { cuts.clear(); ok.forEach(i => cuts.add(i)); $$('[data-gap]', st0).forEach(b => b.classList.toggle('on', ok.has(+b.dataset.gap))); clap(w); } });
+    risposta: w.s.join(' - '), reveal() { cuts.clear(); ok.forEach(i => cuts.add(i)); $$('[data-gap]', st0).forEach(b => b.classList.toggle('on', ok.has(+b.dataset.gap))); clap(w); } });
 }
 function qQuante(d) {
   const w = pickWord(d), n = w.s.length; let op;
@@ -3464,7 +3489,7 @@ function qComponi(d) {
       paint();
     },
     retry() { placed = []; paint(); },
-    reveal() { placed = w.s.map((s, i) => tiles.find(t => t.i === i)); paint(); say(w.w); } });
+    risposta: w.w, reveal() { placed = w.s.map((s, i) => tiles.find(t => t.i === i)); paint(); say(w.w); } });
 }
 function qLeggi(d) {
   const w = pickWord(d); let op;
@@ -3688,7 +3713,7 @@ function qTreno(d, extra) {
       paint();
     },
     retry() { placed = []; paint(); },
-    reveal() { placed = words.map((w, k) => tiles.find(t => t.k === k)); paint(); say(F.t); } });
+    risposta: F.t, reveal() { placed = words.map((w, k) => tiles.find(t => t.k === k)); paint(); say(F.t); } });
 }
 function qSenso(d) {
   let S, i = 0; do { S = dalMondo(SENSO, x => x[0]); i++; } while (giaVisto(i, S[0]) && i < 20); remember(S[0]);
@@ -3736,7 +3761,7 @@ function qOrdina(d) {
       paint();
     },
     retry() { placed = []; paint(); },
-    reveal() { placed = words.map((w, k) => tiles.find(t => t.k === k)); paint(); say(words.join(' ')); } });
+    risposta: words.join(' '), reveal() { placed = words.map((w, k) => tiles.find(t => t.k === k)); paint(); say(words.join(' ')); } });
 }
 const NOMI = [
   ['il', 'gatto', 'i', 'gatti', '🐱', 'm'], ['la', 'casa', 'le', 'case', '🏠', 'f'], ['lo', 'zaino', 'gli', 'zaini', '🎒', 'm'], ["l'", 'ape', 'le', 'api', '🐝', 'f'],
@@ -3961,7 +3986,7 @@ function qScelta(c) {
   const giusta = String(c.giusta), sb = [...new Set(c.sbagliate.map(String))].filter(x => x !== giusta).slice(0, (c.quante || 3) - 1);
   const voci = shuffle([giusta, ...sb]).map(v => ({ k: v, html: c.formato ? c.formato(v) : v }));
   let op;
-  return Q({ text: c.text, html: c.html, say: c.say,
+  return Q({ text: c.text, html: c.html, say: c.say, spiega: c.spiega, risposta: testoRisposta(c.formato ? c.formato(giusta) : giusta),
     mount(st, ct) { st.innerHTML = c.fig || ''; st.hidden = !c.fig; op = scelteUI(ct, voci, giusta); const lunghe = voci.some(v => String(v.html).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').length > 8); ct.firstElementChild.classList.add(c.parole || lunghe ? 'opts-testo' : 'opts-num'); },
     reveal() { op.reveal(); } });
 }
@@ -4515,7 +4540,7 @@ function vocDomanda(media, type, d) {
       const spiega2 = `«${p2[0].toUpperCase() + p2.slice(1)}» vuol dire: ${sig2}. Per esempio: ${es2}`, frase = es2.replace(new RegExp(p2, 'i'), '_____');
       return { chiave: 'e' + p2, text: `Quale parola completa la frase? ${frase}`, html: `Quale parola completa la frase?<br><small>${frase}</small>`, say: `Quale parola completa la frase? ${frase.replace('_____', 'bip')}`, giusta: p2, sbagliate: shuffle(banca.filter(x => x[1] !== p2)).slice(0, 3).map(x => x[1]), parole: true, quante: d === 0 && !media ? 3 : 4, spiega: spiega2 };
     });
-    const q = qScelta(c); q.oneShot = true; q.spiega = c.spiega; return q;
+    return qScelta(c);
   })();
 }
 // ---- le scienze dei piu' piccoli (2a e 3a primaria). [livello, domanda, giusta, sbagliate, perche']
@@ -4576,7 +4601,7 @@ const SCIENZE_P = {
 function scPDomanda(type, d) {
   const c = nuova(() => { const [, q, a, w, perche] = pick(SCIENZE_P[type].filter(x => x[0] <= d));
     return { chiave: 'sp' + q, text: q, say: q, giusta: a, sbagliate: shuffle(w), parole: true, quante: d === 0 ? 3 : 4, spiega: `La risposta giusta è: ${a}. ${perche}` }; });
-  const q = qScelta(c); q.oneShot = true; q.spiega = c.spiega; return q;
+  return qScelta(c);
 }
 // ---- scienze di prima media: le domande per argomento. [livello minimo, domanda, giusta, sbagliate]
 const SCIENZE = {
