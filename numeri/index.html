@@ -1151,7 +1151,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-12-01 20:09';
+const APP_VERSIONE = '2026-12-01 20:19';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -4683,21 +4683,95 @@ const SCIENZE = {
   ],
 };
 // domande calcolate: densita' (grandezze) e da Celsius a kelvin (calore)
+// il perche' di ogni domanda di scienze di prima media: si legge dopo la risposta giusta, quando si sbaglia
+const PERCHE_SC = {
+  'Qual è la prima fase del metodo scientifico?': 'Prima si guarda con attenzione il fenomeno: solo dopo si possono fare ipotesi ed esperimenti.',
+  'Una possibile spiegazione di un fenomeno, da verificare con un esperimento, si chiama:': "L'ipotesi è una spiegazione provvisoria: diventa una conclusione solo se l'esperimento la conferma.",
+  'Chi è considerato il padre del metodo scientifico?': 'Galileo, nel Seicento, fu il primo a verificare le idee con esperimenti e misure, invece di fidarsi solo dei libri.',
+  "Dopo aver formulato l'ipotesi, che cosa si fa?": "L'ipotesi va messa alla prova: con l'esperimento si controlla se è vera.",
+  'I dati raccolti in un esperimento si possono ordinare in:': 'Tabelle e grafici mettono in ordine i numeri e fanno vedere subito come cambiano.',
+  'Il metodo scientifico si chiama anche metodo:': "Si chiama sperimentale perché si basa sull'esperimento.",
+  "Se l'esperimento non conferma l'ipotesi, che cosa si fa?": "Un'ipotesi smentita non si butta via il lavoro: se ne cerca un'altra e la si prova di nuovo.",
+  "Qual è l'ordine giusto delle fasi?": "Si osserva, si immagina una spiegazione, la si prova, e solo alla fine si conclude.",
+  "Un'ipotesi confermata da molti esperimenti può diventare:": 'Quando tanti esperimenti danno sempre lo stesso risultato, la spiegazione diventa una legge o una teoria.',
+  'Perché un esperimento deve poter essere ripetuto da altri?': 'Se altri lo rifanno e ottengono lo stesso risultato, siamo sicuri che non era un caso o un errore.',
+  'In un esperimento si cambia una cosa sola alla volta. Come si chiama ciò che si cambia?': "La variabile è ciò che si cambia; tutto il resto si tiene fermo, così si capisce l'effetto di quella sola cosa.",
+  'Una misura che si ottiene da un calcolo con altre misure (per esempio la densità) è una misura:': 'La densità non si legge su uno strumento: si calcola dividendo la massa per il volume, quindi è indiretta.',
+  'La massa è:': "La massa è quanta materia c'è in un corpo, e non cambia se lo porti in un altro posto.",
+  'Il peso è:': 'Il peso è una forza: la Terra tira verso di sé ogni corpo.',
+  'Il volume è:': 'Il volume è quanto spazio occupa un corpo.',
+  'Con quale strumento si misura la massa?': 'La bilancia a due piatti confronta il corpo con pesi campione: così misura la massa.',
+  'Con quale strumento si misura il peso?': 'Il dinamometro ha una molla che si allunga tanto più quanto è forte il peso.',
+  'Con quale strumento si misura il volume di un liquido?': 'Il cilindro graduato ha le tacche dei millilitri: si versa il liquido e si legge.',
+  'Nel Sistema Internazionale la massa si misura in:': "L'unità della massa è il chilogrammo.",
+  'Nel Sistema Internazionale il peso si misura in:': 'Il peso è una forza, e le forze si misurano in newton.',
+  'Un astronauta va sulla Luna. Che cosa succede alla sua massa e al suo peso?': 'La materia del suo corpo è la stessa, ma la Luna attira meno della Terra: la massa resta, il peso cala (circa a un sesto).',
+  'La densità di un corpo si calcola così:': 'La densità dice quanta massa c\'è in ogni unità di volume: si divide la massa per il volume.',
+  '1 litro è uguale a:': 'Un cubo di 10 cm di lato, cioè 1 dm³, contiene esattamente un litro.',
+  '1 millilitro è uguale a:': 'Un litro (1 dm³) è 1000 cm³, quindi un millilitro è un centimetro cubo.',
+  'Quale di queste è una grandezza derivata?': 'Il volume si ricava moltiplicando tre lunghezze: deriva da un\'altra grandezza, quindi è derivata.',
+  "Un corpo galleggia nell'acqua se la sua densità è:": "Un corpo meno denso dell'acqua viene spinto in su e galleggia, come il legno o il ghiaccio.",
+  'Per misurare il volume di un sasso si usa un cilindro con acqua. È una misura:': "Si legge l'acqua prima e dopo aver messo il sasso: la differenza è il volume del sasso.",
+  "La densità dell'acqua è circa:": "Un centimetro cubo d'acqua ha la massa di circa un grammo.",
+  'La materia è:': 'È materia tutto ciò che ha massa e occupa spazio, anche l\'aria che non vediamo.',
+  'Quali sono i tre stati della materia?': 'La materia può essere solida (come il ghiaccio), liquida (come l\'acqua) o aeriforme (come il vapore).',
+  'Un solido ha:': 'Un sasso non cambia forma né volume se lo sposti in un altro contenitore.',
+  'Un liquido ha:': "L'acqua versata in un bicchiere ne prende la forma, ma resta la stessa quantità.",
+  'Un aeriforme (gas) ha:': 'Un gas si allarga e occupa tutto il recipiente in cui si trova.',
+  "In che stato si trova l'olio a temperatura ambiente?": "L'olio scorre e prende la forma del recipiente: è un liquido.",
+  'In che stato si trova il vapore acqueo?': "Il vapore è acqua diventata gas: si disperde nell'aria.",
+  'In che stato si trova un cubetto di ghiaccio?': 'Il ghiaccio ha una forma sua e un volume suo: è un solido.',
+  'Nei solidi le particelle sono:': 'Nei solidi le particelle sono strette e in ordine: per questo hanno una forma fissa.',
+  'Nei gas le particelle sono:': 'Nei gas le particelle sono lontane e corrono dappertutto: per questo il gas riempie tutto lo spazio.',
+  'Quale stato della materia si può comprimere facilmente?': 'Nei gas fra le particelle c\'è tanto spazio vuoto, e si possono avvicinare schiacciando.',
+  "L'acqua salata è:": "Il sale si scioglie e non si vede più: l'acqua salata sembra tutta uguale, quindi è un miscuglio omogeneo.",
+  'Acqua e sabbia formano:': "La sabbia resta visibile nell'acqua: i componenti si distinguono, quindi il miscuglio è eterogeneo.",
+  "Come si separa la sabbia dall'acqua?": "Il filtro lascia passare l'acqua e trattiene i granelli di sabbia.",
+  "Come si recupera il sale sciolto nell'acqua?": "L'acqua evapora e il sale resta sul fondo del recipiente.",
+  'Come si separa la limatura di ferro dalla sabbia?': 'La calamita attira il ferro e lascia la sabbia.',
+  'Con quale strumento si misura la temperatura?': 'Il termometro misura quanto è caldo o freddo un corpo.',
+  'Il calore passa sempre:': 'Il calore va da solo dal più caldo al più freddo, finché i due corpi hanno la stessa temperatura.',
+  'Nella scala Celsius, a quale temperatura il ghiaccio fonde?': 'Nella scala Celsius lo zero è proprio la temperatura a cui il ghiaccio fonde.',
+  "Nella scala Celsius, a quale temperatura bolle l'acqua (al livello del mare)?": "Nella scala Celsius il 100 è la temperatura a cui l'acqua bolle.",
+  'Il passaggio da solido a liquido si chiama:': 'Fondere vuol dire diventare liquido, come il gelato al sole.',
+  'Il passaggio da liquido a solido si chiama:': "Solidificare vuol dire diventare solido, come l'acqua nel freezer.",
+  'Il passaggio da liquido ad aeriforme si chiama:': "Evaporare vuol dire diventare vapore, come l'acqua di una pozzanghera al sole.",
+  'Il passaggio da aeriforme a liquido si chiama:': 'Il vapore che tocca un vetro freddo diventa goccioline: è la condensazione.',
+  'La temperatura normale del corpo umano è circa:': 'Il nostro corpo sta intorno ai 37 °C: sopra si ha la febbre.',
+  'Calore e temperatura sono:': "Il calore è energia che passa da un corpo all'altro; la temperatura dice quanto è caldo un corpo.",
+  'La temperatura indica:': 'Più le particelle si agitano, più il corpo è caldo e la temperatura è alta.',
+  'Nel Sistema Internazionale il calore, che è energia, si misura in:': "L'energia, e quindi anche il calore, si misura in joule.",
+  'Nel Sistema Internazionale la temperatura si misura in:': "L'unità della temperatura nel Sistema Internazionale è il kelvin; i gradi Celsius sono quelli di tutti i giorni.",
+  'Il passaggio diretto da solido ad aeriforme si chiama:': 'Nella sublimazione il solido diventa gas senza passare dal liquido, come la naftalina.',
+  'Il passaggio diretto da aeriforme a solido si chiama:': 'Nel brinamento il vapore diventa ghiaccio direttamente: è la brina sui prati d\'inverno.',
+  'Riscaldando un corpo, di solito il suo volume:': 'Scaldate, le particelle si muovono di più e si allontanano: il corpo si dilata.',
+  'Quale di questi materiali è un buon conduttore di calore?': 'Nei metalli il calore passa in fretta: per questo una pentola si scalda subito.',
+  'Quale di questi materiali è un isolante termico?': 'La lana trattiene l\'aria e lascia passare poco calore: per questo tiene caldo.',
+  'Mentre il ghiaccio fonde, la sua temperatura:': 'Il calore serve a sciogliere il ghiaccio, non a scaldarlo: finché fonde resta a 0 °C.',
+  'Il calore del Sole arriva sulla Terra per:': "Fra il Sole e la Terra c'è il vuoto: il calore arriva come radiazione, cioè per irraggiamento.",
+  'Un cucchiaio di metallo nella minestra calda si scalda per:': 'Il calore passa da una particella all\'altra lungo il metallo: è la conduzione.',
+  "L'aria calda di un termosifone sale e scalda la stanza per:": "L'aria calda è più leggera, sale e fa girare l'aria nella stanza: è la convezione.",
+  "Perché il ghiaccio galleggia sull'acqua?": "Gelando l'acqua si allarga: il ghiaccio è meno denso dell'acqua e galleggia.",
+  'Si mescolano acqua a 80 °C e acqua a 20 °C. La temperatura finale sarà:': "L'acqua calda cede calore a quella fredda: alla fine si arriva a una temperatura in mezzo.",
+};
 function scCalcolo(type) {
   if (type === 'grandezze') {
     const dens = pick([2, 3, 4, 5, 8]), v = pick([10, 20, 25, 50, 100]), m = dens * v;
     return { chiave: `dens${m}-${v}`, text: `Un oggetto ha massa ${m} g e volume ${v} cm³. Qual è la sua densità?`, say: `Un oggetto ha massa ${m} grammi e volume ${v} centimetri cubi. Qual è la sua densità?`,
-      giusta: `${dens} g/cm³`, sbagliate: [`${dens * 10} g/cm³`, `${m + v} g/cm³`, `${(v / m).toFixed(2).replace('.', ',')} g/cm³`], parole: true, quante: 4 };
+      giusta: `${dens} g/cm³`, sbagliate: [`${dens * 10} g/cm³`, `${m + v} g/cm³`, `${(v / m).toFixed(2).replace('.', ',')} g/cm³`], parole: true, quante: 4,
+      spiega: `La risposta giusta è ${dens} g/cm³, perché la densità è massa diviso volume: ${m} : ${v} = ${dens} g/cm³.` };
   }
   const c = pick([-20, -10, 0, 10, 20, 25, 37, 50, 100]), k = c + 273;
   return { chiave: `kel${c}`, text: `${String(c).replace('-', '−')} °C quanti kelvin sono?`, say: `${c} gradi Celsius, quanti kelvin sono?`,
-    giusta: `${k} K`, sbagliate: [`${c - 273} K`, `${k + 10} K`, `${c} K`].map(x => x.replace('-', '−')), parole: true, quante: 4 };
+    giusta: `${k} K`, sbagliate: [`${c - 273} K`, `${k + 10} K`, `${c} K`].map(x => x.replace('-', '−')), parole: true, quante: 4,
+    spiega: `La risposta giusta è ${k} K, perché per passare dai gradi Celsius ai kelvin si aggiunge 273: ${String(c).replace('-', '−')} + 273 = ${k}.` };
 }
 function scDomanda(type, d) {
   return qScelta(nuova(() => {
     if (d >= 2 && (type === 'grandezze' || type === 'calore') && Math.random() < .35) return scCalcolo(type);
     const [, q, a, w] = pick(SCIENZE[type].filter(x => x[0] <= d));
-    return { chiave: 'sc' + q, text: q, say: q, giusta: a, sbagliate: shuffle(w), parole: true, quante: d === 0 ? 3 : 4 };
+    return { chiave: 'sc' + q, text: q, say: q, giusta: a, sbagliate: shuffle(w), parole: true, quante: d === 0 ? 3 : 4,
+      spiega: PERCHE_SC[q] ? `La risposta giusta è: ${a.replace(/[.!]+$/, '')}. ${PERCHE_SC[q]}` : undefined };
   }));
 }
 // ---- insiemi
