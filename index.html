@@ -7295,3 +7295,13 @@
 })();
 </script>
 <script src="giostra/torna.js"></script>
+
+<script>
+/* CONTEGGIO ANONIMO DELLE APERTURE (La Giostra della Vita, 2/12/2026). Manda SOLO «l'app e' stata aperta» al catalogo della
+   cooperativa, per sapere quante persone la usano: nessun dato di chi la usa, nessun contenuto, niente cookie ne' memoria nel
+   browser. Se non riesce non succede niente. */
+(function () { try { if (location.protocol !== "https:") return;
+  fetch("https://app-contabilita.onrender.com/pubblico/visita", { method: "POST", mode: "no-cors", keepalive: true,
+    headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ evento: "uso", prodotto: "Diario Salute" }) }).catch(function () {});
+} catch (e) { /* niente */ } })();
+</script>
