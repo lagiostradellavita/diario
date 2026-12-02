@@ -1151,7 +1151,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-12-01 21:49';
+const APP_VERSIONE = '2026-12-02 00:29';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -1250,7 +1250,7 @@ const ENGINE = `<g><path d="M-6 -22 q-6 -4 -2 -9 q6 -3 9 1 q6 -2 7 4" fill="#FFF
   <circle class="fr-eye" cx="10" cy="0" r="4.5"/><circle class="fr-eye" cx="21" cy="0" r="4.5"/><circle class="fr-pupil" cx="11" cy="0.5" r="2.5"/><circle class="fr-pupil" cx="22" cy="0.5" r="2.5"/>
   <path class="fr-mouth" d="M11 8 Q16 12 21 8"/><circle class="fr-cheek" cx="5" cy="7" r="2.4"/>
   ${[-18, -2, 16].map(x => `<circle cx="${x}" cy="20" r="6.5" fill="#2A2346"/><circle cx="${x}" cy="20" r="2.5" fill="#FFD000"/>`).join('')}</g>`;
-const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, scienze: { name: 'Lia', art: OWL }, vocabolario: { name: 'Vera', art: OWL }, vocabolario_m: { name: 'Vera', art: OWL }, scienzine: { name: 'Nico', art: FROG }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
+const HEROES = { treno: { name: 'Ciuf', art: ENGINE }, lettere: { name: 'Leo', art: LION }, sillabe: { name: 'Olga', art: OWL }, leggo: { name: 'Pio', art: CHICK }, frasi: { name: 'Gigi', art: GIRAFFE }, italiano: { name: 'Otto', art: OCTO }, forme: { name: 'Tina', art: TURTLE }, frazioni: { name: 'Sofia', art: OWL }, numeri: { name: 'Marco', art: BUNNY }, potenze: { name: 'Nina', art: HEDGE }, divisibilita: { name: 'Teo', art: FROG }, geometria: { name: 'Ada', art: TURTLE }, grammatica: { name: 'Dante', art: LION }, verbi: { name: 'Bea', art: OCTO }, ortografia: { name: 'Gaia', art: GIRAFFE }, insiemi: { name: 'Ivo', art: CHICK }, grafici: { name: 'Greta', art: PUP }, misure: { name: 'Max', art: GIRAFFE }, scienze: { name: 'Lia', art: OWL }, vocabolario: { name: 'Vera', art: OWL }, vocabolario_m: { name: 'Vera', art: OWL }, scienzine: { name: 'Nico', art: FROG }, numa: { name: 'Numa', art: BUNNY }, problemi_m: { name: 'Pitagora', art: OWL }, angoli: { name: 'Ezio', art: HEDGE }, figure: { name: 'Fede', art: BUNNY }, l20: { name: 'Bobo', art: PUP }, l100: { name: 'Zip', art: HEDGE }, cifre: { name: 'Saltino', art: FROG }, calc: { name: 'Lola', art: BUNNY } };
 const heroSvg = k => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${HEROES[k].art}</svg>`;
 /* ---------- ambientazioni: personaggi, scenari, parole e frasi ---------- */
 // ogni ambientazione cambia la specie dei personaggi, non il loro nome: Leo resta Leo, anche da dinosauro
@@ -1949,7 +1949,7 @@ function decisi(svg) {
   return svg.replace(/<\/g>\s*$/, occhi.map(([x, y, r]) => ciglio(x, y, r, occhi.length === 1 ? 1 : x < mid ? 1 : -1)).join('') + '</g>');
 }
 // un personaggio nuovo prende, nelle ambientazioni, il ritratto di uno che c'e' gia'
-const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc', scienze: 'sillabe', vocabolario: 'leggo', vocabolario_m: 'leggo', scienzine: 'cifre' };
+const ARTE_COME = { frazioni: 'sillabe', numeri: 'calc', potenze: 'l100', divisibilita: 'cifre', geometria: 'forme', grammatica: 'lettere', verbi: 'italiano', ortografia: 'frasi', insiemi: 'leggo', grafici: 'l20', misure: 'frasi', angoli: 'l100', figure: 'calc', scienze: 'sillabe', vocabolario: 'leggo', vocabolario_m: 'leggo', scienzine: 'cifre', numa: 'calc', problemi_m: 'l100' };
 const ANIMALI_ART = Object.fromEntries(Object.entries(HEROES).map(([k, h]) => [k, decisi(h.art)]));
 Object.keys(HEROES).forEach(k => Object.defineProperty(HEROES[k], 'art', { configurable: true, enumerable: true, get: () => { const A = MONDI[mondo()].art; return (A && (A[k] || A[ARTE_COME[k]])) || ANIMALI_ART[k]; } }));
 const heroIn = (m, k) => `<svg viewBox="-34 -33 68 60" aria-hidden="true">${(MONDI[m].art && (MONDI[m].art[k] || MONDI[m].art[ARTE_COME[k]])) || ANIMALI_ART[k]}</svg>`;
@@ -1980,7 +1980,7 @@ const PL = ['u', 'da', 'h'];
 const NAME = { h: 'centinaia', da: 'decine', u: 'unità' };
 const placesOf = n => { const s = String(n); return [...s].map((c, i) => PL[s.length - 1 - i]); };
 const tsp = v => { const p = placesOf(v); return [...String(v)].map((c, i) => `<tspan class="c-${p[i]}">${c}</tspan>`).join(''); };
-const numHTML = v => { const p = placesOf(v); return `<span class="num">${[...String(v)].map((c, i) => `<span class="c-${p[i]}">${c}</span>`).join('')}</span>`; };
+const numHTML = v => { const p = placesOf(v); return `<span class="num">${[...String(v)].map((c, i) => `<span class="c-${p[i] || 'k'}">${c}</span>`).join('')}</span>`; };
 const colorNums = t => t.replace(/\d+/g, m => numHTML(+m));
 
 /* ---------- salvataggio ---------- */
@@ -2528,6 +2528,9 @@ const GAMES = {
   cifre: { cat: 'mat', name: 'Unità e Decine di Saltino', desc: 'Distingui unità e decine: abaco, blocchi, cifre colorate',
     types: [['cambio', '10 unità = 1 decina'], ['abaco', "L'abaco"], ['quanteda', 'Quante decine? Quante unità?'], ['scomponi', 'Scomponi il numero'], ['costruisci', 'Conta i blocchi'], ['posto', 'Tocca la cifra'], ['dettato', 'Dettato'], ['ricalca', 'Ricalca']],
     diffs: ['Fino a 20', 'Fino a 99', 'Con le centinaia'] },
+  numa: { cat: 'mat', name: 'I Numeri di Numa', desc: 'Tabelline, doppio e metà, confronti, pari e dispari, sequenze, problemi, soldi e orologio',
+    types: [['tabelline', 'Le tabelline'], ['doppio', 'Doppio e metà'], ['confronta', 'Più grande o più piccolo'], ['pari', 'Pari e dispari'], ['sequenza', 'Che numero viene dopo?'], ['problemi', 'I problemi'], ['soldi', 'I soldi e il resto'], ['orologio', "L'orologio"]],
+    diffs: ['Fino a 20', 'Fino a 50', 'Fino a 100'] },
   calc: { cat: 'mat', name: 'I Conti di Lola', desc: 'Contare, addizioni e sottrazioni',
     types: [['conta', 'Conta e somma'], ['calcola', 'Quanto fa?'], ['mancante', 'Il numero che manca'], ['amici', 'Amici del 10'], ['problemi', 'Problemi']],
     diffs: ['Fino a 10', 'Fino a 20', 'Fino a 100'] },
@@ -2538,6 +2541,9 @@ const GAMES = {
   frazioni: { cat: 'mat', media: true, name: 'Le Frazioni di Sofia', desc: 'Segmenti, frazioni e volte: un mezzo, un terzo, un quarto, un quinto',
     types: [['parte', 'Che parte è? (disegno)'], ['volte', 'Quante volte? (disegno)'], ['dellafraz', 'La frazione di un segmento'], ['dellevolte', 'Le volte di un segmento'], ['inverso', 'Dal pezzo al tutto']],
     diffs: ['1/2 e 1/3, 2 e 3 volte', 'Fino a 1/5 e 5 volte', 'Numeri più grandi'] },
+  problemi_m: { cat: 'mat', media: true, name: 'I Problemi di Pitagora', desc: 'Numeri decimali, arrotondamenti, numeri romani e problemi',
+    types: [['decimali', 'I numeri decimali'], ['arrotonda', 'Arrotondare'], ['romani', 'I numeri romani'], ['problemi', 'I problemi']],
+    diffs: ['Facile', 'Medio', 'Difficile'] },
   numeri: { cat: 'mat', media: true, name: 'I Numeri di Marco', desc: 'Operazioni, espressioni, proprietà e valore delle cifre',
     types: [['operazioni', 'Le quattro operazioni'], ['espressioni', 'Le espressioni'], ['proprieta', 'Le proprietà'], ['valore', 'Il valore delle cifre']],
     diffs: ['Numeri piccoli', 'Numeri grandi', 'Con le parentesi'] },
@@ -2664,6 +2670,8 @@ function makeQ(g, d, type) {
   if (g === 'scienze') return scDomanda(type, d);
   if (g === 'vocabolario' || g === 'vocabolario_m') return vocDomanda(g === 'vocabolario_m', type, d);
   if (g === 'scienzine') return scPDomanda(type, d);
+  if (g === 'numa') return ({ tabelline: nTabelline, doppio: nDoppio, confronta: nConfronta, pari: nPari, sequenza: nSequenza, problemi: nProblemi, soldi: nSoldi, orologio: nOrologio })[type](d);
+  if (g === 'problemi_m') return ({ decimali: pDecimali, arrotonda: pArrotonda, romani: pRomani, problemi: pProblemi })[type](d);
   if (g === 'frazioni') return ({ parte: qFrParte, volte: qFrVolte, dellafraz: qFrDellaFraz, dellevolte: qFrDelleVolte, inverso: qFrInverso })[type](d);
   if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione })[type](d);
   if (g === 'lettere') return ({ iniziale: qIniziale, vocale: qVocale, maiusc: qMaiusc, suono: qSuono })[type](d);
@@ -4447,6 +4455,110 @@ function msSI(d) {
     return { chiave: `si${gr}`, text: `Nel Sistema Internazionale, l'unità di misura della ${gr} è:`, say: `Nel Sistema Internazionale, qual è l'unità di misura della ${gr}?`, giusta: u, sbagliate: shuffle(SI.map(x => x[1]).filter(x => x !== u)).concat(['grammo', 'ora']), parole: true };
   }));
 }
+// ---- matematica in piu': «I Numeri di Numa» (2a primaria) e «I Problemi di Pitagora» (1a media)
+// Ogni domanda porta la sua spiegazione: quando si sbaglia si legge e si sente il conto fatto bene
+const NOMI_PB = ['Luca', 'Sara', 'Marco', 'Giulia', 'Paolo', 'Anna', 'Tommaso', 'Sofia', 'Nina', 'Leo'];
+const COSE_PB = [['figurine', 'figurina'], ['caramelle', 'caramella'], ['biglie', 'biglia'], ['matite', 'matita'], ['mele', 'mela'], ['adesivi', 'adesivo']];
+const virgola = x => (Math.round(x * 1000) / 1000).toString().replace('.', ',');
+const vicini = (r, quanti, min = 0) => { const s = new Set(); for (const d of shuffle([1, -1, 2, -2, 10, -10, 3, -3])) { if (s.size >= quanti) break; if (r + d >= min && r + d !== r) s.add(r + d); } return [...s]; };
+const qN = (chiave, text, say, giusta, sbagliate, spiega, extra = {}) => qScelta(nuova(() => ({ chiave, text, say: say || text, giusta, sbagliate, formato: extra.parole ? undefined : numF, parole: !!extra.parole, quante: extra.quante || 3, spiega, ...extra })));
+const maxDi = d => [20, 50, 100][d];
+
+function nTabelline(d) {
+  const tab = [[2, 3, 4, 5, 10], [2, 3, 4, 5, 6, 10], [2, 3, 4, 5, 6, 7, 8, 9, 10]][d];
+  const a = pick(tab), b = rnd(1, 10), r = a * b;
+  const somma = b >= 2 && b <= 5 ? `, cioè ${Array(b).fill(a).join(' + ')} = ${r}` : '';
+  return qN(`tab${a}x${b}`, `${a} × ${b} = ?`, `${a} per ${b}, quanto fa?`, r, [r + a, r - a, r + 1, a + b].filter(x => x > 0 && x !== r),
+    `La risposta giusta è ${r}: ${a} × ${b} = ${r}, perché vuol dire ${a} preso ${b} volt${b === 1 ? 'a' : 'e'}${somma}.`);
+}
+function nDoppio(d) {
+  const meta = Math.random() < .5, x = meta ? 2 * rnd(1, maxDi(d) / 2) : rnd(1, maxDi(d) / 2);
+  if (meta) return qN(`meta${x}`, `Qual è la metà di ${x}?`, '', x / 2, [x * 2, x / 2 + 1, x / 2 - 1, x - 2].filter(y => y > 0 && y !== x / 2),
+    `La risposta giusta è ${x / 2}: la metà è il numero diviso in due parti uguali, e ${x / 2} + ${x / 2} = ${x}.`);
+  return qN(`doppio${x}`, `Qual è il doppio di ${x}?`, '', 2 * x, [x + 2, 2 * x + 2, 2 * x - 1, x + 10].filter(y => y > 0 && y !== 2 * x),
+    `La risposta giusta è ${2 * x}: il doppio è il numero preso due volte, ${x} + ${x} = ${2 * x}.`);
+}
+function nConfronta(d) {
+  const m = maxDi(d), a = rnd(1, m), b = Math.random() < .15 ? a : rnd(1, m), seg = a < b ? '<' : a > b ? '>' : '=';
+  const parola = { '<': 'è più piccolo di', '>': 'è più grande di', '=': 'è uguale a' }[seg];
+  return qN(`conf${a}-${b}`, `Quale segno va fra ${a} e ${b}?`, `Quale segno va fra ${a} e ${b}?`, `${a} ${seg} ${b}`, ['<', '>', '='].filter(x => x !== seg).map(x => `${a} ${x} ${b}`),
+    `La risposta giusta è ${a} ${seg} ${b}: ${a} ${parola} ${b}. La punta del segno guarda sempre il numero più piccolo.`, { parole: true });
+}
+function nPari(d) {
+  const x = rnd(1, maxDi(d) * (d === 2 ? 10 : 1)), pari = x % 2 === 0, u = x % 10;
+  return qN(`pari${x}`, `Il numero ${nIt(x)} è pari o dispari?`, '', pari ? 'Pari' : 'Dispari', [pari ? 'Dispari' : 'Pari'],
+    `La risposta giusta è ${pari ? 'pari' : 'dispari'}: si guarda l'ultima cifra, ${u}. I numeri che finiscono con 0, 2, 4, 6, 8 sono pari; con 1, 3, 5, 7, 9 sono dispari.`, { parole: true, quante: 2 });
+}
+function nSequenza(d) {
+  const passo = pick([[1, 2], [2, 3, 5, 10], [2, 3, 4, 5, 10, -2, -5]][d]), n0 = passo < 0 ? rnd(30, maxDi(d)) : rnd(0, 10);
+  const seq = [0, 1, 2, 3].map(i => n0 + i * passo), r = n0 + 4 * passo;
+  const come = passo > 0 ? `si aggiunge ${passo}` : `si toglie ${-passo}`;
+  return qN(`seq${n0}${passo}`, `Che numero viene dopo? ${seq.join(', ')}, …`, `Che numero viene dopo ${seq.join(', ')}?`, r, [r + 1, r - 1, r + passo, seq[3]].filter(x => x >= 0 && x !== r),
+    `La risposta giusta è ${r}: ogni volta ${come}, quindi ${seq[3]} ${passo > 0 ? '+' : '−'} ${Math.abs(passo)} = ${r}.`);
+}
+function nProblemi(d) {
+  const N = pick(NOMI_PB), [cose] = pick(COSE_PB), tipo = pick(d === 0 ? ['piu', 'meno'] : d === 1 ? ['piu', 'meno', 'piu2'] : ['piu', 'meno', 'per', 'diviso']);
+  if (tipo === 'piu' || tipo === 'piu2') { const a = rnd(2, maxDi(d) / 2), b = rnd(2, maxDi(d) / 2), r = a + b;
+    return qN(`pb+${a}${b}`, `${N} ha ${a} ${cose}. Ne riceve ancora ${b}. Quante ${cose} ha adesso?`, '', r, vicini(r, 3, 1), `La risposta giusta è ${r}: ne aggiunge, quindi si fa l'addizione, ${a} + ${b} = ${r}.`); }
+  if (tipo === 'meno') { const a = rnd(5, maxDi(d)), b = rnd(1, a - 1), r = a - b;
+    return qN(`pb-${a}${b}`, `${N} ha ${a} ${cose}. Ne regala ${b}. Quante ${cose} rimangono a ${N}?`, '', r, [...vicini(r, 2, 0), a + b].filter(x => x !== r), `La risposta giusta è ${r}: ne toglie, quindi si fa la sottrazione, ${a} − ${b} = ${r}.`); }
+  if (tipo === 'per') { const a = rnd(2, 6), b = rnd(2, 6), r = a * b;
+    return qN(`pbx${a}${b}`, `${N} ha ${a} sacchetti. In ogni sacchetto ci sono ${b} ${cose}. Quante ${cose} in tutto?`, '', r, [a + b, r + b, r - a].filter(x => x > 0 && x !== r), `La risposta giusta è ${r}: ${a} sacchetti da ${b} sono ${a} × ${b} = ${r}.`); }
+  const b = rnd(2, 5), r = rnd(2, 6), a = b * r;
+  return qN(`pb:${a}${b}`, `${N} divide ${a} ${cose} fra ${b} amici, in parti uguali. Quante ${cose} a ciascuno?`, '', r, [r + 1, r - 1, a - b].filter(x => x > 0 && x !== r), `La risposta giusta è ${r}: dividere in parti uguali è la divisione, ${a} : ${b} = ${r}.`);
+}
+function nSoldi(d) {
+  const costo = rnd(1, [5, 15, 40][d]), paga = [5, 10, 20, 50].find(x => x > costo) || 50, r = paga - costo;
+  const cosa = pick(['un gelato', 'un quaderno', 'un pallone', 'un libro', 'una merenda']);
+  return qN(`soldi${costo}${paga}`, `${cosa[0].toUpperCase() + cosa.slice(1)} costa ${costo} euro. Paghi con ${paga} euro. Quanto ti danno di resto?`, '', r, vicini(r, 3, 0).filter(x => x !== costo),
+    `La risposta giusta è ${r} euro: il resto è quello che paghi meno quello che costa, ${paga} − ${costo} = ${r}.`);
+}
+function nOrologio(d) {
+  const h = rnd(1, 12), piu = rnd(1, d === 0 ? 2 : 5), r = ((h + piu - 1) % 12) + 1;
+  return qN(`ora${h}${piu}`, `Sono le ${h}. Che ore saranno fra ${piu} or${piu === 1 ? 'a' : 'e'}?`, '', `Le ${r}`, [`Le ${((r) % 12) + 1}`, `Le ${((r + 10) % 12) + 1}`, `Le ${h}`].filter(x => x !== `Le ${r}`),
+    `La risposta giusta è: le ${r}. Si contano ${piu} or${piu === 1 ? 'a' : 'e'} in avanti partendo dalle ${h}${h + piu > 12 ? ': dopo le 12 si ricomincia da 1' : ''}.`, { parole: true });
+}
+
+// 1a media
+function pDecimali(d) {
+  if (Math.random() < .5) {
+    const a = rnd(1, 9) / 10, b = Math.round((a + (Math.random() < .5 ? -1 : 1) * rnd(1, 9) / 100) * 100) / 100, gr = a > b ? a : b;
+    return qN(`dec${a}${b}`, `Quale numero è più grande: ${virgola(a)} o ${virgola(b)}?`, '', virgola(gr), [virgola(gr === a ? b : a)],
+      `La risposta giusta è ${virgola(gr)}. Si confrontano prima i decimi, poi i centesimi: scritti con due cifre dopo la virgola, ${virgola(a).padEnd(4, '0')} e ${virgola(b).padEnd(4, '0')}, si vede subito qual è il più grande.`, { parole: true, quante: 2 });
+  }
+  const a = rnd(1, [9, 50, 99][d]) + rnd(1, 9) / 10, b = rnd(1, 9) + rnd(1, 99) / 100, r = Math.round((a + b) * 100) / 100;
+  return qN(`decs${a}${b}`, `${virgola(a)} + ${virgola(b)} = ?`, '', virgola(r), [virgola(Math.round((r + .1) * 100) / 100), virgola(Math.round((r - 1) * 100) / 100), virgola(Math.round((a + b * 10) * 100) / 100)],
+    `La risposta giusta è ${virgola(r)}: si mettono in colonna con la virgola sotto la virgola, e si sommano centesimi con centesimi e decimi con decimi.`, { parole: true, quante: 4 });
+}
+function pArrotonda(d) {
+  const x = Math.round((rnd(1, 99) + rnd(1, 999) / 1000) * 1000) / 1000, a = pick(d === 0 ? ['unità'] : ['unità', 'decimi', 'centesimi']), k = { 'unità': 1, decimi: 10, centesimi: 100 }[a];
+  const r = Math.round(x * k) / k, giu = Math.floor(x * k) / k, su = Math.ceil(x * k) / k;
+  return qN(`arr${x}${a}`, `Arrotonda ${virgola(x)} ${a === 'unità' ? "all'unità" : 'ai ' + a}`, '', virgola(r), [virgola(giu === r ? su : giu), virgola(Math.trunc(x)), virgola(Math.round((r + 1 / k) * k) / k)].filter(v => v !== virgola(r)),
+    `La risposta giusta è ${virgola(r)}: si guarda la cifra subito dopo ${a === 'unità' ? "l'unità" : 'i ' + a}; se è 5 o più si arrotonda in su, altrimenti in giù.`, { parole: true });
+}
+const ROMANI = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+const romano = n => { let s = ''; for (const [v, c] of ROMANI) while (n >= v) { s += c; n -= v; } return s; };
+function pRomani(d) {
+  const x = rnd(1, [40, 400, 2030][d]), rx = romano(x), aRomano = Math.random() < .5;
+  const spiega = `La risposta giusta è ${aRomano ? rx : nIt(x)}: ${rx} = ${x}. I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000; un simbolo più piccolo prima di uno più grande si toglie (IV = 4).`;
+  if (aRomano) return qN(`rom${x}`, `Come si scrive ${x} in numeri romani?`, '', rx, [romano(x + 1), romano(Math.max(1, x - 1)), romano(x + 10)].filter(v => v !== rx), spiega, { parole: true });
+  return qN(`rom-${x}`, `Quanto vale il numero romano ${rx}?`, '', x, vicini(x, 3, 1), spiega);
+}
+function pProblemi(d) {
+  const t = pick(['resto', 'gruppi', 'media', 'tot']);
+  if (t === 'resto') { const c = rnd(3, [12, 25, 40][d]), n = rnd(2, 4), tot = c * n, paga = [20, 50, 100, 200].find(x => x > tot), r = paga - tot;
+    return qN(`pr-r${c}${n}`, `Un libro costa ${c} €. Ne compri ${n} e paghi con ${paga} €. Quanto ricevi di resto?`, '', r, [paga - c, r + c, tot].filter(x => x > 0 && x !== r),
+      `La risposta giusta è ${r} €: prima la spesa, ${n} × ${c} = ${tot} €; poi il resto, ${paga} − ${tot} = ${r} €.`); }
+  if (t === 'gruppi') { const g = rnd(2, 6), r = rnd(3, 8), tot = g * r;
+    return qN(`pr-g${tot}${g}`, `In una classe ci sono ${tot} alunni. Si dividono in gruppi da ${g}. Quanti gruppi si formano?`, '', r, [r + 1, r - 1, tot - g].filter(x => x > 0 && x !== r),
+      `La risposta giusta è ${r}: si divide il totale per quanti sono in ogni gruppo, ${tot} : ${g} = ${r}.`); }
+  if (t === 'media') { const v = [rnd(4, 9), rnd(4, 9)]; const m = rnd(5, 8); v.push(m * 3 - v[0] - v[1]); if (v[2] < 1 || v[2] > 10) return pProblemi(d);
+    return qN(`pr-m${v}`, `Nelle verifiche Marta ha preso ${v.join(', ')}. Qual è la sua media?`, '', m, [m + 1, m - 1, v[0] + v[1] + v[2]].filter(x => x !== m),
+      `La risposta giusta è ${m}: la media si trova sommando i voti e dividendo per quanti sono, (${v.join(' + ')}) : 3 = ${m * 3} : 3 = ${m}.`); }
+  const p = rnd(2, 9) * 10, q = rnd(3, 12), r = p * q;
+  return qN(`pr-t${p}${q}`, `Un'auto percorre ${p} km all'ora. Quanti km fa in ${q} ore?`, '', r, [p + q, r + p, r - p].filter(x => x > 0 && x !== r),
+    `La risposta giusta è ${nIt(r)} km: in ogni ora fa ${p} km, quindi in ${q} ore ${p} × ${q} = ${nIt(r)} km.`);
+}
 // ---- il vocabolario: parole poco usate, da scoprire. [livello, parola, che cosa vuol dire, una frase d'esempio con la parola]
 // Si sbaglia una volta sola: subito si vede la risposta giusta, con il significato e l'esempio, cosi' la parola si impara
 const PAROLE_P = [
@@ -5286,7 +5398,7 @@ function toyBlocks(ch, kind) {
 const allaMedia = p => /media/i.test((p && p.info && p.info.classe) || '');
 // alla media si vedono solo i giochi della media, alla primaria solo gli altri
 // alla media nell'ordine del programma di prima media
-const ORDINE_MEDIA = ['scienze', 'insiemi', 'numeri', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia', 'vocabolario_m'];
+const ORDINE_MEDIA = ['scienze', 'insiemi', 'numeri', 'problemi_m', 'potenze', 'divisibilita', 'frazioni', 'grafici', 'misure', 'geometria', 'angoli', 'figure', 'grammatica', 'verbi', 'ortografia', 'vocabolario_m'];
 // che cosa e quanto difficile, in funzione della classe (o, se manca, dell'eta'):
 // infanzia -> pochi giochi e facili; 1a primaria facile, 2a media difficolta', dalla 3a difficile;
 // alla media: 1a facile, 2a medio, 3a difficile. Si puo' sempre cambiare a mano.
