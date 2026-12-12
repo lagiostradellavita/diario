@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 287; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 288; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -1439,6 +1439,13 @@
           <div id="psicoManage" class="chip-manage"></div>
         </div>
       </div>
+      <div style="margin-top:14px">
+        <div class="prog-flabel">📷 Foto del fastidio (facoltativa)</div>
+        <p class="fineprint" style="margin:2px 0 8px">Per esempio una dermatite o un rossore: la foto resta <b>attaccata a questo fastidio e a oggi</b> e la rivedi nello Storico. <b>Non lascia il telefono.</b></p>
+        <button type="button" class="link-btn" id="saluteFotoBtn" style="padding:8px 2px;text-align:left">📷 Scatta o scegli una foto</button>
+        <input type="file" id="saluteFotoInput" accept="image/*" style="display:none">
+        <div class="allegato-info" id="saluteFotoInfo" hidden></div>
+      </div>
       <button class="primary" id="saluteReg" style="margin-top:14px">Registra adesso</button>
         </div>
       </div>
@@ -2027,7 +2034,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v287 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v288 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -3750,7 +3757,9 @@
         var del=document.createElement("button"); del.className="tl-del"; del.textContent="×"; del.setAttribute("aria-label","Elimina");
         del.onclick=function(){ saluteLog=saluteLog.filter(function(y){return y.id!==x.id;}); if(editingSaluteId===x.id) cancelEditSalute(); saveSaluteLog(); renderSalute(); };
         var st=document.createElement("button"); st.className="tl-edit"; st.textContent="📌"; st.style.opacity=x.rilevante?"1":"0.3"; st.setAttribute("aria-label","Segna come rilevante"); st.title=x.rilevante?"Rilevante — tocca per togliere":"Segna come rilevante (📌)"; (function(xx){ st.onclick=function(){ xx.rilevante=!xx.rilevante; saveSaluteLog(); renderSalute(); }; })(x);
-        row.appendChild(st); row.appendChild(ed); row.appendChild(te); row.appendChild(del); body.appendChild(row);
+        row.appendChild(st);
+        if(x.foto){ var ph=document.createElement("button"); ph.className="tl-edit"; ph.textContent="📷"; ph.setAttribute("aria-label","Vedi la foto"); ph.title="Vedi la foto"; (function(id){ ph.onclick=function(){ try{ docView(id); }catch(e){} }; })(x.foto); row.appendChild(ph); }
+        row.appendChild(ed); row.appendChild(te); row.appendChild(del); body.appendChild(row);
       });
       body.appendChild(noteGSection(g.dk));
       h.onclick=function(){ var willOpen=body.hidden; body.hidden=!willOpen; saluteDayOpen[g.dk]=willOpen; var chev=h.querySelector(".dchev"); if(chev) chev.textContent=willOpen?"▾":"▸"; };
@@ -3795,11 +3804,37 @@
     document.getElementById("bodyNota").hidden=false; document.getElementById("collapNota").classList.add("open");
     document.getElementById("bodyFastidi").hidden=false; document.getElementById("collapFastidi").classList.add("open");
     document.getElementById("bodyPsico").hidden=false; document.getElementById("collapPsico").classList.add("open");
+    salutePendingFile=null; saluteRimuoviFoto=false; saluteKeepFotoId=x.foto||null; try{ renderSaluteFotoInfo(); }catch(e){}
     updateSaluteCount();
     document.getElementById("saluteReg").textContent="Salva modifiche";
     scrollToEl(document.getElementById("saluteReg").parentNode);
   }
-  function cancelEditSalute(){ editingSaluteId=null; var b=document.getElementById("saluteReg"); if(b) b.textContent="Registra adesso"; whenHide("saluteWhen"); }
+  function cancelEditSalute(){ editingSaluteId=null; var b=document.getElementById("saluteReg"); if(b) b.textContent="Registra adesso"; whenHide("saluteWhen"); try{ resetSaluteFoto(); }catch(e){} }
+  // ---- Foto del fastidio: scatta/scegli, resta attaccata alla voce e al giorno ----
+  var salutePendingFile=null;   // nuova foto scelta ma non ancora salvata
+  var saluteKeepFotoId=null;    // in modifica: id della foto gia' allegata (da conservare)
+  var saluteRimuoviFoto=false;  // in modifica: l'utente ha tolto la foto
+  function renderSaluteFotoInfo(){
+    var info=document.getElementById("saluteFotoInfo"), btn=document.getElementById("saluteFotoBtn"); if(!info) return;
+    info.innerHTML="";
+    if(salutePendingFile){
+      info.hidden=false;
+      var s=document.createElement("span"); s.textContent="📷 "+(salutePendingFile.name||"foto pronta"); info.appendChild(s);
+      var x=document.createElement("button"); x.type="button"; x.className="link-btn"; x.style.padding="2px 6px"; x.textContent="togli"; x.onclick=function(){ salutePendingFile=null; var fi=document.getElementById("saluteFotoInput"); if(fi) fi.value=""; renderSaluteFotoInfo(); }; info.appendChild(x);
+      if(btn) btn.textContent="📷 Cambia foto";
+    } else if(saluteKeepFotoId && !saluteRimuoviFoto){
+      info.hidden=false;
+      var s2=document.createElement("span"); s2.textContent="📷 foto allegata"; info.appendChild(s2);
+      var vv=document.createElement("button"); vv.type="button"; vv.className="link-btn"; vv.style.padding="2px 6px"; vv.textContent="vedi"; vv.onclick=function(){ try{ docView(saluteKeepFotoId); }catch(e){} }; info.appendChild(vv);
+      var rr=document.createElement("button"); rr.type="button"; rr.className="link-btn"; rr.style.padding="2px 6px"; rr.textContent="rimuovi"; rr.onclick=function(){ saluteRimuoviFoto=true; renderSaluteFotoInfo(); }; info.appendChild(rr);
+      if(btn) btn.textContent="📷 Sostituisci foto";
+    } else {
+      info.hidden=true;
+      if(btn) btn.textContent="📷 Scatta o scegli una foto";
+    }
+  }
+  function resetSaluteFoto(){ salutePendingFile=null; saluteKeepFotoId=null; saluteRimuoviFoto=false; var fi=document.getElementById("saluteFotoInput"); if(fi) fi.value=""; try{ renderSaluteFotoInfo(); }catch(e){} }
+  (function(){ var btn=document.getElementById("saluteFotoBtn"), inp=document.getElementById("saluteFotoInput"); if(btn&&inp){ btn.onclick=function(){ inp.click(); }; inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(f){ salutePendingFile=f; saluteRimuoviFoto=false; } renderSaluteFotoInfo(); }; } })();
   // In «Come ti senti» la data/ora si cambia solo in modifica (✏️): niente toggle in registrazione (sempre adesso).
   document.getElementById("saluteReg").onclick=function(){
     var fsel=fastidiG.selected(), psel=psicoG.selected();
@@ -3808,9 +3843,27 @@
     if(!v.length && !nota){ toast("Seleziona un fastidio o scrivi una nota"); return; }
     var intens={}; fsel.forEach(function(f){ intens[f]=fastIntens[f]||2; }); psel.forEach(function(p){ intens[p]=psicoIntens[p]||2; });
     var dovePer={}, doveAll=[]; fsel.forEach(function(f){ var d=(fastDove[f]||[]).slice(); if(d.length){ dovePer[f]=d; d.forEach(function(p){ if(doveAll.indexOf(p)<0) doveAll.push(p); }); } });
-    if(editingSaluteId){ var it=null; saluteLog.forEach(function(y){ if(y.id===editingSaluteId) it=y; }); if(it){ it.voci=v; it.nota=nota; it.dove=doveAll; it.dovePer=dovePer; it.intens=intens; } cancelEditSalute(); toast("Modifica salvata ✓"); }
-    else { saluteLog.push({id:uid(), ts:Date.now(), voci:v, nota:nota, dove:doveAll, dovePer:dovePer, intens:intens}); toast("Registrato ✓"); }
-    saveSaluteLog(); fastidiG.clear(); psicoG.clear(); doveG.clear(); fastIntens={}; psicoIntens={}; fastDove={}; document.getElementById("saluteNota").value=""; updateSaluteCount(); renderSalute();
+    var _edId=editingSaluteId; // catturo prima del reset
+    function finish(fotoId){
+      if(_edId){ var it=null; saluteLog.forEach(function(y){ if(y.id===_edId) it=y; });
+        if(it){ it.voci=v; it.nota=nota; it.dove=doveAll; it.dovePer=dovePer; it.intens=intens;
+          if(fotoId!==undefined){ if(fotoId){ it.foto=fotoId; } else { delete it.foto; } } }
+        cancelEditSalute(); toast("Modifica salvata ✓");
+      } else {
+        var rec={id:uid(), ts:Date.now(), voci:v, nota:nota, dove:doveAll, dovePer:dovePer, intens:intens};
+        if(fotoId) rec.foto=fotoId;
+        saluteLog.push(rec); toast(fotoId?"Registrato ✓ · foto allegata":"Registrato ✓");
+      }
+      saveSaluteLog(); fastidiG.clear(); psicoG.clear(); doveG.clear(); fastIntens={}; psicoIntens={}; fastDove={}; document.getElementById("saluteNota").value=""; resetSaluteFoto(); updateSaluteCount(); renderSalute();
+    }
+    if(salutePendingFile){
+      var f=salutePendingFile, r=new FileReader();
+      r.onload=function(){ var id=uid(); docPut({id:id, cat:"Salute", modulo:"salute", nome:f.name||"fastidio", tipo:f.type||"", size:f.size||0, ts:Date.now(), buf:r.result}).then(function(){ finish(id); }).catch(function(){ toast("Foto non salvata: registro senza"); finish(_edId?undefined:null); }); };
+      r.onerror=function(){ toast("Foto non leggibile: registro senza"); finish(_edId?undefined:null); };
+      r.readAsArrayBuffer(f);
+    } else if(_edId && saluteRimuoviFoto){ finish(null); }
+    else if(_edId){ finish(undefined); }
+    else { finish(null); }
   };
   var editingSegnaId=null;
   function openSegnaForm(seg){
