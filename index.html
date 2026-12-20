@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 289; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 290; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -591,6 +591,10 @@
   .nota-sug{display:flex; flex-wrap:wrap; gap:6px 7px; margin:6px 0 6px;}
   .nota-sug[hidden]{display:none;}
   .nota-sug .nota-sug-chip{flex:0 0 auto; font-size:14px; padding:6px 12px; white-space:nowrap;}
+  .nota-voce{margin:2px 0 8px;}
+  #saluteNotaMic.on{color:#c0392b; font-weight:800;}
+  .nota-voce-stato{display:block; margin-top:6px; font-size:13px; color:var(--muted,#888); line-height:1.35;}
+  .nota-voce-stato[hidden]{display:none;}
   .chip-sel{appearance:none; cursor:pointer; font-family:inherit; font-size:16px; font-weight:700;
     padding:11px 16px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface-2); color:var(--ink);
     touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .05s ease;}
@@ -1401,6 +1405,10 @@
       <div class="food-cat" id="collapNota">
         <button type="button" class="fc-head" id="headNota"><span style="font-size:19px; color:var(--accent); font-weight:800">📝 Note e sensazioni</span><span class="fc-arrow">›</span></button>
         <div class="fc-body" id="bodyNota" hidden>
+          <div class="nota-voce">
+            <button type="button" class="link-btn" id="saluteNotaMic" style="padding:8px 2px;text-align:left">🎤 Detta a voce</button>
+            <span id="saluteNotaMicStato" class="nota-voce-stato" hidden></span>
+          </div>
           <div id="saluteNotaSug" class="nota-sug" hidden></div>
           <textarea id="saluteNota" rows="4" placeholder="Descrivi come ti senti: sensazioni, dove, da quando, cosa lo scatena…"></textarea>
         </div>
@@ -2034,7 +2042,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v289 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v290 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -3568,6 +3576,61 @@
     nt.addEventListener("keyup", updateSug);
     nt.addEventListener("click", updateSug);
     nt.addEventListener("blur", function(){ setTimeout(hideSug, 350); });
+  })();
+  // Dettatura vocale nella nota: la voce entra nel testo e i sintomi gia' presenti
+  // (fastidiG/psicoG) si accendono da soli, perche' facciamo partire l'evento "input"
+  // su cui gira autoSelectFromNote. Dove il riconoscimento in pagina non c'e' (spesso
+  // iPhone), si ripiega sul microfono della tastiera, che scrive comunque nel campo.
+  (function(){
+    var nt=document.getElementById("saluteNota");
+    var btn=document.getElementById("saluteNotaMic");
+    var stato=document.getElementById("saluteNotaMicStato");
+    if(!nt||!btn) return;
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+    function dillo(txt){ if(!stato) return; if(txt){ stato.textContent=txt; stato.hidden=false; } else { stato.textContent=""; stato.hidden=true; } }
+    // scrive il testo detto al punto del cursore (o in coda) e fa girare l'aggancio ai sintomi presenti
+    function inserisci(txt){
+      txt=(txt||"").trim(); if(!txt) return;
+      var val=nt.value;
+      var pos=(document.activeElement===nt && typeof nt.selectionStart==="number")?nt.selectionStart:val.length;
+      if(pos>val.length) pos=val.length;
+      var pre=val.slice(0,pos);
+      var sep=(pre && !/\s$/.test(pre))?" ":"";
+      var ins=sep+txt;
+      try{ if(typeof nt.setRangeText==="function"){ nt.setRangeText(ins,pos,pos,"end"); } else { nt.value=pre+ins+val.slice(pos); } }
+      catch(e){ nt.value=nt.value+ins; }
+      try{ nt.dispatchEvent(new Event("input",{bubbles:true})); }catch(e){}
+    }
+    if(!SR){
+      btn.textContent="🎤 Detta col microfono della tastiera";
+      btn.addEventListener("mousedown", function(e){ if(e&&e.preventDefault) e.preventDefault(); });
+      btn.addEventListener("click", function(){
+        try{ nt.focus(); var l=nt.value.length; nt.setSelectionRange(l,l); }catch(e){}
+        dillo("Tocca il microfono 🎤 sulla tastiera e parla: i sintomi che nomini e che l'app gia' conosce si accendono da soli qui sotto.");
+        setTimeout(function(){ dillo(""); }, 8000);
+      });
+      return;
+    }
+    var rec=null, ascolto=false, aMano=false;
+    function ferma(){ aMano=true; ascolto=false; try{ rec&&rec.stop(); }catch(e){} btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); dillo(""); }
+    function avvia(){
+      try{ rec=new SR(); }catch(e){ dillo("Non riesco ad avviare il microfono qui: usa il microfono della tastiera."); return; }
+      rec.lang="it-IT"; rec.continuous=true; rec.interimResults=false; rec.maxAlternatives=1;
+      aMano=false; ascolto=true;
+      rec.onresult=function(ev){ for(var i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal){ inserisci(ev.results[i][0]&&ev.results[i][0].transcript); } } };
+      rec.onerror=function(ev){
+        ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); var c=ev&&ev.error;
+        if(c==="not-allowed"||c==="service-not-allowed"){ dillo("Il microfono è bloccato: consenti il microfono a questo sito nelle impostazioni del telefono, oppure usa il microfono della tastiera."); }
+        else if(c==="no-speech"){ dillo("Non ho sentito niente. Tocca di nuovo «Detta a voce» e parla."); }
+        else if(c==="aborted"){ dillo(""); }
+        else { dillo("Qui non riesco a dettare da solo: usa il microfono della tastiera. Vale lo stesso."); }
+      };
+      rec.onend=function(){ if(ascolto && !aMano){ try{ rec.start(); }catch(e){ ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); } } else { ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); } };
+      try{ rec.start(); btn.textContent="⏹ Ferma la dettatura"; btn.classList.add("on"); dillo("🔴 Sto ascoltando… parla pure. I sintomi che nomini e che l'app gia' conosce si accendono da soli qui sotto. Tocca «Ferma» quando hai finito."); }
+      catch(e){ ascolto=false; btn.classList.remove("on"); dillo("Non riesco ad avviare il microfono: usa il microfono della tastiera."); }
+    }
+    btn.addEventListener("mousedown", function(e){ if(e&&e.preventDefault) e.preventDefault(); });
+    btn.addEventListener("click", function(){ if(ascolto) ferma(); else avvia(); });
   })();
   wireAdd("doveAddInput","doveAddBtn", doveG);
   // Fastidi fisici: ricerca con suggerimenti + elenco a scomparsa alfabetico + pillole dei selezionati
@@ -7182,7 +7245,7 @@
   var GUIDE={
     menu:["Benvenuto nel Diario Salute! Qui tieni in un posto solo tutto quello che riguarda la tua salute.","Per cominciare tocca «Scegli le funzioni da mostrare» e tieni solo quelle che ti servono.","Tocca una tessera per aprire una funzione.","«Cosa vuoi fare adesso?» ti propone la cosa più utile del momento.","Se fai l'accesso al cloud, i dati si salvano online e li ritrovi su telefono, tablet e computer. Li vedi solo tu.","Ogni tanto salva un backup da «Dati e backup»: è la tua copia di sicurezza."],
     storia:["La Storia clinica raccoglie in un posto solo la sintesi della tua salute, diagnosi, terapie, eventi, esami e referti.","I referti restano su Dropbox: nell'elenco ogni esame si apre con «Apri», direttamente dal tuo Dropbox. In fondo, «Cartella dei referti su Dropbox» dice all'app dove stanno.","Per il report apri «Crea un report» e scrivi quello che vuoi vedere, anche più cose separate da virgola: emocromo, ferritina, RMN, RX, ecografia. Poi tocca «Crea» e «Scarica (Excel)».","I valori di laboratorio si leggono dai PDF una volta sola: apri «Leggi i valori dai referti», tocca «Scegli i referti su Dropbox», spunta la casellina in alto per prenderli tutti e premi «Scegli». I file non vengono copiati nell'app.","Se il report dice che ad alcuni esami mancano i valori, tocca «Scegli i loro PDF su Dropbox» e prendi quei referti.","I valori letti dal PDF hanno il segno «da controllare»: apri l'esame con la matita, verifica i numeri e salva.","L'elenco degli esami si guarda per data o per categoria, e la casella di ricerca trova un esame per nome, esito o data.","Nella sintesi scrivi le cose che un medico deve sapere subito: diagnosi principali, allergie, terapie in corso.","Il foglio completo da stampare o salvare in PDF si fa con «Foglio della storia clinica», in cima."],
-    salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
+    salute:["Segna i fastidi quando li senti: dove, quanto forte e quando. Più sono precisi, più il riepilogo è utile al medico.","Nella nota puoi scrivere liberamente: l'app riconosce da sola i disturbi scritti per intero.","Nella finestra «Note e sensazioni» c'è 🎤 «Detta a voce»: mentre parli, i fastidi e gli stati che nomini e che l'app già conosce si accendono da soli. Se il telefono non detta dentro la pagina, usa il microfono della tastiera: vale lo stesso.","«Cosa c'era prima» mostra le cose successe nelle 48 ore prima di un fastidio: sono coincidenze da guardare, non cause."],
     pillole:["Aggiungi i farmaci con orario e dose: l'app ti ricorda quando prenderli dentro l'app.","Segna ogni presa con un tocco: così vedi subito se ne hai saltata una.","Il riepilogo è utile da mostrare al medico o al farmacista."],
     fumo:["Segna ogni sigaretta con un tocco: vedrai quante al giorno e a che ora.","Guarda l'andamento della settimana: ridurre di poco ogni giorno funziona meglio che smettere di colpo senza un piano."],
     esercizio:["Segna l'attività quando la fai: tipo, durata e quanto è stata faticosa.","Anche una camminata conta: l'importante è la costanza."],
