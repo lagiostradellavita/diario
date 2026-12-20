@@ -48,7 +48,7 @@
      nuova di questa, mostra una barra "tocca per aggiornare". Evita di restare
      bloccati su una versione vecchia tenuta in cache da Safari. */
   (function(){
-    var RUNNING = 290; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
+    var RUNNING = 291; // numero di versione di QUESTO file (allineato al marcatore versione nel pie di pagina)
     try{ window.__APP_VER = RUNNING; }catch(e){}
     function banner(v, base){
       if(document.getElementById("updBar")) return;
@@ -2042,7 +2042,7 @@
   </section>
 
   <p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0;letter-spacing:.02em;">Diario Salute</p>
-  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v290 -->
+  <!-- Marcatore versione per il controllo automatico degli aggiornamenti (NON mostrato all'utente): Diario Salute · v291 -->
   <p id="admVerLine" style="text-align:center;font-size:10px;color:var(--muted);margin:2px 0 0;opacity:.6;display:none"></p>
 </div>
 
@@ -3611,23 +3611,36 @@
       });
       return;
     }
-    var rec=null, ascolto=false, aMano=false;
-    function ferma(){ aMano=true; ascolto=false; try{ rec&&rec.stop(); }catch(e){} btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); dillo(""); }
+    // UNA frase per volta: niente "continuous" + riavvio in anello (su iPhone teneva
+    // il microfono per sempre e non si riusciva a registrare). Quando la frase finisce
+    // il pulsante torna da solo a "Detta a voce"; per un'altra frase lo si ritocca.
+    var rec=null, ascolto=false, parziale="";
+    function spegni(){ ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); }
+    function ferma(){ try{ rec&&rec.stop(); }catch(e){} }
     function avvia(){
       try{ rec=new SR(); }catch(e){ dillo("Non riesco ad avviare il microfono qui: usa il microfono della tastiera."); return; }
-      rec.lang="it-IT"; rec.continuous=true; rec.interimResults=false; rec.maxAlternatives=1;
-      aMano=false; ascolto=true;
-      rec.onresult=function(ev){ for(var i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal){ inserisci(ev.results[i][0]&&ev.results[i][0].transcript); } } };
+      rec.lang="it-IT"; rec.continuous=false; rec.interimResults=true; rec.maxAlternatives=1;
+      ascolto=true; parziale="";
+      rec.onresult=function(ev){
+        var interim="";
+        for(var i=ev.resultIndex;i<ev.results.length;i++){
+          var r=ev.results[i], t=(r[0]&&r[0].transcript)||"";
+          if(r.isFinal){ inserisci(t); parziale=""; } else { interim+=t; }
+        }
+        if(interim){ parziale=interim; dillo("🔴 Sto scrivendo: "+interim.trim()); }
+      };
       rec.onerror=function(ev){
-        ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); var c=ev&&ev.error;
+        var c=ev&&ev.error; spegni();
         if(c==="not-allowed"||c==="service-not-allowed"){ dillo("Il microfono è bloccato: consenti il microfono a questo sito nelle impostazioni del telefono, oppure usa il microfono della tastiera."); }
         else if(c==="no-speech"){ dillo("Non ho sentito niente. Tocca di nuovo «Detta a voce» e parla."); }
         else if(c==="aborted"){ dillo(""); }
         else { dillo("Qui non riesco a dettare da solo: usa il microfono della tastiera. Vale lo stesso."); }
       };
-      rec.onend=function(){ if(ascolto && !aMano){ try{ rec.start(); }catch(e){ ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); } } else { ascolto=false; btn.textContent="🎤 Detta a voce"; btn.classList.remove("on"); } };
-      try{ rec.start(); btn.textContent="⏹ Ferma la dettatura"; btn.classList.add("on"); dillo("🔴 Sto ascoltando… parla pure. I sintomi che nomini e che l'app gia' conosce si accendono da soli qui sotto. Tocca «Ferma» quando hai finito."); }
-      catch(e){ ascolto=false; btn.classList.remove("on"); dillo("Non riesco ad avviare il microfono: usa il microfono della tastiera."); }
+      // fine frase: se iPhone non ha mandato il testo "definitivo", salviamo l'ultima
+      // versione sentita, poi il pulsante torna normale. Nessun riavvio automatico.
+      rec.onend=function(){ if(parziale && parziale.trim()){ inserisci(parziale); } parziale=""; spegni(); var s=(stato&&stato.textContent)||""; if(s.indexOf("ascoltando")>=0 || s.indexOf("scrivendo")>=0) dillo(""); };
+      try{ rec.start(); btn.textContent="⏹ Ferma la dettatura"; btn.classList.add("on"); dillo("🔴 Sto ascoltando… di' una frase: si scrive qui sotto e i sintomi che nomini e che l'app già conosce si accendono da soli. Per aggiungerne un'altra, ritocca «Detta a voce»."); }
+      catch(e){ spegni(); dillo("Non riesco ad avviare il microfono: usa il microfono della tastiera."); }
     }
     btn.addEventListener("mousedown", function(e){ if(e&&e.preventDefault) e.preventDefault(); });
     btn.addEventListener("click", function(){ if(ascolto) ferma(); else avvia(); });
@@ -6318,7 +6331,7 @@
     +'<p><b>3) Poi, giorno per giorno, usa le funzioni:</b></p><ul style="padding-left:18px;margin:4px 0">'
     +'<li>📔 <b>Diario di oggi</b> — riepilogo della giornata.</li>'
     +'<li>🚬 <b>Fumo</b> — segni le sigarette; grafici per capire e ridurre.</li>'
-    +'<li>🩺 <b>Salute</b> — sintomi e fastidi.</li>'
+    +'<li>🩺 <b>Salute</b> — sintomi e fastidi. In «Note e sensazioni» puoi anche <b>dettare a voce</b> (🎤): i fastidi e gli stati che nomini e che l\'app già conosce si spuntano da soli. Se il telefono non detta nella pagina, usa il microfono della tastiera: vale lo stesso.</li>'
     +'<li>💊 <b>Pillole</b> — spunti quelle prese, secondo gli orari del Programma; per una pillola presa <b>una volta sola</b> (es. un Brufen) usa «Presa una tantum».</li>'
     +'<li>🏃 <b>Attività</b> · 🍎 <b>Alimentazione</b> · 🚽 <b>Evacuazioni</b>.</li>'
     +'<li>❤️ <b>Parametri</b> · ⚖️ <b>Peso</b> · 🌸 <b>Ciclo</b> · 😴 <b>Sonno</b> · 🛏️ <b>Sesso</b>.</li>'
