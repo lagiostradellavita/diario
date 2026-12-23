@@ -37,7 +37,7 @@ def timbrature_tutte(mese: Optional[str] = None, operatore_id: Optional[int] = N
     cond = ["t.uscita is not null"]
     par: dict = {}
     if mese:
-        cond.append("to_char(t.entrata, 'YYYY-MM') = :mese")
+        cond.append("to_char(t.entrata at time zone 'Europe/Rome', 'YYYY-MM') = :mese")
         par["mese"] = mese
     if operatore_id:
         cond.append("t.operatore_id = :oid")

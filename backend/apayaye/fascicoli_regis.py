@@ -13,6 +13,7 @@ suo F24, (c) prepara il testo di Ricevuta e Allegato G per il generatore PDF.
 Nessuna rete, nessun dato scritto a mano nel codice."""
 import re
 import unicodedata
+from datetime import date
 from typing import List, Optional
 
 from .pdf_semplice import Riga
@@ -106,8 +107,9 @@ def _persona_combacia(persona: str, cognome: str, nome: str, ambiguo: bool) -> b
     """Il cognome deve comparire nel nome del file; se nella cartella ci sono piu'
     persone con lo stesso cognome (ambiguo), serve anche il nome."""
     tok = _norm(persona).split()
-    cog = _norm(cognome)
-    if not cog or cog not in tok:
+    # Un cognome di due parole ("Lo Verde") sta in due pezzi del nome.
+    cog = _norm(cognome).split()
+    if not cog or any(c not in tok for c in cog):
         return False
     if ambiguo:
         nn = _norm(nome).split()
@@ -115,29 +117,46 @@ def _persona_combacia(persona: str, cognome: str, nome: str, ambiguo: bool) -> b
     return True
 
 
+def _dopo(mese: int, anno: int, m2: int, a2: int) -> int:
+    """Di quanti mesi (m2, a2) viene dopo (mese, anno)."""
+    return (a2 * 12 + m2) - (anno * 12 + mese)
+
+
 def abbina(voce: dict, fonti: List[dict], tipo: str) -> Optional[dict]:
-    """Trova il file (bonifico o F24) della voce: stesso tipo, stesso anno, il
-    mese della voce fra i mesi del file, e la persona che combacia. A parita',
-    vince l'importo piu' vicino a quello atteso."""
+    """Trova il file (bonifico o F24) della voce, o None.
+
+    Il mese nel nome NON basta: sui file veri il bonifico porta di solito il mese
+    del lavoro, ma l'F24 porta quello del VERSAMENTO (l'F24 di aprile si chiama
+    "mag 2026"). Scegliere per mese e importo "piu' vicino" metteva nel fascicolo
+    di maggio l'F24 di aprile. Quindi decide l'importo, al centesimo, fra i file
+    della persona dal mese del lavoro ai due successivi; a parita' il mese piu'
+    vicino. Un file di piu' mesi insieme ("gen feb 2026") che comprende il mese
+    vale anche con un importo diverso: e' il pagamento cumulativo."""
     cognome, nome = voce.get("cognome", ""), voce.get("nome", "")
     mese, anno = voce.get("mese"), voce.get("anno")
-    # Il cognome e' ambiguo se piu' persone distinte lo portano nelle fonti.
     cg = _norm(cognome)
     nomi_con_cognome = set()
     for f in fonti:
         tk = _norm(f["persona"]).split()
-        if cg and cg in tk:
+        if cg and all(c in tk for c in cg.split()):
             nomi_con_cognome.add(" ".join(tk))
     ambiguo = len(nomi_con_cognome) > 1
-    cand = [f for f in fonti
-            if f["tipo"] == tipo and f["anno"] == anno and mese in f["mesi"]
-            and _persona_combacia(f["persona"], cognome, nome, ambiguo)]
-    if not cand:
-        return None
     atteso = voce.get("netto") if tipo == "bonifico" else voce.get("ritenuta")
-    if atteso is not None:
-        cand.sort(key=lambda f: abs((f.get("importo") or 0) - atteso))
-    return cand[0]
+    esatti, cumulativi = [], []
+    for f in fonti:
+        if f["tipo"] != tipo or not _persona_combacia(f["persona"], cognome, nome, ambiguo):
+            continue
+        dist = [_dopo(mese, anno, m, f["anno"]) for m in f["mesi"]]
+        vicini = [d for d in dist if 0 <= d <= 2]
+        imp = f.get("importo")
+        if vicini and imp is not None and atteso is not None and abs(imp - atteso) < 0.005:
+            esatti.append((min(vicini), f))
+        elif len(f["mesi"]) > 1 and 0 in dist:
+            cumulativi.append(f)
+    if esatti:
+        esatti.sort(key=lambda x: x[0])
+        return esatti[0][1]
+    return cumulativi[0] if len(cumulativi) == 1 else None
 
 
 def _eur(n) -> str:
@@ -204,11 +223,101 @@ def righe_ricevuta(voce: dict, intest: dict) -> List[Riga]:
     return rr
 
 
-def nome_regis(numero: int, voce: dict, k: int, etichetta: str, importo) -> str:
-    """Nome del file nel fascicolo ReGiS, nello stile della cartella:
-    'NN - Apayaye - GdV - Cognome Nome - mese anno - k Etichetta - importo.pdf'."""
-    nn = "%02d" % numero
-    persona = (voce.get("cognome", "") + " " + voce.get("nome", "")).strip()
-    mesi = mese_label(voce["mese"], voce["anno"])
-    imp = ("%0.2f" % float(importo or 0)).replace(".", ",")
-    return "%s - Apayaye - GdV - %s - %s - %d %s - %s.pdf" % (nn, persona, mesi, k, etichetta, imp)
+def _importo_nome(importo) -> str:
+    """1264.0 -> '1.264,00', come nei nomi gia' in archivio."""
+    return ("{:,.2f}".format(float(importo or 0))).replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+def persona_breve(cognome: str, nome: str, esteso: bool = False) -> str:
+    """'Rossi Anna' -> 'Rossi A.', come nei nomi gia' in archivio. `esteso` quando
+    due persone darebbero lo stesso nome breve."""
+    if esteso:
+        return ((cognome or "").strip() + " " + (nome or "").strip()).strip()
+    ini = (nome or "").strip()[:1].upper()
+    return (cognome or "").strip() + ((" " + ini + ".") if ini else "")
+
+
+def _mese_nel_nome(voce: dict, pagato: date) -> str:
+    """Il mese del lavoro. L'anno si scrive solo se il pagamento e' di un altro anno."""
+    m = MESI_NOME[voce["mese"]]
+    return m if voce["anno"] == pagato.year else "%s %d" % (m, voce["anno"])
+
+
+def nome_regis(numero: int, voce: dict, pagato: date, k: int, etichetta: str, importo) -> str:
+    """Il nome del file, IDENTICO allo schema della cartella ReGiS:
+    'NN - AAAA MM GG - Apayaye - GdV - Cognome N. - mese - k Etichetta - importo.pdf'
+    dove la data e' quella del PAGAMENTO."""
+    return "%02d - %s - Apayaye - GdV - %s - %s - %d %s - %s.pdf" % (
+        numero, pagato.strftime("%Y %m %d"), persona_breve(voce.get("cognome", ""), voce.get("nome", ""), bool(voce.get("omonimo"))),
+        _mese_nel_nome(voce, pagato), k, etichetta, _importo_nome(importo))
+
+
+_NOME_REGIS = re.compile(
+    r"^(\d{1,4}) - (\d{4}) (\d{2}) (\d{2}) - Apayaye - GdV - (.+?) - ([a-z ]+?)(?: (\d{4}))? - (\d) .+\.pdf$", re.I)
+
+
+def leggi_nome_regis(nome: str) -> Optional[dict]:
+    """Legge un nome gia' in cartella: {numero, persona, mesi, anno, pezzo, pagato}."""
+    m = _NOME_REGIS.match(nome or "")
+    if not m:
+        return None
+    try:
+        pagato = date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    except ValueError:
+        return None
+    mesi = [MESI[x] for x in m.group(6).lower().split() if x in MESI]
+    return {"numero": int(m.group(1)), "persona": m.group(5), "mesi": mesi,
+            "anno": int(m.group(7) or m.group(2)), "pezzo": int(m.group(8)), "pagato": pagato}
+
+
+def ultimo_numero(nomi: List[str]) -> int:
+    """Il numero piu' alto gia' usato nell'anno, da qualunque file numerato della
+    cartella (anche delle quote dei partner): un numero non si riusa mai.
+    I nomi di cartella ('10 - Quote partner', '2026 05 - Maggio') non arrivano qui."""
+    mx = 0
+    for n in nomi:
+        m = re.match(r"^(\d{1,4}) - ", n or "")
+        if m:
+            mx = max(mx, int(m.group(1)))
+    return mx
+
+
+def gia_presente(voce: dict, letti: List[dict]) -> dict:
+    """Il fascicolo di questa voce se e' gia' in cartella: {numero, pezzi, pagato}.
+    numero None = non c'e'. 'Rossi A.' e 'Rossi' sono la stessa persona solo se
+    l'iniziale non dice il contrario; se in archivio ci sono due 'Rossi A.' vale
+    solo il nome per intero."""
+    cog, ini = _norm(voce.get("cognome", "")), _norm(voce.get("nome", ""))[:1]
+    intero = (cog + " " + _norm(voce.get("nome", ""))).strip()
+    numero, pezzi, pagato = None, set(), None
+    for x in letti:
+        p = _norm(x["persona"])
+        m = re.match(r"^(.*?)(?: ([a-z])\.)?$", p)
+        base, i2 = m.group(1), m.group(2)
+        breve = base == cog and not (i2 and ini and i2 != ini) and not voce.get("omonimo")
+        if p != intero and not breve:
+            continue
+        if voce["mese"] not in x["mesi"] or x["anno"] != voce["anno"]:
+            continue
+        if numero is None:
+            numero, pagato = x["numero"], x["pagato"]
+        if x["numero"] == numero:
+            pezzi.add(x["pezzo"])
+    return {"numero": numero, "pezzi": pezzi, "pagato": pagato}
+
+
+def cartella_con_anno(percorso: str, anno: int) -> str:
+    """La cartella dell'anno giusto: cambia l'anno in fondo al percorso
+    ('... per ReGiS 2026' -> '... per ReGiS 2027'). Senza un anno in fondo resta com'e'."""
+    return re.sub(r"\b20\d{2}$", str(anno), percorso.rstrip("/"))
+
+
+def cartella_pagamento(base: str, pagato: date) -> str:
+    """'<base dell'anno>/AAAA MM - Mese', col mese del PAGAMENTO."""
+    return "%s/%d %02d - %s" % (cartella_con_anno(base, pagato.year), pagato.year, pagato.month,
+                                MESI_LUNGO[pagato.month].capitalize())
+
+
+def cartella_competenza(base: str, mese: int, anno: int) -> str:
+    """'<base dell'anno>/MM - Mese AAAA', col mese del LAVORO."""
+    return "%s/%02d - %s %d" % (cartella_con_anno(base, anno), mese, MESI_LUNGO[mese].capitalize(), anno)

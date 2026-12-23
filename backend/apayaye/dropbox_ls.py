@@ -16,6 +16,7 @@ import time
 import base64
 import urllib.request
 import urllib.parse
+import urllib.error
 
 from .config import settings
 
@@ -74,16 +75,17 @@ def _post(url: str, payload: dict, tok: str) -> dict:
         return json.loads(r.read().decode())
 
 
-def carica(cartella: str, nome_file: str, raw: bytes) -> dict:
+def carica(cartella: str, nome_file: str, raw: bytes, autorename: bool = True) -> dict:
     """Carica un file DENTRO una cartella di Dropbox (richiede lo scope
     files.content.write sull'app Dropbox). Usa mode 'add' + autorename: non
-    sovrascrive mai un file esistente (al massimo crea un '(1)'). Torna il
-    percorso e il nome effettivi."""
+    sovrascrive mai un file esistente (al massimo crea un '(1)'). Con
+    autorename=False non crea nemmeno il doppione: se il nome c'e' gia', errore.
+    Torna il percorso e il nome effettivi."""
     if not disponibile():
         raise RuntimeError("Dropbox non configurato")
     tok = _access_token()
     dest = cartella.rstrip("/") + "/" + nome_file
-    arg = {"path": dest, "mode": "add", "autorename": True, "mute": True}
+    arg = {"path": dest, "mode": "add", "autorename": autorename, "mute": True}
     headers = {
         "Authorization": "Bearer " + tok,
         "Content-Type": "application/octet-stream",
@@ -113,14 +115,14 @@ def scarica(path: str) -> bytes:
         return r.read()
 
 
-def copia(sorgente: str, destinazione: str) -> dict:
+def copia(sorgente: str, destinazione: str, autorename: bool = True) -> dict:
     """Copia un file dentro Dropbox (mode add + autorename: non sovrascrive).
     Torna il percorso effettivo della copia."""
     if not disponibile():
         raise RuntimeError("Dropbox non configurato")
     tok = _access_token()
     d = _post("https://api.dropboxapi.com/2/files/copy_v2",
-              {"from_path": sorgente, "to_path": destinazione, "autorename": True}, tok)
+              {"from_path": sorgente, "to_path": destinazione, "autorename": autorename}, tok)
     meta = d.get("metadata", {})
     return {"path": meta.get("path_display") or meta.get("path_lower") or destinazione,
             "nome": meta.get("name")}
@@ -150,3 +152,19 @@ def elenca(path: str, recursivo: bool = False) -> list:
         url = "https://api.dropboxapi.com/2/files/list_folder/continue"
         payload = {"cursor": d["cursor"]}
     return out
+
+
+def elenca_se_esiste(path: str, recursivo: bool = False) -> list:
+    """Come `elenca`, ma una cartella che non c'e' ancora vale "vuota" (nasce col
+    primo file). Ogni ALTRO errore sale: chi numera i fascicoli non deve
+    scambiare un Dropbox che non risponde per una cartella vuota, o ripartirebbe da 1."""
+    try:
+        return elenca(path, recursivo)
+    except urllib.error.HTTPError as e:
+        try:
+            corpo = e.read().decode("utf-8", "replace")
+        except Exception:
+            corpo = ""
+        if e.code == 409 and "not_found" in corpo:
+            return []
+        raise

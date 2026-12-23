@@ -167,7 +167,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
-var APP_VERSION = "3.3";
+var APP_VERSION = "3.4";
 var LS = {
   get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
   set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -466,25 +466,48 @@ async function creaSessione(){
 async function apriSessione(sid){
   try{
     var d=await api("/presenze/sessione/"+sid);
-    presSess={id:sid, pres:{}};
+    presSess={id:sid, pres:{}, minori:d.minori||[]};
     (d.presenze||[]).forEach(function(p){ presSess.pres[p.minore_id]=p.ore; });
     disegnaPresenti(d.sessione);
   }catch(e){ prMsg(e.message,"err"); }
 }
+function rigaMinore(mn, on, ore){
+  return '<tr data-m="'+mn.id+'"><td><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" class="pr-on" style="width:auto"'+(on?' checked':'')+'> '+esc(mn.cognome)+' '+esc(mn.nome)+'</label></td>'+
+    '<td style="width:96px"><input type="number" step="0.5" min="0" class="pr-h" value="'+ore+'" style="width:84px"></td></tr>';
+}
 function disegnaPresenti(s){
-  var c=presCtx, box=$("pr-presenti"), oreDef=(s&&s.ore)?s.ore:2;
-  var righe=c.minori.map(function(mn){
-    var on=presSess.pres[mn.id]!==undefined, ore=on?presSess.pres[mn.id]:oreDef;
-    return '<tr data-m="'+mn.id+'"><td><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" class="pr-on" style="width:auto"'+(on?' checked':'')+'> '+esc(mn.cognome)+' '+esc(mn.nome)+'</label></td>'+
-      '<td style="width:96px"><input type="number" step="0.5" min="0" class="pr-h" value="'+ore+'" style="width:84px"></td></tr>';
+  var box=$("pr-presenti"), oreDef=(s&&s.ore)?s.ore:2;
+  var righe=presSess.minori.map(function(mn){
+    var on=presSess.pres[mn.id]!==undefined;
+    return rigaMinore(mn, on, on?presSess.pres[mn.id]:oreDef);
   }).join("");
   box.innerHTML='<div class="card"><h2>Chi era presente'+(s?' · '+esc(s.attivita)+' · '+esc(s.data):'')+'</h2><div id="pr-msg2"></div>'+
-    '<p class="mini">Spunta i minori presenti e, se serve, correggi le ore.</p>'+
-    '<div class="scroll"><table><thead><tr><th>Minore</th><th>Ore</th></tr></thead><tbody>'+righe+'</tbody></table></div>'+
+    '<p class="mini">Ci sono i minori iscritti a questa attività. Spunta i presenti e, se serve, correggi le ore.</p>'+
+    '<div class="scroll"><table><thead><tr><th>Minore</th><th>Ore</th></tr></thead><tbody id="pr-righe">'+
+    (righe||'<tr id="pr-vuoto"><td colspan="2" class="muted">Nessun minore è iscritto a questa attività. Cercalo qui sotto per cognome.</td></tr>')+'</tbody></table></div>'+
+    '<div class="row" style="margin-top:12px;align-items:flex-end"><div><label for="pr-cerca">C’era qualcuno che non è in elenco?</label><input id="pr-cerca" autocomplete="off" placeholder="Prime lettere del cognome (almeno 3)"></div>'+
+    '<div style="flex:0"><button class="btn g" id="pr-trova">Cerca</button></div></div><div id="pr-trovati" style="margin-top:8px"></div>'+
     '<div style="margin-top:12px"><button class="btn v" id="pr-salva">Salva presenze</button> <button class="btn g" id="pr-tutti">Spunta tutti</button></div></div>';
   if(box.scrollIntoView) box.scrollIntoView({behavior:"smooth", block:"nearest"});
   $("pr-salva").addEventListener("click", salvaPresenze);
   $("pr-tutti").addEventListener("click", function(){ Array.prototype.forEach.call(box.querySelectorAll(".pr-on"), function(ck){ck.checked=true;}); });
+  $("pr-trova").addEventListener("click", function(){ cercaMinore(oreDef); });
+  $("pr-cerca").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); cercaMinore(oreDef); } });
+}
+async function cercaMinore(oreDef){
+  var q=($("pr-cerca").value||"").trim(), T=$("pr-trovati");
+  if(q.length<3){ T.innerHTML='<div class="msg inf">Scrivi almeno tre lettere del cognome.</div>'; return; }
+  try{
+    var d=await api("/presenze/sessione/"+presSess.id+"/cerca-minori?q="+encodeURIComponent(q)), tr=d.minori||[];
+    if(!tr.length){ T.innerHTML='<div class="msg inf">Nessun minore con questo cognome. Controlla come è scritto o chiedi all’ufficio.</div>'; return; }
+    T.innerHTML=tr.map(function(mn,i){ return '<button class="btn g sm" data-agg="'+i+'" style="margin:0 6px 6px 0">+ '+esc(mn.cognome+" "+mn.nome)+'</button>'; }).join("");
+    Array.prototype.forEach.call(T.querySelectorAll("[data-agg]"), function(b){ b.addEventListener("click", function(){
+      var mn=tr[+b.getAttribute("data-agg")], gia=$("pr-righe").querySelector('tr[data-m="'+mn.id+'"]');
+      if(gia){ gia.querySelector(".pr-on").checked=true; }
+      else { if($("pr-vuoto")) $("pr-vuoto").remove(); $("pr-righe").insertAdjacentHTML("beforeend", rigaMinore(mn,true,oreDef)); }
+      b.disabled=true;
+    }); });
+  }catch(e){ T.innerHTML='<div class="msg err">'+esc(e.message)+'</div>'; }
 }
 async function salvaPresenze(){
   var box=$("pr-presenti"), pres=[];
@@ -564,7 +587,8 @@ function dataOra(iso){ if(!iso) return "—"; var d=new Date(iso); if(isNaN(d.ge
 function soloOra(iso){ if(!iso) return "—"; var d=new Date(iso); return isNaN(d.getTime())?"":d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); }
 function soloData(iso){ if(!iso) return ""; var d=new Date(iso); return isNaN(d.getTime())?"":d.toLocaleDateString("it-IT"); }
 function eur(n){ return (Number(n)||0).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"; }
-function meseCorr(){ return new Date().toISOString().slice(0,7); }
+function meseDi(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2); }
+function meseCorr(){ return meseDi(new Date()); }
 
 async function vistaTimbratura(m){
   if(soloOperatore(m,"Timbratura")) return;
@@ -625,7 +649,7 @@ async function caricaTimbrature(){
       '</tbody></table></div>';
   }catch(e){ $("tb-lista").innerHTML='<div class="msg inf">'+esc(e.message)+'</div>'; }
 }
-function timbMese(mese){ return timbCache.filter(function(t){ return t.uscita && String(t.entrata).slice(0,7)===mese; }); }
+function timbMese(mese){ return timbCache.filter(function(t){ return t.uscita && meseDi(new Date(t.entrata))===mese; }); }
 function stampaFinestra(titolo, html){
   var w=window.open("","_blank");
   if(!w){ tbMsg("Il browser ha bloccato la finestra di stampa: consenti i popup.","err"); return; }
@@ -855,30 +879,30 @@ async function preparaFascicoli(){
   var voci=d.voci||[], nomeMese=new Date(mese+"-01").toLocaleDateString("it-IT",{month:"short",year:"numeric"}), conf=d.configurato;
   if(!voci.length){ L.innerHTML='<p class="muted">Nessun lavoratore autonomo con ore in questo mese. (Servono: operatore di tipo <b>autonomo</b>, con tariffa sull’incarico e timbrature chiuse nel mese.)</p>'; return; }
   var tL=0,tR=0,tN=0;
-  var colDbx = conf ? '<th>Bonifico</th><th>F24</th>' : '';
+  var colDbx = conf ? '<th>Bonifico</th><th>F24</th><th>Pagato il</th>' : '';
   var righe=voci.map(function(v){ tL+=v.lordo; tR+=v.ritenuta; tN+=v.netto;
     var nn=("0"+v.n).slice(-2);
-    var dbx = conf ? ('<td style="text-align:center">'+(v.bonifico?'✓':'<span style="color:#b23">✗</span>')+'</td><td style="text-align:center">'+(v.f24?'✓':'<span style="color:#b23">✗</span>')+'</td>') : '';
+    var dbx = conf ? ('<td style="text-align:center">'+(v.bonifico?'✓':'<span style="color:#b23">✗</span>')+'</td><td style="text-align:center">'+(v.f24?'✓':'<span style="color:#b23">✗</span>')+'</td><td><input type="date" data-pag="'+v.operatore_id+'" aria-label="Data del bonifico di '+esc(v.cognome+" "+v.nome)+'" style="width:140px"></td>') : '';
     return '<tr><td>'+nn+'</td><td>'+esc(v.cognome+" "+v.nome)+'</td><td>'+esc(v.codice_fiscale||"")+'</td><td>'+esc(nomeMese)+'</td><td>'+Number(v.ore).toFixed(2).replace(".",",")+'</td>'+
       '<td style="text-align:right">'+eur(v.lordo)+'</td><td style="text-align:right">'+eur(v.ritenuta)+'</td><td style="text-align:right">'+eur(v.netto)+'</td>'+dbx+
       '<td style="white-space:nowrap"><button class="btn g sm" data-pre="'+v.operatore_id+'">Anteprima</button></td></tr>';
   }).join("");
   var azioni = conf
-    ? '<button class="btn p" id="fa-scrivi">Scrivi i fascicoli su Dropbox</button> <span class="mini">in due cartelle: <b>Fascicoli per ReGiS</b> e <b>2026</b> (divisa per mesi)</span>'
+    ? '<button class="btn p" id="fa-scrivi">Mostra che cosa scriverei</button> <span class="mini">Scrivi prima la <b>data del bonifico</b> di ogni operatore: decide la cartella del mese e il numero. Questo pulsante non scrive niente.</span>'
     : '<div class="msg inf">Dropbox non è collegato: posso già farti vedere il prospetto e l’<b>Anteprima</b> (Ricevuta + Allegato G). Per scrivere i fascicoli completi su Dropbox, collega Dropbox su Render (vedi COLLEGARE-DROPBOX.md).</div>';
   L.innerHTML='<div class="card" style="background:#f8fbfc"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Prospetto delle voci — '+esc(nomeMese)+'</h2>'+
     '<button class="btn g sm" id="fa-csv">Scarica prospetto (CSV)</button></div>'+
     (d.errore?'<div class="msg inf">Dropbox ha risposto: '+esc(d.errore)+'</div>':'')+
     '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>N</th><th>Operatore</th><th>C.F.</th><th>Mese</th><th>Ore</th><th>Lordo</th><th>Ritenuta (F24)</th><th>Netto (bonifico)</th>'+colDbx+'<th></th></tr></thead><tbody>'+righe+
-    '<tr class="tot"><td colspan="5">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+(conf?'<td></td><td></td>':'')+'<td></td></tr>'+
+    '<tr class="tot"><td colspan="5">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+(conf?'<td></td><td></td><td></td>':'')+'<td></td></tr>'+
     '</tbody></table></div>'+
-    '<p class="mini">Il <b>Lordo</b> è il compenso (ore × tariffa); la <b>Ritenuta</b> è l’F24; il <b>Netto</b> è il bonifico.'+(conf?' ✓ = il file è su Dropbox, ✗ = manca.':'')+'</p></div>'+
+    '<p class="mini">Il <b>Lordo</b> è il compenso (ore × tariffa); la <b>Ritenuta</b> è l’F24; il <b>Netto</b> è il bonifico.'+(conf?' ✓ = il file c’è, con l’importo giusto; ✗ = manca o ha un importo diverso.':'')+'</p></div>'+
     '<div class="card"><div style="margin-bottom:8px">'+azioni+'</div><div id="fa-esito"></div></div>';
   var box=$("fa-body");
   box.querySelectorAll("[data-pre]").forEach(function(b){ b.addEventListener("click", function(){
     apriPdfAuth("/fascicoli-regis/anteprima?mese="+encodeURIComponent(mese)+"&operatore_id="+b.getAttribute("data-pre")).catch(function(e){ fascMsg(e.message,"err"); });
   }); });
-  if($("fa-scrivi")) $("fa-scrivi").addEventListener("click", function(){ scriviFascicoli(mese, voci.length); });
+  if($("fa-scrivi")) $("fa-scrivi").addEventListener("click", function(){ mostraPiano(mese); });
   $("fa-csv").addEventListener("click", function(){
     var mat=[["N","Operatore","Codice fiscale","Mese","Ore","Lordo","Ritenuta (F24)","Netto (bonifico)"]];
     voci.forEach(function(v){ mat.push([("0"+v.n).slice(-2), v.cognome+" "+v.nome, v.codice_fiscale||"", nomeMese, Number(v.ore).toFixed(2).replace(".",","), Number(v.lordo).toFixed(2).replace(".",","), Number(v.ritenuta).toFixed(2).replace(".",","), Number(v.netto).toFixed(2).replace(".",",")]); });
@@ -886,20 +910,37 @@ async function preparaFascicoli(){
     scaricaCSV("Prospetto fascicoli ReGiS "+mese+".csv", mat);
   });
 }
-async function scriviFascicoli(mese, quanti){
-  if(!window.confirm("Scrivo "+quanti+" fascicoli su Dropbox, in DUE cartelle (Fascicoli per ReGiS e 2026 divisa per mesi)?\nPer ogni voce: Ricevuta e Allegato G (generati), piu’ bonifico e F24 se ci sono.\nNon sovrascrive niente (al massimo crea una copia).")) return;
-  var btn=$("fa-scrivi"); if(btn){ btn.disabled=true; btn.textContent="Scrivo…"; }
-  var E=$("fa-esito"); E.innerHTML='<p class="muted">Scrivo i fascicoli… può richiedere un minuto.</p>';
+function pagamentiScritti(){
+  var p={}; Array.prototype.forEach.call($("fa-body").querySelectorAll("[data-pag]"), function(i){ if(i.value) p[i.getAttribute("data-pag")]=i.value; }); return p;
+}
+function corta(c){ return esc(c.split("/08 - Rendicontazione/").pop()); }
+function tabellaPiano(r, scritto){
+  return '<div class="scroll"><table><thead><tr><th>N</th><th>Operatore</th><th>'+(scritto?'Scritti':'File da scrivere')+'</th><th>Da sistemare</th></tr></thead><tbody>'+
+    (r.esito||[]).map(function(x){
+      var per={}; (x.file||[]).forEach(function(f){ if(scritto && !f.fatto) return; (per[f.cartella]=per[f.cartella]||[]).push(f.nome); });
+      var file=Object.keys(per).map(function(c){ return '<div class="mini" style="margin-top:4px"><b>'+corta(c)+'</b></div>'+per[c].map(function(n){return '<div>'+esc(n)+'</div>';}).join(""); }).join("");
+      var note=[]; if(x.saltato) note.push(x.saltato); if((x.mancanti||[]).length) note.push("manca: "+x.mancanti.join(", ")); if(x.errore) note.push(x.errore);
+      return '<tr style="vertical-align:top"><td>'+(x.n?("0"+x.n).slice(x.n>99?-3:-2):"—")+'</td><td>'+esc(x.operatore)+'</td><td>'+(file||(x.saltato?'—':'niente: c’è già tutto'))+(x.gia&&file?'<div class="mini">'+x.gia+' file c’erano già</div>':'')+'</td>'+
+        '<td>'+(note.length?'<span style="color:#b23">'+esc(note.join(" · "))+'</span>':'—')+'</td></tr>'; }).join("")+'</tbody></table></div>';
+}
+async function mostraPiano(mese){
+  var btn=$("fa-scrivi"), E=$("fa-esito"), pag=pagamentiScritti(); btn.disabled=true; E.innerHTML='<p class="muted">Guardo che cosa c’è già su Dropbox…</p>';
   try{
-    var r=await api("/fascicoli-regis/scrivi?mese="+encodeURIComponent(mese),{method:"POST"});
-    var h='<div class="scroll"><table><thead><tr><th>N</th><th>Operatore</th><th>Scritti</th><th>Mancanti</th></tr></thead><tbody>'+
-      (r.esito||[]).map(function(x){ return '<tr><td>'+("0"+x.n).slice(-2)+'</td><td>'+esc(x.operatore)+'</td>'+
-        '<td>'+(x.errore?'<span style="color:#b23">'+esc(x.errore)+'</span>':esc((x.scritti||[]).join(" · ")||"—"))+'</td>'+
-        '<td>'+((x.mancanti&&x.mancanti.length)?'<span style="color:#b23">'+esc(x.mancanti.join(", "))+'</span>':'—')+'</td></tr>'; }).join("")+
-      '</tbody></table></div><p class="mini">I “mancanti” (bonifico o F24) vanno aggiunti a mano nella cartella: l’app non li ha trovati in “Tutti i bonifici”.</p>';
-    E.innerHTML=h;
+    var r=await api("/fascicoli-regis/scrivi?mese="+encodeURIComponent(mese),{method:"POST",body:{pagamenti:pag,prova:true}});
+    var n=(r.esito||[]).reduce(function(s,x){return s+(x.file||[]).length;},0);
+    E.innerHTML='<div class="msg inf">Anteprima: non è stato scritto niente.</div>'+tabellaPiano(r,false)+
+      (n?'<div style="margin-top:12px"><button class="btn v" id="fa-conferma">Scrivi questi '+n+' file su Dropbox</button></div>':'');
+    if($("fa-conferma")) $("fa-conferma").addEventListener("click", function(){ scriviFascicoli(mese,pag); });
   }catch(e){ E.innerHTML='<div class="msg err">'+esc(e.message)+'</div>'; }
-  if(btn){ btn.disabled=false; btn.textContent="Scrivi i fascicoli su Dropbox"; }
+  btn.disabled=false;
+}
+async function scriviFascicoli(mese, pag){
+  var c=$("fa-conferma"), E=$("fa-esito"); if(c){ c.disabled=true; c.textContent="Scrivo… può richiedere un minuto"; }
+  try{
+    var r=await api("/fascicoli-regis/scrivi?mese="+encodeURIComponent(mese),{method:"POST",body:{pagamenti:pag,prova:false}});
+    var err=(r.esito||[]).some(function(x){return x.errore;});
+    E.innerHTML='<div class="msg '+(err?'err':'ok')+'">'+(err?'Alcuni file non sono stati scritti: guarda l’ultima colonna. Puoi riprovare, quelli già scritti non si ripetono.':'Fatto. I file sono su Dropbox.')+'</div>'+tabellaPiano(r,true);
+  }catch(e){ E.innerHTML='<div class="msg err">'+esc(e.message)+'</div>'; }
 }
 
 /* ---------- MINORI ---------- */

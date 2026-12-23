@@ -4,6 +4,9 @@ Serve a tre cose dell'app: **vedere e aggiungere i file** del progetto, le **bus
 
 Lo fai una volta sola, dal pannello di **Render** (dove gira il server dell'app). Non si tocca il codice.
 
+> ⚠️ **Dal passaggio dentro «Giostra Digital Lab»** il servizio su Render è quello, e ogni variabile di questa guida va
+> scritta con `APAYAYE_` davanti (per esempio `APAYAYE_DROPBOX_REFRESH_TOKEN`). Senza, l'app non la legge.
+
 ---
 
 ## Via più semplice (consigliata): riusa il collegamento che hai già

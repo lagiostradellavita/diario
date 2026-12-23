@@ -8,7 +8,7 @@ il gioco resta pubblico, i dati dei minori no. Il gioco pubblico non tocca mai q
 
 ## Ruoli
 - **ufficio / admin** — tutto: anagrafica, iscrizioni, attività, ore, export.
-- **operatore** (animatore/tutor) — segna presenze e ore delle **sue** attività; vede i suoi minori.
+- **operatore** (animatore/tutor) — segna presenze e ore delle **sue** attività; vede i minori iscritti all'attività scelta, e un altro solo cercandolo per cognome.
 - **genitore** — sola lettura del **proprio** figlio (attività e ore).
 
 ## Cosa chiede il Ministero (template «Elenco minori destinatari», per ReGiS)
@@ -66,3 +66,19 @@ Come collegarlo (variabili d'ambiente su Render, servizio del backend):
    `DROPBOX_PATH_ROOT` con l'id del namespace (per Apayaye: `12830409123`).
 4. La cartella del progetto è già impostata (`APAYAYE_ROOT`); l'endpoint
    `GET /rendicontazione/documenti` legge **solo** dentro quella cartella.
+
+## I fascicoli ReGiS (v3.4)
+- **Nome e cartella** seguono lo schema della cartella vera: `…per ReGiS AAAA/AAAA MM - Mese/NN - AAAA MM GG -
+  Apayaye - GdV - Cognome N. - mese - k Pezzo - importo.pdf`. Data, cartella e anno sono quelli del **pagamento**: la
+  data del bonifico si scrive nella schermata, perché nei nomi di «Tutti i bonifici» non c'è.
+- **Il numero** prosegue dal più alto già usato nell'anno. Rifare un mese non crea doppioni: chi c'è già tiene il suo
+  numero e riceve solo i pezzi mancanti. Se Dropbox non risponde non si scrive niente (o si ripartirebbe da 01).
+- **Bonifico e F24** si riconoscono dall'importo al centesimo: l'F24 porta nel nome il mese del versamento, non del lavoro.
+- **Gli orari** sono quelli italiani (`at time zone 'Europe/Rome'`), non quelli del server.
+- Prove: `python3 apayaye/gestione/test_fascicoli.py` (con `PG_PROVA=postgresql+psycopg://…` anche le rotte, su un
+  archivio di prova **vuoto**).
+
+## Il collegamento con l'app di contabilità (v3.4)
+`GET /ponte/riepilogo`, sola lettura, **solo totali** (minori, ore, indicatori, ore e compensi per incarico e mese).
+Si apre mettendo la stessa chiave (almeno 24 caratteri) su Render: `APAYAYE_PONTE_CHIAVE` nel servizio **Giostra
+Digital Lab**, `GESTIONE_APAYAYE_CHIAVE` in quello della **contabilità**. Senza chiave è chiuso.

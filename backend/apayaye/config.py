@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     fascicoli_fonte_path: str = ""   # dove stanno bonifici e F24 (vuoto = default sotto)
     fascicoli_dest_path: str = ""    # fascicoli ReGiS, elenco numerato (vuoto = default sotto)
     fascicoli_dest_mese_base: str = ""  # base della cartella "2026" divisa per mesi (vuoto = default)
+    # Chiave (almeno 24 caratteri) con cui l'app di contabilita' legge i soli totali
+    # del progetto (routers/ponte.py). Vuota = collegamento chiuso.
+    ponte_chiave: str = ""
     # Dentro il servizio comune (Giostra Digital Lab) le impostazioni di APAYAYE
     # hanno il prefisso APAYAYE_ (APAYAYE_DATABASE_URL, APAYAYE_SECRET_KEY...):
     # cosi' non si confondono con quelle di Leggo e Conto e del Diario Salute.

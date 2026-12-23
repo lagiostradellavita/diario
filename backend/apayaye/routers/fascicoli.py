@@ -2,10 +2,12 @@
 bonifici e gli F24 che stanno su Dropbox, monta i fascicoli numerati e li scrive
 nella cartella ReGiS. Solo ufficio/admin. Niente dati di persone nel codice:
 tutto viene dall'archivio e da Dropbox al momento."""
-from datetime import datetime
-from base64 import b64encode
+from datetime import date, datetime
+from typing import Dict, Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy import text
 
 from ..deps import get_session, richiedi
@@ -22,19 +24,20 @@ def _fonte_path() -> str:
     return settings.fascicoli_fonte_path or (settings.apayaye_root + "/08 - Rendicontazione/Tutti i bonifici")
 
 
-def _dest_path() -> str:
-    return settings.fascicoli_dest_path or (
-        settings.apayaye_root + "/08 - Rendicontazione/09 - Fascicoli per ReGis/00 - Giustificativi per ReGiS 2026")
+def _dest_path(anno: int) -> str:
+    """La cartella dei fascicoli ReGiS dell'anno del PAGAMENTO."""
+    return FR.cartella_con_anno(settings.fascicoli_dest_path or (
+        settings.apayaye_root + "/08 - Rendicontazione/09 - Fascicoli per ReGis/00 - Giustificativi per ReGiS 2026"), anno)
 
 
-def _dest_mese_base() -> str:
-    return settings.fascicoli_dest_mese_base or (settings.apayaye_root + "/08 - Rendicontazione/2026")
+def _dest_mese_base(anno: int) -> str:
+    return FR.cartella_con_anno(
+        settings.fascicoli_dest_mese_base or (settings.apayaye_root + "/08 - Rendicontazione/2026"), anno)
 
 
-def _cartella_mese(mm: int, anno: int) -> str:
-    """Sottocartella per mese, nello stile della cartella 2026: 'MM - Mese AAAA'."""
-    nome = FR.MESI_LUNGO[mm].capitalize() if 1 <= mm <= 12 else str(mm)
-    return "%s/%02d - %s %d" % (_dest_mese_base(), mm, nome, anno)
+def _oggi() -> date:
+    """Il giorno in Italia: il server segue l'ora di Greenwich."""
+    return datetime.now(ZoneInfo("Europe/Rome")).date()
 
 
 def _intest() -> dict:
@@ -53,14 +56,19 @@ def _voci(db, mese: str) -> list:
         "select id, cognome, nome, codice_fiscale, indirizzo, cap, comune, provincia, iban, ritenuta "
         "from operatori where lower(coalesce(tipo,'')) = 'autonomo' order by cognome, nome"
     )).mappings().all()
+    # Due persone con lo stesso cognome e la stessa iniziale: nel nome del file va il nome intero.
+    brevi: Dict[str, int] = {}
+    for o in ops:
+        k = FR.persona_breve(o["cognome"], o["nome"]).lower()
+        brevi[k] = brevi.get(k, 0) + 1
     voci = []
     for o in ops:
         rr = db.execute(text(
-            "select t.entrata, t.uscita, i.descrizione as incarico, i.tariffa, s.nome as scuola, "
+            "select t.entrata at time zone 'Europe/Rome' as entrata, t.uscita at time zone 'Europe/Rome' as uscita, i.descrizione as incarico, i.tariffa, s.nome as scuola, "
             "extract(epoch from (t.uscita - t.entrata))/3600.0 as ore "
             "from timbrature t left join catalogo_incarichi i on i.id=t.incarico_id "
             "left join scuole s on s.id=t.scuola_id "
-            "where t.operatore_id=:o and t.uscita is not null and to_char(t.entrata,'YYYY-MM')=:m "
+            "where t.operatore_id=:o and t.uscita is not null and to_char(t.entrata at time zone 'Europe/Rome','YYYY-MM')=:m "
             "order by t.entrata"
         ), {"o": o["id"], "m": mese}).mappings().all()
         if not rr:
@@ -85,6 +93,7 @@ def _voci(db, mese: str) -> list:
         ritimp = round(lordo * rit, 2)
         indir = " — ".join([x for x in [o["indirizzo"], ((o["cap"] or "") + " " + (o["comune"] or "")).strip(), o["provincia"]] if x and str(x).strip()])
         voci.append({
+            "omonimo": brevi[FR.persona_breve(o["cognome"], o["nome"]).lower()] > 1,
             "operatore_id": o["id"], "cognome": o["cognome"] or "", "nome": o["nome"] or "",
             "codice_fiscale": o["codice_fiscale"], "indirizzo": indir, "iban": o["iban"],
             "mese": mm, "anno": anno, "ore": round(ore, 2),
@@ -133,8 +142,8 @@ def voci(mese: str = Query(...), u: dict = Depends(SOLO_UFFICIO), db=Depends(get
             "f24": bool(f24), "f24_nome": f24["nome"] if f24 else None,
         })
     return {"mese": mese, "configurato": conf, "errore": errore,
-            "dropbox_fonte": _fonte_path(), "dropbox_dest": _dest_path(),
-            "dropbox_dest_mese": _dest_mese_base(), "voci": out}
+            "dropbox_fonte": _fonte_path(), "dropbox_dest": _dest_path(int(mese[:4])),
+            "dropbox_dest_mese": _dest_mese_base(int(mese[:4])), "voci": out}
 
 
 @router.get("/anteprima")
@@ -156,11 +165,89 @@ def _pdf_ricevuta_allegato(v: dict) -> bytes:
     return genera(righe)
 
 
+class ScriviIn(BaseModel):
+    # operatore_id -> data del bonifico (AAAA-MM-GG): decide cartella, nome e ordine.
+    pagamenti: Dict[int, Optional[date]] = {}
+    prova: bool = True      # di partenza MOSTRA soltanto: chi scrive lo dice
+
+
+def _piano(vv: list, fonti: list, pagamenti: dict, oggi: date) -> list:
+    """Che cosa si scriverebbe, senza scrivere niente. I numeri proseguono da quelli
+    gia' in cartella; un fascicolo che c'e' gia' tiene il suo numero e riceve solo i
+    pezzi che gli mancano."""
+    mm, anno = vv[0]["mese"], vv[0]["anno"]
+    # Un compenso di dicembre si paga a gennaio: si guardano le cartelle di tutti e due gli anni.
+    anni = sorted({anno, anno + 1})
+    letti, ultimo, in_regis = [], {}, set()
+    for a in anni:
+        nomi = [f["nome"] for f in dropbox_ls.elenca_se_esiste(_dest_path(a), True) if not f["cartella"]]
+        ultimo[a] = FR.ultimo_numero(nomi)
+        in_regis.update(nomi)
+        letti += [x for x in map(FR.leggi_nome_regis, nomi) if x]
+    cart_mese = FR.cartella_competenza(_dest_mese_base(anno), mm, anno)
+    nel_mese = {f["nome"] for f in dropbox_ls.elenca_se_esiste(cart_mese) if not f["cartella"]}
+
+    righe = []
+    for v in vv:
+        riga = {"operatore_id": v["operatore_id"], "operatore": (v["cognome"] + " " + v["nome"]).strip(),
+                "n": None, "file": [], "gia": 0, "scritti": [], "mancanti": [], "errore": None, "saltato": None}
+        righe.append((v, riga))
+        c_e = FR.gia_presente(v, letti)
+        pagato = c_e["pagato"] or pagamenti.get(v["operatore_id"])
+        if not pagato:
+            riga["saltato"] = "manca la data del bonifico"
+        elif not c_e["pagato"] and not (date(anno, mm, 1) <= pagato <= oggi):
+            riga["saltato"] = "la data del bonifico non torna: e' prima del mese di lavoro o nel futuro"
+        elif pagato.year not in ultimo:
+            riga["saltato"] = "il bonifico e' di oltre un anno dopo: controlla la data"
+        riga["_pagato"], riga["_c_e"] = pagato, c_e
+        if riga["saltato"] is None:
+            riga["n"] = c_e["numero"]
+    # I numeri nuovi seguono la data del pagamento, come in archivio.
+    nuovi = [(v, r) for v, r in righe if not r["saltato"] and r["n"] is None]
+    for v, r in sorted(nuovi, key=lambda x: (x[1]["_pagato"], x[0]["cognome"].lower(), x[0]["nome"].lower())):
+        ultimo[r["_pagato"].year] += 1
+        r["n"] = ultimo[r["_pagato"].year]
+    for v, r in righe:
+        pagato, c_e = r.pop("_pagato"), r.pop("_c_e")
+        if r["saltato"]:
+            continue
+        r["pagato"] = pagato.isoformat()
+        rit = bool(v["ritenuta"] and v["ritenuta"] > 0)
+        bon = FR.abbina(v, fonti, "bonifico")
+        f24 = FR.abbina(v, fonti, "f24") if rit else None
+        if not bon and 1 not in c_e["pezzi"]:
+            r["mancanti"].append("bonifico")
+        if rit and not f24 and 3 not in c_e["pezzi"]:
+            r["mancanti"].append("F24")
+        pezzi = [(2, "Ricevuta e Allegato G", v["lordo"], None)]
+        if bon:
+            pezzi.append((1, "Bonifico", bon.get("importo") or v["netto"], bon["path"]))
+        if f24:
+            pezzi.append((3, "F24", f24.get("importo") or v["ritenuta"], f24["path"]))
+        cart = FR.cartella_pagamento(_dest_path(pagato.year), pagato)
+        for k, et, imp, src in sorted(pezzi):
+            nome = FR.nome_regis(r["n"], v, pagato, k, et, imp)
+            if k in c_e["pezzi"]:
+                r["gia"] += 1
+            else:
+                r["file"].append({"cartella": cart, "nome": nome, "da": src, "pezzo": et})
+            if nome in nel_mese:
+                r["gia"] += 1
+            elif k not in c_e["pezzi"] or nome in in_regis:
+                # Scritto dall'app di la' e non di qua: una scrittura interrotta a meta'. Se invece di
+                # la' c'e' un file fatto a mano (altro nome), qui non si aggiunge una copia.
+                r["file"].append({"cartella": cart_mese, "nome": nome, "da": src, "pezzo": et})
+    return righe
+
+
 @router.post("/scrivi")
-def scrivi(mese: str = Query(...), u: dict = Depends(SOLO_UFFICIO), db=Depends(get_session)):
-    """Monta i fascicoli del mese e li SCRIVE nella cartella ReGiS su Dropbox.
-    Per ogni voce: genera 'Ricevuta e Allegato G' (PDF), copia bonifico e F24.
-    Richiede Dropbox collegato con permesso di scrittura."""
+def scrivi(dati: Optional[ScriviIn] = None, mese: str = Query(...),
+           u: dict = Depends(SOLO_UFFICIO), db=Depends(get_session)):
+    """Monta i fascicoli del mese nelle DUE cartelle chieste da Gianluca ('sia dentro
+    2026 divisa per mesi, sia dentro fascicoli per Regis'). Con prova=true (di
+    partenza) dice soltanto che cosa scriverebbe. Rifarlo non crea doppioni."""
+    dati = dati or ScriviIn()
     if not dropbox_ls.disponibile():
         raise HTTPException(status_code=400, detail="Dropbox non e' collegato: impostalo su Render (vedi COLLEGARE-DROPBOX.md).")
     vv = _voci(db, mese)
@@ -168,41 +255,25 @@ def scrivi(mese: str = Query(...), u: dict = Depends(SOLO_UFFICIO), db=Depends(g
         raise HTTPException(status_code=400, detail="Nessuna voce (lavoratori autonomi con ore) in questo mese")
     try:
         fonti = _fonti()
+        righe = _piano(vv, fonti, dati.pagamenti, _oggi())
     except Exception as e:
-        raise HTTPException(status_code=400, detail="Non riesco a leggere i bonifici su Dropbox: %s" % str(e)[:200])
-    mm, anno = vv[0]["mese"], vv[0]["anno"]
-    # Due destinazioni: l'elenco numerato dei Fascicoli ReGiS E la cartella 2026
-    # divisa per mesi (richiesta di Gianluca, 'sia dentro 2026 divisa per mesi,
-    # sia dentro fascicoli per Regis'). La carica crea da sola le cartelle mancanti.
-    dests = [_dest_path(), _cartella_mese(mm, anno)]
-    esito = []
-    for i, v in enumerate(vv):
-        n = i + 1
-        riga = {"n": n, "operatore": (v["cognome"] + " " + v["nome"]).strip(), "scritti": [], "mancanti": [], "errore": None}
-        try:
-            pdf = _pdf_ricevuta_allegato(v)
-            bon = FR.abbina(v, fonti, "bonifico")
-            f24 = FR.abbina(v, fonti, "f24") if (v["ritenuta"] and v["ritenuta"] > 0) else None
-            if not bon:
-                riga["mancanti"].append("bonifico")
-            if v["ritenuta"] and v["ritenuta"] > 0 and not f24:
-                riga["mancanti"].append("F24")
-            for dest in dests:
-                nome2 = FR.nome_regis(n, v, 2, "Ricevuta e Allegato G", v["lordo"])
-                dropbox_ls.carica(dest, nome2, pdf)
-                if bon:
-                    nome1 = FR.nome_regis(n, v, 1, "Bonifico", bon.get("importo") or v["netto"])
-                    dropbox_ls.copia(bon["path"], dest.rstrip("/") + "/" + nome1)
-                if f24:
-                    nome3 = FR.nome_regis(n, v, 3, "F24", f24.get("importo") or v["ritenuta"])
-                    dropbox_ls.copia(f24["path"], dest.rstrip("/") + "/" + nome3)
-            # Riepilogo dei pezzi scritti (uguali nelle due cartelle).
-            riga["scritti"].append("Ricevuta e Allegato G")
-            if bon:
-                riga["scritti"].append("Bonifico")
-            if f24:
-                riga["scritti"].append("F24")
-        except Exception as e:
-            riga["errore"] = "%s: %s" % (type(e).__name__, str(e)[:200])
-        esito.append(riga)
-    return {"mese": mese, "dest": dests, "esito": esito}
+        # Senza sapere che cosa c'e' gia' non si numera: meglio fermarsi che ripartire da 01.
+        raise HTTPException(status_code=400, detail="Non riesco a leggere le cartelle su Dropbox, quindi non scrivo niente: %s: %s"
+                            % (type(e).__name__, str(e)[:200]))
+    if not dati.prova:
+        for v, r in righe:
+            pdf = None
+            for f in r["file"]:
+                try:
+                    if f["da"]:
+                        dropbox_ls.copia(f["da"], f["cartella"] + "/" + f["nome"], autorename=False)
+                    else:
+                        pdf = pdf or _pdf_ricevuta_allegato(v)
+                        dropbox_ls.carica(f["cartella"], f["nome"], pdf, autorename=False)
+                    f["fatto"] = True
+                    if f["pezzo"] not in r["scritti"]:
+                        r["scritti"].append(f["pezzo"])
+                except Exception as e:
+                    f["fatto"] = False
+                    r["errore"] = "%s: %s: %s" % (f["pezzo"], type(e).__name__, str(e)[:200])
+    return {"mese": mese, "prova": dati.prova, "esito": [r for _, r in righe]}

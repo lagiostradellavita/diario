@@ -47,17 +47,13 @@ def _mia_sessione(db, sid: int, oid: int) -> None:
 @router.get("/contesto")
 def contesto(u: dict = Depends(utente_corrente), db=Depends(get_session)):
     """Tutto quello che serve alla schermata dell'operatore: chi sei, le attivita'
-    disponibili, l'elenco dei minori da spuntare, le tue ultime sessioni."""
+    disponibili, le tue ultime sessioni."""
     oid = _op_id(u)
     op = db.execute(text(
         "select id, cognome, nome, codice_fiscale, indirizzo, cap, comune, provincia, "
         "iban, tipo, ritenuta from operatori where id=:i"
     ), {"i": oid}).mappings().first()
     attivita = db.execute(text("select id, nome from attivita where attiva order by nome")).mappings().all()
-    minori = db.execute(text(
-        "select id, cognome, nome from minori "
-        "where stato is distinct from 'Rinunciatario' order by cognome, nome"
-    )).mappings().all()
     sess = db.execute(text(
         "select s.id, s.data, s.ore, a.nome as attivita, "
         "(select count(*) from presenze p where p.sessione_id = s.id) as presenti "
@@ -84,7 +80,9 @@ def contesto(u: dict = Depends(utente_corrente), db=Depends(get_session)):
     return {
         "operatore": dict(op) if op else None,
         "attivita": [dict(x) for x in attivita],
-        "minori": [dict(x) for x in minori],
+        # I nomi dei minori NON stanno qui: arrivano con la sessione, solo quelli
+        # dell'attivita' scelta (leggi_sessione) o cercati per cognome (cerca_minori).
+        "minori": [],
         "sessioni": [dict(x) for x in sess],
         "incarichi": [dict(x) for x in incarichi],
         "scuole": [dict(x) for x in scuole],
@@ -202,7 +200,32 @@ def leggi_sessione(sid: int, u: dict = Depends(utente_corrente), db=Depends(get_
         "from sessioni s join attivita a on a.id = s.attivita_id where s.id = :s"
     ), {"s": sid}).mappings().first()
     pres = db.execute(text("select minore_id, ore from presenze where sessione_id=:s"), {"s": sid}).mappings().all()
-    return {"sessione": dict(s) if s else None, "presenze": [dict(x) for x in pres]}
+    # Solo gli iscritti a QUESTA attivita', piu' chi e' gia' segnato presente.
+    minori = db.execute(text(
+        "select m.id, m.cognome, m.nome from minori m "
+        "where exists (select 1 from presenze p where p.sessione_id=:s and p.minore_id=m.id) "
+        "or (m.stato is distinct from 'Rinunciatario' and exists (select 1 from minore_attivita ma "
+        "    where ma.minore_id=m.id and ma.attivita_id=:a)) "
+        "order by m.cognome, m.nome"
+    ), {"s": sid, "a": s["attivita_id"] if s else None}).mappings().all()
+    return {"sessione": dict(s) if s else None, "presenze": [dict(x) for x in pres],
+            "minori": [dict(x) for x in minori]}
+
+
+@router.get("/sessione/{sid}/cerca-minori")
+def cerca_minori(sid: int, q: str = "", u: dict = Depends(utente_corrente), db=Depends(get_session)):
+    """Un minore presente ma non iscritto all'attivita': si cerca dalle prime lettere
+    del cognome (almeno tre, al massimo cinque risultati). Mai l'elenco di tutti."""
+    oid = _op_id(u)
+    _mia_sessione(db, sid, oid)
+    q = (q or "").strip().lower()
+    if len(q) < 3:
+        raise HTTPException(status_code=400, detail="Scrivi almeno tre lettere del cognome")
+    righe = db.execute(text(
+        "select id, cognome, nome from minori where stato is distinct from 'Rinunciatario' "
+        "and left(lower(cognome), :n) = :q order by cognome, nome limit 5"
+    ), {"n": len(q), "q": q}).mappings().all()
+    return {"minori": [dict(x) for x in righe]}
 
 
 class PresenzaIn(BaseModel):
