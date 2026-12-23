@@ -879,11 +879,11 @@ async function preparaFascicoli(){
   var voci=d.voci||[], nomeMese=new Date(mese+"-01").toLocaleDateString("it-IT",{month:"short",year:"numeric"}), conf=d.configurato;
   if(!voci.length){ L.innerHTML='<p class="muted">Nessun lavoratore autonomo con ore in questo mese. (Servono: operatore di tipo <b>autonomo</b>, con tariffa sull’incarico e timbrature chiuse nel mese.)</p>'; return; }
   var tL=0,tR=0,tN=0;
-  var colDbx = conf ? '<th>Bonifico</th><th>F24</th><th>Pagato il</th>' : '';
+  var colDbx = conf ? '<th>Bonifico</th><th>F24</th>' : '';
   var righe=voci.map(function(v){ tL+=v.lordo; tR+=v.ritenuta; tN+=v.netto;
-    var nn=("0"+v.n).slice(-2);
-    var dbx = conf ? ('<td style="text-align:center">'+(v.bonifico?'✓':'<span style="color:#b23">✗</span>')+'</td><td style="text-align:center">'+(v.f24?'✓':'<span style="color:#b23">✗</span>')+'</td><td><input type="date" data-pag="'+v.operatore_id+'" aria-label="Data del bonifico di '+esc(v.cognome+" "+v.nome)+'" style="width:140px"></td>') : '';
-    return '<tr><td>'+nn+'</td><td>'+esc(v.cognome+" "+v.nome)+'</td><td>'+esc(v.codice_fiscale||"")+'</td><td>'+esc(nomeMese)+'</td><td>'+Number(v.ore).toFixed(2).replace(".",",")+'</td>'+
+    var dbx = conf ? ('<td style="text-align:center">'+(v.bonifico?'✓':'<span style="color:#b23">✗</span>')+'</td><td style="text-align:center">'+(v.f24?'✓':'<span style="color:#b23">✗</span>')+'</td>') : '';
+    var pag = conf ? '<td><input type="date" data-pag="'+v.operatore_id+'" aria-label="Data del bonifico di '+esc(v.cognome+" "+v.nome)+'" style="width:140px"></td>' : '';
+    return '<tr><td>'+esc(v.cognome+" "+v.nome)+(v.codice_fiscale?'<div class="mini">'+esc(v.codice_fiscale)+'</div>':'')+'</td>'+pag+'<td>'+Number(v.ore).toFixed(2).replace(".",",")+'</td>'+
       '<td style="text-align:right">'+eur(v.lordo)+'</td><td style="text-align:right">'+eur(v.ritenuta)+'</td><td style="text-align:right">'+eur(v.netto)+'</td>'+dbx+
       '<td style="white-space:nowrap"><button class="btn g sm" data-pre="'+v.operatore_id+'">Anteprima</button></td></tr>';
   }).join("");
@@ -893,8 +893,8 @@ async function preparaFascicoli(){
   L.innerHTML='<div class="card" style="background:#f8fbfc"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Prospetto delle voci — '+esc(nomeMese)+'</h2>'+
     '<button class="btn g sm" id="fa-csv">Scarica prospetto (CSV)</button></div>'+
     (d.errore?'<div class="msg inf">Dropbox ha risposto: '+esc(d.errore)+'</div>':'')+
-    '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Riga</th><th>Operatore</th><th>C.F.</th><th>Mese</th><th>Ore</th><th>Lordo</th><th>Ritenuta (F24)</th><th>Netto (bonifico)</th>'+colDbx+'<th></th></tr></thead><tbody>'+righe+
-    '<tr class="tot"><td colspan="5">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+(conf?'<td></td><td></td><td></td>':'')+'<td></td></tr>'+
+    '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Operatore</th>'+(conf?'<th>Pagato il</th>':'')+'<th>Ore</th><th>Lordo</th><th>Ritenuta</th><th>Netto</th>'+colDbx+'<th></th></tr></thead><tbody>'+righe+
+    '<tr class="tot"><td colspan="'+(conf?3:2)+'">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+(conf?'<td></td><td></td>':'')+'<td></td></tr>'+
     '</tbody></table></div>'+
     '<p class="mini">Il <b>Lordo</b> è il compenso (ore × tariffa); la <b>Ritenuta</b> è l’F24; il <b>Netto</b> è il bonifico.'+(conf?' ✓ = il file c’è, con l’importo giusto; ✗ = manca o ha un importo diverso.':'')+'</p></div>'+
     '<div class="card"><div style="margin-bottom:8px">'+azioni+'</div><div id="fa-esito"></div></div>';
@@ -915,13 +915,12 @@ function pagamentiScritti(){
 }
 function corta(c){ return esc(c.split("/08 - Rendicontazione/").pop()); }
 function tabellaPiano(r, scritto){
-  return '<div class="scroll"><table><thead><tr><th>N</th><th>Operatore</th><th>'+(scritto?'Scritti':'File da scrivere')+'</th><th>Da sistemare</th></tr></thead><tbody>'+
+  return '<div class="scroll"><table><thead><tr><th>N</th><th>Operatore</th><th>'+(scritto?'Scritti':'File da scrivere')+'</th></tr></thead><tbody>'+
     (r.esito||[]).map(function(x){
       var per={}; (x.file||[]).forEach(function(f){ if(scritto && !f.fatto) return; (per[f.cartella]=per[f.cartella]||[]).push(f.nome); });
-      var file=Object.keys(per).map(function(c){ return '<div class="mini" style="margin-top:4px"><b>'+corta(c)+'</b></div>'+per[c].map(function(n){return '<div>'+esc(n)+'</div>';}).join(""); }).join("");
+      var file=Object.keys(per).map(function(c){ return '<div class="mini" style="margin-top:4px"><b>'+corta(c)+'</b></div>'+per[c].map(function(n){return '<div style="white-space:normal;font-size:13px">'+esc(n)+'</div>';}).join(""); }).join("");
       var note=[]; if(x.saltato) note.push(x.saltato); if((x.mancanti||[]).length) note.push("manca: "+x.mancanti.join(", ")); if(x.errore) note.push(x.errore);
-      return '<tr style="vertical-align:top"><td>'+(x.n?("0"+x.n).slice(x.n>99?-3:-2):"—")+'</td><td>'+esc(x.operatore)+'</td><td>'+(file||(x.saltato?'—':'niente: c’è già tutto'))+(x.gia&&file?'<div class="mini">'+x.gia+' file c’erano già</div>':'')+'</td>'+
-        '<td>'+(note.length?'<span style="color:#b23">'+esc(note.join(" · "))+'</span>':'—')+'</td></tr>'; }).join("")+'</tbody></table></div>';
+      return '<tr style="vertical-align:top"><td>'+(x.n?("0"+x.n).slice(x.n>99?-3:-2):"—")+'</td><td>'+esc(x.operatore)+(note.length?'<div class="mini" style="color:#b23">'+esc(note.join(" · "))+'</div>':'')+'</td><td>'+(file||(x.saltato?'—':'niente: c’è già tutto'))+(x.gia&&file?'<div class="mini">'+x.gia+' file c’erano già</div>':'')+'</td></tr>'; }).join("")+'</tbody></table></div>';
 }
 async function mostraPiano(mese){
   var btn=$("fa-scrivi"), E=$("fa-esito"), pag=pagamentiScritti(); btn.disabled=true; E.innerHTML='<p class="muted">Guardo che cosa c’è già su Dropbox…</p>';
@@ -939,7 +938,7 @@ async function scriviFascicoli(mese, pag){
   try{
     var r=await api("/fascicoli-regis/scrivi?mese="+encodeURIComponent(mese),{method:"POST",body:{pagamenti:pag,prova:false}});
     var err=(r.esito||[]).some(function(x){return x.errore;});
-    E.innerHTML='<div class="msg '+(err?'err':'ok')+'">'+(err?'Alcuni file non sono stati scritti: guarda l’ultima colonna. Puoi riprovare, quelli già scritti non si ripetono.':'Fatto. I file sono su Dropbox.')+'</div>'+tabellaPiano(r,true);
+    E.innerHTML='<div class="msg '+(err?'err':'ok')+'">'+(err?'Alcuni file non sono stati scritti: guarda le scritte rosse sotto i nomi. Puoi riprovare, quelli già scritti non si ripetono.':'Fatto. I file sono su Dropbox.')+'</div>'+tabellaPiano(r,true);
   }catch(e){ E.innerHTML='<div class="msg err">'+esc(e.message)+'</div>'; }
 }
 
