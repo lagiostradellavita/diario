@@ -12,7 +12,9 @@ os.environ.update({"APAYAYE_SECRET_KEY": "prova-prova-prova-prova-prova-prova", 
                    "APAYAYE_PONTE_CHIAVE": CH})
 if PG:
     os.environ["APAYAYE_DATABASE_URL"] = PG
-from apayaye import fascicoli_regis as FR, dropbox_ls as D  # noqa: E402
+from PIL import Image  # noqa: E402
+from pypdf import PdfReader, PdfWriter  # noqa: E402
+from apayaye import fascicoli_regis as FR, dropbox_ls as D, monta_pdf as MP  # noqa: E402
 
 rossi = n = 0
 
@@ -71,6 +73,59 @@ ok(FR.gia_presente(V("Rossi", "Anna", 4, 2027), L)["numero"] is None, "un altro 
 ok(FR.gia_presente(V("Rossi", "Anna", 4, omonimo=True), L)["numero"] is None, "omonimi: il nome breve non basta")
 ok(FR.gia_presente(V("Verdi", "Ugo", 4), L)["numero"] == 40, "nome senza iniziale")
 
+# --- i documenti firmati ---
+for t, a in (("2026-11", "2026-11"), ("nov 2026", "2026-11"), ("Novembre 2026", "2026-11"), ("nov. 2026", "2026-11"), ("11/2026", "2026-11"),
+             ("2026-13", None), ("novembre", None), ("ott nov 2026", None), ("maggiore 2026", None), ("", None), (None, None)):
+    ok(FR.leggi_periodo(t) == a, "periodo %r -> %r" % (t, FR.leggi_periodo(t)))
+
+
+def dd(*tt):
+    return [{"tipo": t, "id": i} for i, t in enumerate(tt)]
+
+
+r = FR.documenti_del_mese(dd("allegato_g", "ricevuta", "allegato_g"))
+ok([d["id"] for d in r["file"]] == [1, 0, 2] and not r["manca"], "prima la ricevuta, poi l'Allegato G in ordine di caricamento")
+ok(FR.documenti_del_mese(dd("allegato_g"))["manca"] == ["ricevuta firmata"], "manca la ricevuta")
+ok(FR.documenti_del_mese(dd("ricevuta"))["manca"] == ["Allegato G firmato"], "manca l'Allegato G")
+ok(not FR.documenti_del_mese(dd("ricevuta_allegato_g"))["manca"], "il file unico vale per tutti e due")
+
+
+def foto(w, h, fmt="JPEG", col=(200, 30, 30), **k):
+    b = io.BytesIO()
+    Image.new("RGBA" if fmt == "PNG" else "RGB", (w, h), col).save(b, fmt, **k)
+    return b.getvalue()
+
+
+def pdf(pagine=1, pw=None, lato=300):
+    w, b = PdfWriter(), io.BytesIO()
+    for _ in range(pagine):
+        w.add_blank_page(lato, lato)
+    if pw:
+        w.encrypt(pw)
+    w.write(b)
+    return b.getvalue()
+
+
+def lati(raw):
+    return [(round(p.mediabox.width), round(p.mediabox.height)) for p in PdfReader(io.BytesIO(raw)).pages]
+
+
+ok(lati(MP.monta([("a", pdf(2)), ("b", foto(600, 900))]))[:2] == [(300, 300)] * 2 and len(lati(MP.monta([("a", pdf(2)), ("b", foto(600, 900))]))) == 3, "PDF e foto insieme, in ordine")
+ex = Image.Exif(); ex[274] = 6
+w_, h_ = lati(MP.monta([("a", foto(900, 600, exif=ex))]))[0]
+ok(h_ > w_ and h_ <= 843, "una foto girata dal telefono si raddrizza e sta nell'A4")
+q = PdfReader(io.BytesIO(MP.monta([("a", foto(60, 90, "PNG", (0, 0, 0, 0)))]))).pages[0].images[0].image.convert("RGB")
+ok(min(q.getpixel((5, 5))) > 240, "un PNG trasparente resta bianco")
+try:
+    ok(len(lati(MP.monta([("a.heic", foto(64, 64, "HEIF"))]))) == 1, "una foto HEIC dell'iPhone")
+except Exception as e:
+    ok(False, "HEIC: %s" % e)
+for t, raw in (("rotto", b"%PDF-1.4 rotto"), ("testo", b"ciao"), ("vuoto", b""), ("chiuso", pdf(1, "segreta")), ("tagliato", foto(600, 900)[:900])):
+    try:
+        MP.monta([("ok", pdf()), (t, raw)]); ok(False, "un file %s deve fermare" % t)
+    except ValueError as e:
+        ok(t in str(e) and (t != "chiuso" or "password" in str(e)), "e dire quale: %s" % e)
+
 # --- la cartella che non c'e' e Dropbox che non risponde ---
 vero = D.elenca
 
@@ -123,10 +178,9 @@ if PG:
 
     # orari italiani, inverno ed estate, e il mese a mezzanotte
     with engine.connect() as c:
-        r = RF._voci(c, "2026-11")[1]["righe"][0]
-        ok(r["ent"] == "15:00" and r["usc"] == "17:00", "Allegato G: ora italiana d'inverno (%s)" % r["ent"])
         r = RF._voci(c, "2026-07")
-        ok(len(r) == 1 and r[0]["righe"][0]["ent"] == "00:30" and r[0]["righe"][0]["giorno"] == "01/07/2026", "ora legale, e il 1 luglio e' luglio")
+        ok(len(r) == 1 and r[0]["ultimo"] == date(2026, 7, 1) and r[0]["ore"] == 2, "ora legale: il 1 luglio dopo mezzanotte e' luglio")
+        ok(RF._voci(c, "2026-06") == [], "e non giugno")
     ok(len(cl.get("/operatori/timbrature?mese=2026-07", headers=T[1]).json()["timbrature"]) == 1, "la vista dell'ufficio usa lo stesso mese")
 
     # scrittura con un Dropbox finto che tiene i file e rifiuta i doppioni
@@ -148,12 +202,42 @@ if PG:
         disco.add(dest)
         return {"path": dest}
     D.elenca = elenca
-    D.carica = lambda c_, n_, raw, autorename=True: metti(c_ + "/" + n_)
+    corpi = {}
+
+    def carica(c_, n_, raw, autorename=True):
+        corpi[c_ + "/" + n_] = raw
+        return metti(c_ + "/" + n_)
+    D.carica = carica
     D.copia = lambda s_, d_, autorename=True: metti(d_)
     RF._oggi = lambda: date(2027, 1, 20)
 
     def scrivi(pag, prova):
         return cl.post("/fascicoli-regis/scrivi?mese=2026-11", headers=T[1], json={"pagamenti": pag, "prova": prova}).json()
+    from base64 import b64encode
+
+    def doc(chi, tipo, periodo, raw, nome="f.pdf"):
+        return cl.post("/presenze/documento", headers=T[chi], json={"tipo": tipo, "periodo": periodo, "nome_file": nome, "contenuto_base64": b64encode(raw).decode()})
+
+    def pre(o, chi=1):
+        return cl.get("/fascicoli-regis/anteprima?mese=2026-11&operatore_id=%s" % o, headers=T[chi])
+
+    def voce(o):
+        return {x["operatore_id"]: x for x in cl.get("/fascicoli-regis/voci?mese=2026-11", headers=T[1]).json()["voci"]}[o]
+    ok(doc(2, "allegato_g", None, pdf()).status_code == 400 and doc(2, "ricevuta", "ott nov 2026", pdf()).status_code == 400, "ricevuta e Allegato G vogliono un mese")
+    ok(doc(2, "allegato_g", "2026-11", b"ciao").status_code == 400, "un file che non si apre si rifiuta subito")
+    ok(doc(2, "foglio_firma", None, b"ciao").status_code == 200, "gli altri documenti come prima")
+    ok(pre(1).status_code == 404, "niente caricato: niente anteprima, e non se ne inventa una")
+    ok(doc(2, "allegato_g", "2026-11", pdf(1, lato=310), "g.pdf").status_code == 200, "Allegato G caricato")
+    doc(2, "ricevuta", "2026-10", pdf(5))
+    ok(voce(1)["doc_manca"] == ["ricevuta firmata"], "la ricevuta di ottobre non vale per novembre")
+    ok(doc(2, "ricevuta", "nov 2026", pdf(1, lato=320)).status_code == 200, "ricevuta caricata")
+    v1 = voce(1)
+    ok(not v1["doc_manca"] and v1["doc_file"][1] == "g.pdf" and not v1["doc_presto"], "tutto a posto")
+    ok(lati(pre(1).content) == [(320, 320), (310, 310)], "l'anteprima sono i file caricati, ricevuta prima")
+    ok(pre(1, 2).status_code == 403, "un operatore non apre l'anteprima")
+    with engine.begin() as c:
+        c.execute(text("insert into documenti(tipo,titolo,operatore_id,periodo,nome_file,contenuto) values ('allegato_g','x',2,null,'x.pdf','x')"))
+    ok(any("senza il mese" in m for m in voce(2)["doc_manca"]) and len(voce(2)["doc_manca"]) == 3, "un vecchio documento senza mese si dichiara")
     prima = set(disco)
     P = {"1": "2026-12-18", "2": "2026-12-10"}
     e = {x["operatore"]: x for x in scrivi(P, True)["esito"]}
@@ -164,14 +248,21 @@ if PG:
     ok((e["Verdi Ugo"]["n"], e["Rossi Anna"]["n"]) == (63, 64), "i numeri proseguono, in ordine di pagamento")
     ok(e["Neri Eva"]["saltato"] and not e["Neri Eva"]["file"], "senza la data del bonifico si salta e si dice")
     ok(e["Rossi Anna"]["mancanti"] == ["F24"], "l'F24 che manca si dice")
+    ok([f["pezzo"] for f in e["Verdi Ugo"]["file"]] == ["Bonifico"] * 2 and "ricevuta firmata" in e["Verdi Ugo"]["mancanti"], "senza i documenti firmati: solo il bonifico, e si dice")
+    ok({f["pezzo"]: f["regis"][:14] for f in e["Rossi Anna"]["file"]} == {"Bonifico": "Pagamenti a co", "Ricevuta e Allegato G": "Giustificativi"}, "la sezione di ReGiS")
+    ok(e["Rossi Anna"]["avviso"] is None, "nessun avviso se caricato dopo l'ultimo turno")
+    with engine.begin() as c:
+        c.execute(text("update documenti set caricato_il='2026-11-05' where nome_file='g.pdf'"))
+    ok({x["operatore"]: x for x in scrivi(P, True)["esito"]}["Rossi Anna"]["avviso"], "avviso se caricato prima dell'ultimo turno")
     scrivi(P, False)
     ok(REG + "/2026 12 - Dicembre/64 - 2026 12 18 - Apayaye - GdV - Rossi A. - nov - 1 Bonifico - 32,00.pdf" in disco, "nella cartella del mese di pagamento")
     ok(R + "/2026/11 - Novembre 2026/64 - 2026 12 18 - Apayaye - GdV - Rossi A. - nov - 2 Ricevuta e Allegato G - 40,00.pdf" in disco, "e in quella del mese di lavoro")
     dopo = set(disco)
-    ok(len(dopo) - len(prima) == 8, "quattro file per due cartelle")
+    ok(len(dopo) - len(prima) == 6, "tre file per due cartelle")
+    ok(len(corpi) == 2 and all(lati(b) == [(320, 320), (310, 310)] for b in corpi.values()), "nel fascicolo ci sono proprio i file caricati")
     e2 = scrivi({}, False)
     ok(disco == dopo and not any(x["errore"] for x in e2["esito"]), "rifarlo non aggiunge niente")
-    ok(sum(x["gia"] for x in e2["esito"]) == 8, "e dice quanti c'erano gia'")
+    ok(sum(x["gia"] for x in e2["esito"]) == 6, "e dice quanti c'erano gia'")
     meta = R + "/2026/11 - Novembre 2026/63 - 2026 12 10 - Apayaye - GdV - Verdi U. - nov - 1 Bonifico - 48,00.pdf"
     disco.remove(meta)
     scrivi({}, False)
@@ -180,6 +271,16 @@ if PG:
     q = set(disco)
     scrivi({}, False)
     ok(sorted(f.split("/")[-1] for f in disco - q) == ["64 - 2026 12 18 - Apayaye - GdV - Rossi A. - nov - 3 F24 - 8,00.pdf"] * 2, "l'F24 arrivato dopo entra nello stesso fascicolo")
+    did = doc(3, "ricevuta", "2026-11", pdf()).json()["id"]
+    e = {x["operatore"]: x for x in scrivi({}, True)["esito"]}["Verdi Ugo"]
+    ok(not e["file"] and "Allegato G firmato" in e["mancanti"], "con la sola ricevuta il pezzo 2 non si scrive a meta'")
+    cl.delete("/presenze/documento/%s" % did, headers=T[3])
+    doc(3, "ricevuta_allegato_g", "2026-11", foto(600, 900), "foto.jpg")
+    q = set(disco)
+    scrivi({}, False)
+    ok(sorted(f.split("/")[-1] for f in disco - q) == ["63 - 2026 12 10 - Apayaye - GdV - Verdi U. - nov - 2 Ricevuta e Allegato G - 60,00.pdf"] * 2, "i documenti arrivati dopo completano il fascicolo, stesso numero")
+    ok(not {x["operatore"]: x for x in scrivi({"3": "2027-01-15"}, True)["esito"]}["Neri Eva"]["file"], "senza bonifico ne' documenti non c'e' niente da scrivere")
+    disco.add(R + "/Tutti i bonifici/Apayaye - Neri - nov 2026 - 16,00.pdf")
     e = {x["operatore"]: x for x in scrivi({"3": "2027-01-15"}, True)["esito"]}["Neri Eva"]
     ok(e["n"] == 1 and any("ReGiS 2027/2027 01 - Gennaio" in f["cartella"] for f in e["file"]), "pagato nel 2027: cartella 2027, si riparte da 01")
     for d_ in ("2027-03-01", "2026-10-31"):

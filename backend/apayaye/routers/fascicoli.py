@@ -1,5 +1,6 @@
-"""Fascicoli ReGiS: dal lavoro dell'app (ore -> Ricevuta e Allegato G) piu' i
-bonifici e gli F24 che stanno su Dropbox, monta i fascicoli numerati e li scrive
+"""Fascicoli ReGiS: dalla ricevuta e dall'Allegato G FIRMATI che l'operatore ha
+caricato (mai rigenerati: una copia non firmata non vale), piu' i bonifici e gli
+F24 che stanno su Dropbox, monta i fascicoli numerati e li scrive
 nella cartella ReGiS. Solo ufficio/admin. Niente dati di persone nel codice:
 tutto viene dall'archivio e da Dropbox al momento."""
 from datetime import date, datetime
@@ -7,13 +8,14 @@ from typing import Dict, Optional
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import text
 
 from ..deps import get_session, richiedi
 from ..config import settings
 from .. import dropbox_ls, fascicoli_regis as FR
-from ..pdf_semplice import genera, Riga
+from ..monta_pdf import monta
 
 router = APIRouter(prefix="/fascicoli-regis", tags=["fascicoli"])
 
@@ -40,12 +42,6 @@ def _oggi() -> date:
     return datetime.now(ZoneInfo("Europe/Rome")).date()
 
 
-def _intest() -> dict:
-    return {"titolo": settings.titolo, "clp": settings.clp, "cup": settings.cup,
-            "soggetto": settings.soggetto, "committente_piva": settings.committente_piva,
-            "committente_cf": settings.committente_cf}
-
-
 def _voci(db, mese: str) -> list:
     """Le voci del mese (AAAA-MM): un lavoratore autonomo con ore timbrate."""
     try:
@@ -53,7 +49,7 @@ def _voci(db, mese: str) -> list:
     except Exception:
         raise HTTPException(status_code=400, detail="Mese non valido (atteso AAAA-MM)")
     ops = db.execute(text(
-        "select id, cognome, nome, codice_fiscale, indirizzo, cap, comune, provincia, iban, ritenuta "
+        "select id, cognome, nome, codice_fiscale, ritenuta "
         "from operatori where lower(coalesce(tipo,'')) = 'autonomo' order by cognome, nome"
     )).mappings().all()
     # Due persone con lo stesso cognome e la stessa iniziale: nel nome del file va il nome intero.
@@ -64,43 +60,66 @@ def _voci(db, mese: str) -> list:
     voci = []
     for o in ops:
         rr = db.execute(text(
-            "select t.entrata at time zone 'Europe/Rome' as entrata, t.uscita at time zone 'Europe/Rome' as uscita, i.descrizione as incarico, i.tariffa, s.nome as scuola, "
+            "select t.entrata at time zone 'Europe/Rome' as entrata, t.uscita at time zone 'Europe/Rome' as uscita, i.tariffa, "
             "extract(epoch from (t.uscita - t.entrata))/3600.0 as ore "
             "from timbrature t left join catalogo_incarichi i on i.id=t.incarico_id "
-            "left join scuole s on s.id=t.scuola_id "
             "where t.operatore_id=:o and t.uscita is not null and to_char(t.entrata at time zone 'Europe/Rome','YYYY-MM')=:m "
             "order by t.entrata"
         ), {"o": o["id"], "m": mese}).mappings().all()
         if not rr:
             continue
-        lordo, ore, righe = 0.0, 0.0, []
+        lordo, ore = 0.0, 0.0
         for t in rr:
             h = float(t["ore"] or 0)
             ore += h
             if t["tariffa"] is not None:
                 lordo += h * float(t["tariffa"])
-            ent = t["entrata"]
-            usc = t["uscita"]
-            righe.append({
-                "giorno": ent.strftime("%d/%m/%Y") if isinstance(ent, datetime) else str(ent)[:10],
-                "ent": ent.strftime("%H:%M") if isinstance(ent, datetime) else "",
-                "usc": usc.strftime("%H:%M") if isinstance(usc, datetime) else "",
-                "ore": round(h, 2), "incarico": t["incarico"] or "", "scuola": t["scuola"] or "",
-            })
         if lordo <= 0:
             continue
         rit = float(o["ritenuta"]) if o["ritenuta"] is not None else 0.20
         ritimp = round(lordo * rit, 2)
-        indir = " — ".join([x for x in [o["indirizzo"], ((o["cap"] or "") + " " + (o["comune"] or "")).strip(), o["provincia"]] if x and str(x).strip()])
         voci.append({
             "omonimo": brevi[FR.persona_breve(o["cognome"], o["nome"]).lower()] > 1,
             "operatore_id": o["id"], "cognome": o["cognome"] or "", "nome": o["nome"] or "",
-            "codice_fiscale": o["codice_fiscale"], "indirizzo": indir, "iban": o["iban"],
+            "codice_fiscale": o["codice_fiscale"],
             "mese": mm, "anno": anno, "ore": round(ore, 2),
             "lordo": round(lordo, 2), "rit": rit, "ritenuta": ritimp, "netto": round(lordo - ritimp, 2),
-            "righe": righe,
+            "ultimo": rr[-1]["entrata"].date(),
         })
     return voci
+
+
+def _documenti(db, mese: str) -> Dict[int, dict]:
+    """operatore_id -> i documenti firmati del mese (senza il contenuto)."""
+    per: Dict[int, list] = {}
+    senza = set()
+    for d in db.execute(text(
+            "select id, tipo, periodo, operatore_id, nome_file, (caricato_il at time zone 'Europe/Rome')::date as il "
+            "from documenti where operatore_id is not null and tipo in ('ricevuta','ricevuta_allegato_g','allegato_g')")).mappings():
+        m = FR.leggi_periodo(d["periodo"])
+        if m == mese:
+            per.setdefault(d["operatore_id"], []).append(dict(d))
+        elif m is None:             # caricato quando il mese era facoltativo: non si indovina, si dice
+            senza.add(d["operatore_id"])
+    out = {o: FR.documenti_del_mese(per.get(o, [])) for o in set(per) | senza}
+    for o in senza:
+        if out[o]["manca"]:
+            out[o]["manca"].append("(c'e' un documento caricato senza il mese: va ricaricato)")
+    return out
+
+
+NIENTE = FR.documenti_del_mese([])
+
+
+def _presto(v: dict, doc: dict) -> bool:
+    """Un Allegato G caricato prima dell'ultimo turno del mese: puo' non averlo dentro."""
+    return any(d["tipo"] != "ricevuta" and d["il"] < v["ultimo"] for d in doc["file"])
+
+
+def _pdf_documenti(db, doc: dict) -> bytes:
+    cont = {r["id"]: r["contenuto"] for r in db.execute(
+        text("select id, contenuto from documenti where id = any(:i)"), {"i": [d["id"] for d in doc["file"]]}).mappings()}
+    return monta([(d["nome_file"], cont.get(d["id"])) for d in doc["file"]])
 
 
 def _fonti():
@@ -122,6 +141,7 @@ def voci(mese: str = Query(...), u: dict = Depends(SOLO_UFFICIO), db=Depends(get
     """Il prospetto delle voci del mese, con lo stato di bonifico e F24 su Dropbox
     (se Dropbox e' collegato)."""
     vv = _voci(db, mese)
+    docs = _documenti(db, mese)
     conf = dropbox_ls.disponibile()
     errore = None
     fonti = None
@@ -134,7 +154,9 @@ def voci(mese: str = Query(...), u: dict = Depends(SOLO_UFFICIO), db=Depends(get
     for i, v in enumerate(vv):
         bon = FR.abbina(v, fonti, "bonifico") if fonti else None
         f24 = FR.abbina(v, fonti, "f24") if fonti else None
+        doc = docs.get(v["operatore_id"], NIENTE)
         out.append({
+            "doc_manca": doc["manca"], "doc_file": [d["nome_file"] for d in doc["file"]], "doc_presto": _presto(v, doc),
             "n": i + 1, "operatore_id": v["operatore_id"], "cognome": v["cognome"], "nome": v["nome"],
             "codice_fiscale": v["codice_fiscale"], "ore": v["ore"], "lordo": v["lordo"],
             "ritenuta": v["ritenuta"], "netto": v["netto"],
@@ -149,20 +171,16 @@ def voci(mese: str = Query(...), u: dict = Depends(SOLO_UFFICIO), db=Depends(get
 @router.get("/anteprima")
 def anteprima(mese: str = Query(...), operatore_id: int = Query(...),
               u: dict = Depends(SOLO_UFFICIO), db=Depends(get_session)):
-    """Il PDF Ricevuta + Allegato G di una voce (per vederlo prima di scrivere)."""
-    vv = [v for v in _voci(db, mese) if v["operatore_id"] == operatore_id]
-    if not vv:
-        raise HTTPException(status_code=404, detail="Nessuna ora per questo operatore nel mese")
-    pdf = _pdf_ricevuta_allegato(vv[0])
-    from fastapi.responses import Response
+    """Ricevuta e Allegato G caricati dall'operatore, montati come finiranno nel fascicolo."""
+    doc = _documenti(db, FR.leggi_periodo(mese) or "").get(operatore_id, NIENTE)
+    if not doc["file"]:
+        raise HTTPException(status_code=404, detail="L'operatore non ha ancora caricato ricevuta e Allegato G di questo mese")
+    try:
+        pdf = _pdf_documenti(db, doc)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail="Non riesco a montare il PDF: %s" % e)
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition": 'inline; filename="ricevuta_allegatoG.pdf"'})
-
-
-def _pdf_ricevuta_allegato(v: dict) -> bytes:
-    intest = _intest()
-    righe = FR.righe_ricevuta(v, intest) + [Riga("", 11, False, 24)] + FR.righe_allegato_g(v, intest)
-    return genera(righe)
 
 
 class ScriviIn(BaseModel):
@@ -171,7 +189,7 @@ class ScriviIn(BaseModel):
     prova: bool = True      # di partenza MOSTRA soltanto: chi scrive lo dice
 
 
-def _piano(vv: list, fonti: list, pagamenti: dict, oggi: date) -> list:
+def _piano(vv: list, fonti: list, pagamenti: dict, oggi: date, docs: dict) -> list:
     """Che cosa si scriverebbe, senza scrivere niente. I numeri proseguono da quelli
     gia' in cartella; un fascicolo che c'e' gia' tiene il suo numero e riceve solo i
     pezzi che gli mancano."""
@@ -190,7 +208,8 @@ def _piano(vv: list, fonti: list, pagamenti: dict, oggi: date) -> list:
     righe = []
     for v in vv:
         riga = {"operatore_id": v["operatore_id"], "operatore": (v["cognome"] + " " + v["nome"]).strip(),
-                "n": None, "file": [], "gia": 0, "scritti": [], "mancanti": [], "errore": None, "saltato": None}
+                "n": None, "file": [], "gia": 0, "scritti": [], "mancanti": [], "errore": None, "saltato": None,
+                "avviso": None}
         righe.append((v, riga))
         c_e = FR.gia_presente(v, letti)
         pagato = c_e["pagato"] or pagamenti.get(v["operatore_id"])
@@ -220,7 +239,14 @@ def _piano(vv: list, fonti: list, pagamenti: dict, oggi: date) -> list:
             r["mancanti"].append("bonifico")
         if rit and not f24 and 3 not in c_e["pezzi"]:
             r["mancanti"].append("F24")
-        pezzi = [(2, "Ricevuta e Allegato G", v["lordo"], None)]
+        doc = docs.get(v["operatore_id"], NIENTE)
+        pezzi = []
+        if not doc["manca"]:
+            pezzi.append((2, "Ricevuta e Allegato G", v["lordo"], None))
+            if 2 not in c_e["pezzi"] and _presto(v, doc):
+                r["avviso"] = "l'Allegato G e' stato caricato prima dell'ultimo turno del mese: controlla che ci sia"
+        elif 2 not in c_e["pezzi"]:
+            r["mancanti"] += doc["manca"]
         if bon:
             pezzi.append((1, "Bonifico", bon.get("importo") or v["netto"], bon["path"]))
         if f24:
@@ -231,13 +257,13 @@ def _piano(vv: list, fonti: list, pagamenti: dict, oggi: date) -> list:
             if k in c_e["pezzi"]:
                 r["gia"] += 1
             else:
-                r["file"].append({"cartella": cart, "nome": nome, "da": src, "pezzo": et})
+                r["file"].append({"cartella": cart, "nome": nome, "da": src, "pezzo": et, "regis": FR.REGIS[k]})
             if nome in nel_mese:
                 r["gia"] += 1
             elif k not in c_e["pezzi"] or nome in in_regis:
                 # Scritto dall'app di la' e non di qua: una scrittura interrotta a meta'. Se invece di
                 # la' c'e' un file fatto a mano (altro nome), qui non si aggiunge una copia.
-                r["file"].append({"cartella": cart_mese, "nome": nome, "da": src, "pezzo": et})
+                r["file"].append({"cartella": cart_mese, "nome": nome, "da": src, "pezzo": et, "regis": FR.REGIS[k]})
     return righe
 
 
@@ -255,7 +281,8 @@ def scrivi(dati: Optional[ScriviIn] = None, mese: str = Query(...),
         raise HTTPException(status_code=400, detail="Nessuna voce (lavoratori autonomi con ore) in questo mese")
     try:
         fonti = _fonti()
-        righe = _piano(vv, fonti, dati.pagamenti, _oggi())
+        docs = _documenti(db, mese)
+        righe = _piano(vv, fonti, dati.pagamenti, _oggi(), docs)
     except Exception as e:
         # Senza sapere che cosa c'e' gia' non si numera: meglio fermarsi che ripartire da 01.
         raise HTTPException(status_code=400, detail="Non riesco a leggere le cartelle su Dropbox, quindi non scrivo niente: %s: %s"
@@ -268,12 +295,12 @@ def scrivi(dati: Optional[ScriviIn] = None, mese: str = Query(...),
                     if f["da"]:
                         dropbox_ls.copia(f["da"], f["cartella"] + "/" + f["nome"], autorename=False)
                     else:
-                        pdf = pdf or _pdf_ricevuta_allegato(v)
+                        pdf = pdf or _pdf_documenti(db, docs[v["operatore_id"]])
                         dropbox_ls.carica(f["cartella"], f["nome"], pdf, autorename=False)
                     f["fatto"] = True
                     if f["pezzo"] not in r["scritti"]:
                         r["scritti"].append(f["pezzo"])
                 except Exception as e:
                     f["fatto"] = False
-                    r["errore"] = "%s: %s: %s" % (f["pezzo"], type(e).__name__, str(e)[:200])
+                    r["errore"] = "%s: %s" % (f["pezzo"], e if isinstance(e, ValueError) else "%s: %s" % (type(e).__name__, str(e)[:200]))
     return {"mese": mese, "prova": dati.prova, "esito": [r for _, r in righe]}

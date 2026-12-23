@@ -167,7 +167,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
-var APP_VERSION = "3.4";
+var APP_VERSION = "3.5";
 var LS = {
   get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
   set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -415,10 +415,11 @@ async function elimSc(tr){
 }
 
 /* ---------- PRESENZE / DOCUMENTI (operatore) ---------- */
-var TIPIDOC={foglio_firma:"Foglio firma", allegato_g:"Allegato G", altro:"Altro"};
+var TIPIDOC={ricevuta:"Ricevuta o fattura firmata", allegato_g:"Allegato G firmato", ricevuta_allegato_g:"Ricevuta e Allegato G in un file solo", foglio_firma:"Foglio firma", altro:"Altro"};
+var DOC_MESE=["ricevuta","allegato_g","ricevuta_allegato_g"];   // questi vanno su ReGiS: il mese serve
 function soloOperatore(m, titolo){
   if(ruolo==="operatore") return false;
-  m.innerHTML='<div class="card"><h1>'+esc(titolo)+'</h1><p class="muted">Questa sezione è per gli <b>operatori</b>: registrano le presenze dei minori e caricano i documenti (foglio firma, Allegato G) dal telefono. La vista d\'insieme per l\'amministrazione arriva col prossimo passo.</p></div>';
+  m.innerHTML='<div class="card"><h1>'+esc(titolo)+'</h1><p class="muted">Questa sezione è per gli <b>operatori</b>: registrano le presenze dei minori e caricano i documenti (ricevuta, Allegato G, foglio firma) dal telefono. La vista d\'insieme per l\'amministrazione arriva col prossimo passo.</p></div>';
   return true;
 }
 function prMsg(t,cls){ var e=$("pr-msg"); if(e) e.innerHTML='<div class="msg '+(cls||"inf")+'">'+esc(t)+'</div>'; }
@@ -524,10 +525,10 @@ async function salvaPresenze(){
 async function vistaDocumenti(m){
   if(soloOperatore(m,"I miei documenti")) return;
   m.innerHTML='<div class="card"><h1>I miei documenti</h1>'+
-    '<p class="muted">Carica la foto del <b>foglio firma</b> o l\'<b>Allegato G</b>. Restano nell\'archivio: li vedi tu e l\'amministrazione.</p><div id="doc-msg"></div>'+
+    '<p class="muted">Ogni mese carica la <b>ricevuta</b> (o fattura) e l\'<b>Allegato G</b>, <b>già firmati</b>: l\'ufficio usa proprio questi file per la rendicontazione. Li stampi da <b>Timbratura</b>. Se ne ricarichi uno corretto, elimina quello vecchio con la ✕.</p><div id="doc-msg"></div>'+
     '<div class="row">'+
-      '<div><label>Tipo</label><select id="doc-tipo"><option value="foglio_firma">Foglio firma</option><option value="allegato_g">Allegato G</option><option value="altro">Altro</option></select></div>'+
-      '<div><label>Periodo (facolt.)</label><input id="doc-periodo" placeholder="es. nov 2026"></div>'+
+      '<div><label>Tipo</label><select id="doc-tipo">'+Object.keys(TIPIDOC).map(function(k){return '<option value="'+k+'">'+esc(TIPIDOC[k])+'</option>';}).join("")+'</select></div>'+
+      '<div><label>Mese di lavoro</label><input id="doc-periodo" type="month"></div>'+
     '</div>'+
     '<div style="margin-top:8px"><label>File (foto o PDF — anche più di uno)</label><input id="doc-file" type="file" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple><p class="mini">Puoi scegliere più foto insieme (iPhone, Android o scanner). Formati: JPG, PNG, HEIC, PDF…</p></div>'+
     '<div style="margin-top:12px"><button class="btn p" id="doc-carica">Carica</button></div></div>'+
@@ -551,6 +552,7 @@ async function caricaDoc(){
   var files=$("doc-file").files;
   if(!files || !files.length){ docMsg("Scegli uno o più file.","err"); return; }
   var tipo=$("doc-tipo").value, periodo=$("doc-periodo").value||null, btn=$("doc-carica");
+  if(!periodo && DOC_MESE.indexOf(tipo)>=0){ docMsg("Scegli il mese di lavoro a cui si riferisce il documento.","err"); return; }
   btn.disabled=true;
   var ok=0, errori=[];
   for(var i=0;i<files.length;i++){
@@ -621,6 +623,7 @@ function disegnaTimbratura(){
     '<div style="flex:0"><label>&nbsp;</label><button class="btn g" id="tb-g">Allegato G del mese</button></div>'+
     (auto?'<div style="flex:0"><label>&nbsp;</label><button class="btn g" id="tb-ric">Ricevuta del mese</button></div>':'')+'</div>'+
     (auto?'':'<p class="mini">La ricevuta si genera per i <b>lavoratori autonomi</b>. Se sei un dipendente, la busta paga la trovi nella sezione <b>Buste paga</b>.</p>')+
+    '<p class="mini">Stampa, fai firmare e poi carica i file firmati in <b>I miei documenti</b>, scegliendo il mese.</p>'+
     '<div id="tb-lista" class="muted" style="margin-top:12px">Carico…</div></div>';
   $("tb-body").innerHTML=h;
   if(ap){ $("tb-esci").addEventListener("click", timbraEsci); }
@@ -665,26 +668,33 @@ function stampaFinestra(titolo, html){
     html+'</body></html>');
   w.document.close();
 }
+var MISURA="Investimento 3 – Interventi socio-educativi strutturati per combattere la povertà educativa nel Mezzogiorno a sostegno del Terzo Settore";
 function intestazioneProgetto(){
-  return '<div class="muted">Progetto '+esc(progetto.titolo||"Apayaye")+' — Avviso 1/2022 “Personalizzazione” — '+
+  return '<div class="muted">Progetto '+esc(progetto.titolo||"Apayaye")+' — PNRR M5C3, '+esc(MISURA)+' — '+
     'CLP '+esc(progetto.clp||"")+' · CUP '+esc(progetto.cup||"")+'</div>'+
     '<div class="muted">'+esc(progetto.soggetto||"La Giostra della Vita Società Cooperativa Sociale")+'</div>';
 }
 function generaAllegatoG(mese, op, righe){
+  // Il modello ministeriale (Allegato G): attivita' per giorno del mese, tre firme (Linee guida, pag. 51 e 56).
   op=op||(timbCtx&&timbCtx.operatore)||{}; righe=righe||timbMese(mese);
   if(!righe.length){ (window.opTimbMsg||tbMsg)("Nessuna timbratura chiusa in "+mese+".","err"); return; }
-  righe.sort(function(a,b){ return String(a.entrata).localeCompare(String(b.entrata)); });
-  var tot=0, body="";
-  righe.forEach(function(t){ tot+=Number(t.ore)||0;
-    body+='<tr><td>'+esc(soloData(t.entrata))+'</td><td>'+esc(soloOra(t.entrata))+'</td><td>'+esc(soloOra(t.uscita))+'</td><td>'+(t.ore!=null?t.ore:"")+'</td><td>'+esc(t.incarico||"")+'</td><td>'+esc(t.scuola||"")+'</td></tr>';
-  });
-  var nomeMese=new Date(mese+"-01").toLocaleDateString("it-IT",{month:"long",year:"numeric"});
-  var h='<h1>Allegato G — Timesheet mensile</h1>'+intestazioneProgetto()+
-    '<div class="box"><b>Operatore:</b> '+esc((op.cognome||"")+" "+(op.nome||""))+(op.codice_fiscale?' · C.F. '+esc(op.codice_fiscale):'')+'<br><b>Mese:</b> '+esc(nomeMese)+'</div>'+
-    '<table><thead><tr><th>Giorno</th><th>Entrata</th><th>Uscita</th><th>Ore</th><th>Attività / incarico</th><th>Sede</th></tr></thead><tbody>'+body+
-    '<tr class="tot"><td colspan="3">Totale ore</td><td>'+tot.toFixed(2).replace(".",",")+'</td><td colspan="2"></td></tr></tbody></table>'+
-    '<p class="muted" style="margin-top:10px">Le ore sono calcolate dalle timbrature di entrata e uscita registrate nell’app.</p>'+
-    '<div class="firma"><div>Data ____________________</div><div>Firma dell’operatore ________________________</div></div>';
+  var am=mese.split("-"), nG=new Date(+am[0],+am[1],0).getDate(), att={}, perG={}, tot=0, g;
+  function ore(n){ return n?n.toFixed(2).replace(".",","):""; }
+  righe.forEach(function(t){ var o=Number(t.ore)||0, k=t.incarico||"Attività da indicare", d=new Date(t.entrata).getDate();
+    att[k]=att[k]||{tot:0}; att[k][d]=(att[k][d]||0)+o; att[k].tot+=o; perG[d]=(perG[d]||0)+o; tot+=o; });
+  function riga(nome, r, t, cls){ var h='<tr'+(cls?' class="'+cls+'"':'')+'><td class="att">'+esc(nome)+'</td>'; for(var i=1;i<=nG;i++) h+='<td>'+ore(r[i])+'</td>'; return h+'<td><b>'+ore(t)+'</b></td></tr>'; }
+  var testa=""; for(g=1;g<=nG;g++) testa+='<th>'+g+'</th>';
+  var nomeMese=new Date(+am[0],+am[1]-1,1).toLocaleDateString("it-IT",{month:"long"});
+  var h='<style>@page{size:A4 landscape;margin:9mm}body{margin:12px;font-size:11px}.g{table-layout:fixed}.g th,.g td{padding:3px 0;text-align:center;font-size:8.5px}.g .att{width:15%;text-align:left;padding:3px 4px;font-size:9.5px}.g th:last-child{width:5%}.d td{padding:4px 6px}.firme{display:flex;gap:28px;margin-top:26px}.firme div{flex:1;border-top:1px solid #15202b;padding-top:4px;text-align:center;margin-top:34px}</style>'+
+    '<div style="text-align:center;font-size:10px"><b>PIANO NAZIONALE DI RIPRESA E RESILIENZA (PNRR)</b> — MISSIONE 5 INCLUSIONE E COESIONE — COMPONENTE 3<br>'+esc(MISURA)+'<br>Finanziato dall’Unione europea – NextGenerationEU</div>'+
+    '<h1 style="text-align:center;margin:8px 0">Allegato G — Timesheet della risorsa umana impegnata nel progetto</h1>'+
+    '<table class="d"><tbody><tr><td><b>Mese</b> '+esc(nomeMese)+' <b>Anno</b> '+esc(am[0])+'</td><td><b>Progetto</b> '+esc(progetto.titolo||"Apayaye")+'</td><td><b>CUP</b> '+esc(progetto.cup||"")+' · <b>CLP</b> '+esc(progetto.clp||"")+'</td></tr>'+
+    '<tr><td><b>Cognome e nome</b> '+esc((op.cognome||"")+" "+(op.nome||""))+'</td><td><b>C.F. risorsa</b> '+esc(op.codice_fiscale||"____________________")+'</td><td><b>Ore settimanali da contratto</b> __________</td></tr>'+
+    '<tr><td colspan="3"><b>Beneficiario</b> '+esc(progetto.soggetto||"La Giostra della Vita Società Cooperativa Sociale")+'</td></tr></tbody></table>'+
+    '<table class="g"><thead><tr><th class="att">Attività</th>'+testa+'<th>Totale</th></tr></thead><tbody>'+
+    Object.keys(att).map(function(k){ return riga(k, att[k], att[k].tot); }).join("")+riga("Totale ore attività progetto", perG, tot, "tot")+'</tbody></table>'+
+    '<p>Data di compilazione ____________________</p>'+
+    '<div class="firme"><div>Firma dell’operatore</div><div>Firma del legale rappresentante dell’ente</div><div>Firma del responsabile di progetto</div></div>';
   stampaFinestra("Allegato G "+mese, h);
 }
 function generaRicevuta(mese, op, righe){
@@ -865,7 +875,12 @@ async function apriPdfAuth(path){
 var fascMese="";
 async function vistaFascicoli(m){
   m.innerHTML='<div class="card"><h1>Fascicoli ReGiS</h1>'+
-    '<p class="muted">Monta i fascicoli dei <b>lavoratori autonomi</b> per ReGiS: l’app produce <b>Ricevuta e Allegato G</b>, e (se Dropbox è collegato) prende <b>bonifico</b> e <b>F24</b> dalla cartella “Tutti i bonifici” e scrive tutto, numerato, nella cartella ReGiS.</p>'+
+    '<p class="muted">Monta i fascicoli dei <b>lavoratori autonomi</b> per ReGiS: prende <b>ricevuta e Allegato G firmati</b> che l’operatore ha caricato in “I miei documenti”, più <b>bonifico</b> e <b>F24</b> dalla cartella “Tutti i bonifici”, e scrive tutto, numerato, nella cartella ReGiS.</p>'+
+    '<details style="margin:8px 0"><summary><b>Dove va ogni file su ReGiS</b></summary><table style="margin-top:6px"><tbody>'+
+    '<tr><td>1 Bonifico</td><td style="white-space:normal">Pagamenti a costi reali. Al caricamento scegli la categoria <b>«Quietanza»</b>.</td></tr>'+
+    '<tr><td>2 Ricevuta e Allegato G</td><td style="white-space:normal">Giustificativi di spesa, collegati a quel pagamento.</td></tr>'+
+    '<tr><td>3 F24</td><td style="white-space:normal">Rendiconto → Lista Allegati Rendiconto, con il prospetto per persona. Se registri la ritenuta come pagamento a parte, allegalo anche lì, con un codice di mandato diverso.</td></tr>'+
+    '</tbody></table><p class="mini">Se un bonifico o un F24 comprende più persone serve sempre la dichiarazione (DSAN) con la quota di ciascuno. Firme sull’Allegato G: operatore, legale rappresentante, responsabile di progetto. <b>L’app non sa se un file è firmato: aprilo con «Vedi».</b></p></details>'+
     '<div id="fa-msg"></div>'+
     '<div class="row" style="align-items:flex-end"><div><label>Mese</label><input id="fa-mese" type="month" value="'+meseCorr()+'"></div>'+
     '<div style="flex:0"><label>&nbsp;</label><button class="btn p" id="fa-prepara">Prepara</button></div></div>'+
@@ -879,22 +894,23 @@ async function preparaFascicoli(){
   var voci=d.voci||[], nomeMese=new Date(mese+"-01").toLocaleDateString("it-IT",{month:"short",year:"numeric"}), conf=d.configurato;
   if(!voci.length){ L.innerHTML='<p class="muted">Nessun lavoratore autonomo con ore in questo mese. (Servono: operatore di tipo <b>autonomo</b>, con tariffa sull’incarico e timbrature chiuse nel mese.)</p>'; return; }
   var tL=0,tR=0,tN=0;
-  var colDbx = conf ? '<th>Bonifico</th><th>F24</th>' : '';
+  var colDbx = '<th>Ricevuta e All. G</th>' + (conf ? '<th>Bonifico</th><th>F24</th>' : '');
   var righe=voci.map(function(v){ tL+=v.lordo; tR+=v.ritenuta; tN+=v.netto;
-    var dbx = conf ? ('<td style="text-align:center">'+(v.bonifico?'✓':'<span style="color:#b23">✗</span>')+'</td><td style="text-align:center">'+(v.f24?'✓':'<span style="color:#b23">✗</span>')+'</td>') : '';
+    var docOk=!(v.doc_manca||[]).length, dbx = '<td style="white-space:normal;min-width:130px">'+(docOk?'✓':'<span style="color:#b23">✗ manca: '+esc(v.doc_manca.join(", "))+'</span>')+(v.doc_presto?'<div class="mini" style="color:#b23">caricato prima dell’ultimo turno: controlla</div>':'')+((v.doc_file||[]).length?' <button class="btn g sm" data-pre="'+v.operatore_id+'" title="'+esc(v.doc_file.join(", "))+'">Vedi</button>':'')+'</td>';
+    dbx += conf ? ('<td style="text-align:center">'+(v.bonifico?'✓':'<span style="color:#b23">✗</span>')+'</td><td style="text-align:center">'+(v.f24?'✓':'<span style="color:#b23">✗</span>')+'</td>') : '';
     var pag = conf ? '<td><input type="date" data-pag="'+v.operatore_id+'" aria-label="Data del bonifico di '+esc(v.cognome+" "+v.nome)+'" style="width:140px"></td>' : '';
     return '<tr><td>'+esc(v.cognome+" "+v.nome)+(v.codice_fiscale?'<div class="mini">'+esc(v.codice_fiscale)+'</div>':'')+'</td>'+pag+'<td>'+Number(v.ore).toFixed(2).replace(".",",")+'</td>'+
       '<td style="text-align:right">'+eur(v.lordo)+'</td><td style="text-align:right">'+eur(v.ritenuta)+'</td><td style="text-align:right">'+eur(v.netto)+'</td>'+dbx+
-      '<td style="white-space:nowrap"><button class="btn g sm" data-pre="'+v.operatore_id+'">Anteprima</button></td></tr>';
+      '</tr>';
   }).join("");
   var azioni = conf
     ? '<button class="btn p" id="fa-scrivi">Mostra che cosa scriverei</button> <span class="mini">Scrivi prima la <b>data del bonifico</b> di ogni operatore: decide la cartella del mese e il numero. Questo pulsante non scrive niente.</span>'
-    : '<div class="msg inf">Dropbox non è collegato: posso già farti vedere il prospetto e l’<b>Anteprima</b> (Ricevuta + Allegato G). Per scrivere i fascicoli completi su Dropbox, collega Dropbox su Render (vedi COLLEGARE-DROPBOX.md).</div>';
+    : '<div class="msg inf">Dropbox non è collegato: posso già farti vedere il prospetto e i documenti caricati. Per scrivere i fascicoli completi su Dropbox, collega Dropbox su Render (vedi COLLEGARE-DROPBOX.md).</div>';
   L.innerHTML='<div class="card" style="background:#f8fbfc"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Prospetto delle voci — '+esc(nomeMese)+'</h2>'+
     '<button class="btn g sm" id="fa-csv">Scarica prospetto (CSV)</button></div>'+
     (d.errore?'<div class="msg inf">Dropbox ha risposto: '+esc(d.errore)+'</div>':'')+
-    '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Operatore</th>'+(conf?'<th>Pagato il</th>':'')+'<th>Ore</th><th>Lordo</th><th>Ritenuta</th><th>Netto</th>'+colDbx+'<th></th></tr></thead><tbody>'+righe+
-    '<tr class="tot"><td colspan="'+(conf?3:2)+'">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+(conf?'<td></td><td></td>':'')+'<td></td></tr>'+
+    '<style>#fa-voci th,#fa-voci td{padding-left:7px;padding-right:7px}</style><div class="scroll" style="margin-top:8px"><table id="fa-voci"><thead><tr><th>Operatore</th>'+(conf?'<th>Pagato il</th>':'')+'<th>Ore</th><th>Lordo</th><th>Ritenuta</th><th>Netto</th>'+colDbx+'</tr></thead><tbody>'+righe+
+    '<tr class="tot"><td colspan="'+(conf?3:2)+'">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+'<td></td>'+(conf?'<td></td><td></td>':'')+'</tr>'+
     '</tbody></table></div>'+
     '<p class="mini">Il <b>Lordo</b> è il compenso (ore × tariffa); la <b>Ritenuta</b> è l’F24; il <b>Netto</b> è il bonifico.'+(conf?' ✓ = il file c’è, con l’importo giusto; ✗ = manca o ha un importo diverso.':'')+'</p></div>'+
     '<div class="card"><div style="margin-bottom:8px">'+azioni+'</div><div id="fa-esito"></div></div>';
@@ -904,8 +920,8 @@ async function preparaFascicoli(){
   }); });
   if($("fa-scrivi")) $("fa-scrivi").addEventListener("click", function(){ mostraPiano(mese); });
   $("fa-csv").addEventListener("click", function(){
-    var mat=[["N","Operatore","Codice fiscale","Mese","Ore","Lordo","Ritenuta (F24)","Netto (bonifico)"]];
-    voci.forEach(function(v){ mat.push([("0"+v.n).slice(-2), v.cognome+" "+v.nome, v.codice_fiscale||"", nomeMese, Number(v.ore).toFixed(2).replace(".",","), Number(v.lordo).toFixed(2).replace(".",","), Number(v.ritenuta).toFixed(2).replace(".",","), Number(v.netto).toFixed(2).replace(".",",")]); });
+    var mat=[["N","Operatore","Codice fiscale","Mese","Ore","Lordo","Ritenuta (F24)","Netto (bonifico)","File F24"]];
+    voci.forEach(function(v){ mat.push([("0"+v.n).slice(-2), v.cognome+" "+v.nome, v.codice_fiscale||"", nomeMese, Number(v.ore).toFixed(2).replace(".",","), Number(v.lordo).toFixed(2).replace(".",","), Number(v.ritenuta).toFixed(2).replace(".",","), Number(v.netto).toFixed(2).replace(".",","), v.f24_nome||""]); });
     mat.push(["","","","","", tL.toFixed(2).replace(".",","), tR.toFixed(2).replace(".",","), tN.toFixed(2).replace(".",",")]);
     scaricaCSV("Prospetto fascicoli ReGiS "+mese+".csv", mat);
   });
@@ -917,10 +933,10 @@ function corta(c){ return esc(c.split("/08 - Rendicontazione/").pop()); }
 function tabellaPiano(r, scritto){
   return '<div class="scroll"><table><thead><tr><th>N</th><th>Operatore</th><th>'+(scritto?'Scritti':'File da scrivere')+'</th></tr></thead><tbody>'+
     (r.esito||[]).map(function(x){
-      var per={}; (x.file||[]).forEach(function(f){ if(scritto && !f.fatto) return; (per[f.cartella]=per[f.cartella]||[]).push(f.nome); });
-      var file=Object.keys(per).map(function(c){ return '<div class="mini" style="margin-top:4px"><b>'+corta(c)+'</b></div>'+per[c].map(function(n){return '<div style="white-space:normal;font-size:13px">'+esc(n)+'</div>';}).join(""); }).join("");
-      var note=[]; if(x.saltato) note.push(x.saltato); if((x.mancanti||[]).length) note.push("manca: "+x.mancanti.join(", ")); if(x.errore) note.push(x.errore);
-      return '<tr style="vertical-align:top"><td>'+(x.n?("0"+x.n).slice(x.n>99?-3:-2):"—")+'</td><td>'+esc(x.operatore)+(note.length?'<div class="mini" style="color:#b23">'+esc(note.join(" · "))+'</div>':'')+'</td><td>'+(file||(x.saltato?'—':'niente: c’è già tutto'))+(x.gia&&file?'<div class="mini">'+x.gia+' file c’erano già</div>':'')+'</td></tr>'; }).join("")+'</tbody></table></div>';
+      var per={}; (x.file||[]).forEach(function(f){ if(scritto && !f.fatto) return; (per[f.cartella]=per[f.cartella]||[]).push(f); });
+      var file=Object.keys(per).map(function(c){ return '<div class="mini" style="margin-top:4px"><b>'+corta(c)+'</b></div>'+per[c].map(function(f){return '<div style="white-space:normal;font-size:13px">'+esc(f.nome)+(c.indexOf("09 - Fascicoli")>=0?'<div class="mini">→ '+esc(f.regis)+'</div>':'')+'</div>';}).join(""); }).join("");
+      var note=[]; if(x.saltato) note.push(x.saltato); if((x.mancanti||[]).length) note.push("manca: "+x.mancanti.join(", ")); if(x.avviso) note.push(x.avviso); if(x.errore) note.push(x.errore);
+      return '<tr style="vertical-align:top"><td>'+(x.n?("0"+x.n).slice(x.n>99?-3:-2):"—")+'</td><td>'+esc(x.operatore)+(note.length?'<div class="mini" style="color:#b23">'+esc(note.join(" · "))+'</div>':'')+'</td><td>'+(file||(x.saltato?'—':''+((x.mancanti||[]).length?'niente da aggiungere':'niente: c’è già tutto')+''))+(x.gia&&file?'<div class="mini">'+x.gia+' file c’erano già</div>':'')+'</td></tr>'; }).join("")+'</tbody></table></div>';
 }
 async function mostraPiano(mese){
   var btn=$("fa-scrivi"), E=$("fa-esito"), pag=pagamentiScritti(); btn.disabled=true; E.innerHTML='<p class="muted">Guardo che cosa c’è già su Dropbox…</p>';

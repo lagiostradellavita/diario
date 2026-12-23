@@ -9,14 +9,12 @@ file gia' presenti su Dropbox nella cartella "Tutti i bonifici", nominati cosi':
 
 dove <mese> puo' essere uno o piu' mesi ("gen feb 2026") o la forma "MM-AAAA".
 Questo modulo: (a) legge quei nomi, (b) abbina a ogni voce il suo bonifico e il
-suo F24, (c) prepara il testo di Ricevuta e Allegato G per il generatore PDF.
+suo F24, (c) dice quali documenti caricati dall'operatore fanno il pezzo 2.
 Nessuna rete, nessun dato scritto a mano nel codice."""
 import re
 import unicodedata
 from datetime import date
 from typing import List, Optional
-
-from .pdf_semplice import Riga
 
 MESI = {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6,
         "lug": 7, "ago": 8, "set": 9, "ott": 10, "nov": 11, "dic": 12}
@@ -159,68 +157,47 @@ def abbina(voce: dict, fonti: List[dict], tipo: str) -> Optional[dict]:
     return cumulativi[0] if len(cumulativi) == 1 else None
 
 
-def _eur(n) -> str:
-    return ("%0.2f" % (float(n or 0))).replace(".", ",") + " €"
+# Il pezzo 2 si monta dai documenti che l'operatore carica in "I miei documenti".
+DOC_MESE = ("ricevuta", "ricevuta_allegato_g", "allegato_g")      # anche l'ordine delle pagine
+
+# Dove va ogni pezzo su ReGiS (Linee guida 2025, pag. 50-52; Circolare 2026, pag. 8-11).
+REGIS = {1: "Pagamenti a costi reali, come \u00abQuietanza\u00bb",
+         2: "Giustificativi di spesa",
+         3: "Lista Allegati Rendiconto, con il prospetto per persona"}
 
 
-def mese_label(mese: int, anno: int) -> str:
-    return "%s %d" % (MESI_NOME.get(mese, str(mese)), anno)
+def leggi_periodo(s: str) -> Optional[str]:
+    """Il mese di un documento come 'AAAA-MM', o None. Accetta quello che manda la
+    schermata ('2026-11') e quello che si scriveva a mano ('nov 2026',
+    'Novembre 2026', '11/2026'). Due mesi insieme = None: l'Allegato G e' mensile."""
+    t = _norm(s)
+    m = re.match(r"^(20\d{2})[-/](\d{1,2})$", t)
+    if m:
+        a, mm = int(m.group(1)), int(m.group(2))
+    else:
+        m = re.match(r"^(\d{1,2})[-/ ](20\d{2})$", t)
+        if m:
+            mm, a = int(m.group(1)), int(m.group(2))
+        else:
+            m = re.match(r"^([a-z]+)\.? (20\d{2})$", t)
+            if not m or not (m.group(1) in MESI or m.group(1) in MESI_LUNGO[1:]):
+                return None
+            mm, a = MESI[m.group(1)[:3]], int(m.group(2))
+    return "%d-%02d" % (a, mm) if 1 <= mm <= 12 else None
 
 
-def righe_allegato_g(voce: dict, intest: dict) -> List[Riga]:
-    """Timesheet mensile: una riga per timbratura chiusa, con il totale."""
-    rr = [Riga("Allegato G – Timesheet mensile", 16, True, 0),
-          Riga("Progetto %s – CLP %s · CUP %s" % (intest.get("titolo", "Apayaye"), intest.get("clp", ""), intest.get("cup", "")), 9),
-          Riga(intest.get("soggetto", ""), 9, False, 1),
-          Riga("Operatore: %s %s%s" % (voce.get("cognome", ""), voce.get("nome", ""),
-               ("  ·  C.F. " + voce["codice_fiscale"]) if voce.get("codice_fiscale") else ""), 11, True, 10),
-          Riga("Mese: %s" % mese_label(voce["mese"], voce["anno"]), 11, False, 2),
-          Riga("Giorno        Entrata   Uscita   Ore    Attività / sede", 10, True, 10)]
-    tot = 0.0
-    for t in voce.get("righe", []):
-        tot += float(t.get("ore") or 0)
-        rr.append(Riga("%-12s  %-7s  %-7s  %-5s  %s" % (
-            t.get("giorno", ""), t.get("ent", ""), t.get("usc", ""),
-            ("%0.2f" % float(t.get("ore") or 0)).replace(".", ","),
-            (t.get("incarico", "") + (" / " + t["scuola"] if t.get("scuola") else ""))), 10))
-    rr.append(Riga("Totale ore: %s" % ("%0.2f" % tot).replace(".", ","), 11, True, 10))
-    rr.append(Riga("Le ore sono calcolate dalle timbrature registrate nell'app.", 9, False, 8))
-    rr.append(Riga("Data ____________   Firma dell'operatore ____________________", 10, False, 20))
-    return rr
-
-
-def righe_ricevuta(voce: dict, intest: dict) -> List[Riga]:
-    lordo = float(voce.get("lordo") or 0)
-    rit = float(voce.get("rit") if voce.get("rit") is not None else 0.20)
-    ritimp = lordo * rit
-    netto = lordo - ritimp
-    bollo = lordo > 77.47
-    comm = intest.get("soggetto", "")
-    piva = intest.get("committente_piva") or ""
-    cf = intest.get("committente_cf") or ""
-    rr = [Riga("Ricevuta per prestazione di lavoro autonomo occasionale", 15, True, 0),
-          Riga("Progetto %s – CLP %s · CUP %s" % (intest.get("titolo", "Apayaye"), intest.get("clp", ""), intest.get("cup", "")), 9, False, 6),
-          Riga("Il/La sottoscritto/a %s %s%s" % (voce.get("cognome", ""), voce.get("nome", ""),
-               ("  ·  C.F. " + voce["codice_fiscale"]) if voce.get("codice_fiscale") else ""), 11, True, 10)]
-    if voce.get("indirizzo"):
-        rr.append(Riga(voce["indirizzo"], 10))
-    if voce.get("iban"):
-        rr.append(Riga("IBAN %s" % voce["iban"], 10))
-    rr.append(Riga("emette ricevuta a favore di %s%s%s" % (
-        comm, ("  ·  P. IVA " + piva) if piva else "",
-        ("  ·  C.F. " + cf) if cf else ""), 11, False, 10))
-    rr.append(Riga("per l'attività svolta nel mese di %s nell'ambito del progetto %s." % (
-        mese_label(voce["mese"], voce["anno"]), intest.get("titolo", "Apayaye")), 11, False, 8))
-    rr.append(Riga("Compenso lordo:         %s" % _eur(lordo), 11, True, 12))
-    rr.append(Riga("Ritenuta d'acconto (%d%%): – %s" % (round(rit * 100), _eur(ritimp)), 11))
-    rr.append(Riga("Netto a pagare:          %s" % _eur(netto), 12, True, 2))
-    if bollo:
-        rr.append(Riga("Marca da bollo da 2,00 € assolta (compenso superiore a 77,47 €).", 10, False, 8))
-    rr.append(Riga("Compenso non soggetto a IVA. Prestazione di lavoro autonomo occasionale ai sensi "
-                   "dell'art. 2222 c.c. e dell'art. 67, comma 1, lett. l) del TUIR; attività svolta in "
-                   "via del tutto occasionale e non abituale.", 9, False, 10))
-    rr.append(Riga("Data ____________   Firma ____________________", 10, False, 20))
-    return rr
+def documenti_del_mese(docs: List[dict]) -> dict:
+    """I documenti caricati di UNA persona per UN mese: in che ordine si montano e
+    che cosa manca. Un file unico ('ricevuta e Allegato G') vale per tutti e due."""
+    c = {d["tipo"] for d in docs}
+    insieme = "ricevuta_allegato_g" in c
+    manca = []
+    if not insieme and "ricevuta" not in c:
+        manca.append("ricevuta firmata")
+    if not insieme and "allegato_g" not in c:
+        manca.append("Allegato G firmato")
+    ordine = sorted((d for d in docs if d["tipo"] in DOC_MESE), key=lambda d: (DOC_MESE.index(d["tipo"]), d["id"]))
+    return {"file": ordine, "manca": manca}
 
 
 def _importo_nome(importo) -> str:

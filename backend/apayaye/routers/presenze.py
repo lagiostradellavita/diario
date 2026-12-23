@@ -18,10 +18,12 @@ from sqlalchemy import text
 from ..deps import get_session, utente_corrente
 from ..config import settings
 from .. import dropbox_ls
+from ..fascicoli_regis import DOC_MESE, leggi_periodo
+from ..monta_pdf import monta
 
 router = APIRouter(prefix="/presenze", tags=["presenze"])
 
-TIPI_DOC = {"foglio_firma", "allegato_g", "altro"}
+TIPI_DOC = {"foglio_firma", "ricevuta", "allegato_g", "ricevuta_allegato_g", "altro"}
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB a file
 
 
@@ -280,11 +282,21 @@ def carica_documento(dati: DocumentoIn, u: dict = Depends(utente_corrente), db=D
         raise HTTPException(status_code=400, detail="File vuoto")
     if len(raw) > MAX_BYTES:
         raise HTTPException(status_code=400, detail="File troppo grande (massimo 10 MB)")
+    periodo = dati.periodo
+    if dati.tipo in DOC_MESE:
+        # Questi finiscono nel fascicolo ReGiS: si deve sapere di che mese sono, e che si aprono.
+        periodo = leggi_periodo(dati.periodo or "")
+        if not periodo:
+            raise HTTPException(status_code=400, detail="Scegli il mese a cui si riferisce il documento (uno solo)")
+        try:
+            monta([(dati.nome_file, raw)])
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail="Non posso usarlo: %s. Prova con una foto o un PDF." % e)
     did = db.execute(text(
         "insert into documenti (tipo, titolo, operatore_id, periodo, nome_file, mime, dimensione, contenuto, caricato_da) "
         "values (:t, :ti, :op, :pe, :nf, :mi, :di, :co, :ca) returning id"
     ), {
-        "t": dati.tipo, "ti": dati.titolo or dati.nome_file, "op": oid, "pe": dati.periodo,
+        "t": dati.tipo, "ti": dati.titolo or dati.nome_file, "op": oid, "pe": periodo,
         "nf": dati.nome_file, "mi": dati.mime, "di": len(raw), "co": raw, "ca": u["id"],
     }).scalar()
     return {"id": did}
