@@ -200,14 +200,18 @@ def leggi_sessione(sid: int, u: dict = Depends(utente_corrente), db=Depends(get_
         "from sessioni s join attivita a on a.id = s.attivita_id where s.id = :s"
     ), {"s": sid}).mappings().first()
     pres = db.execute(text("select minore_id, ore from presenze where sessione_id=:s"), {"s": sid}).mappings().all()
-    # Solo gli iscritti a QUESTA attivita', piu' chi e' gia' segnato presente.
+    # Solo gli iscritti a QUESTA attivita', piu' chi l'operatore ci ha gia' segnato: qui o in
+    # una sua sessione precedente (l'iscrizione, sulla scheda del minore, puo' non esserci).
     minori = db.execute(text(
         "select m.id, m.cognome, m.nome from minori m "
         "where exists (select 1 from presenze p where p.sessione_id=:s and p.minore_id=m.id) "
         "or (m.stato is distinct from 'Rinunciatario' and exists (select 1 from minore_attivita ma "
         "    where ma.minore_id=m.id and ma.attivita_id=:a)) "
+        "or (m.stato is distinct from 'Rinunciatario' and exists (select 1 from presenze p2 "
+        "    join sessioni s2 on s2.id=p2.sessione_id where p2.minore_id=m.id "
+        "    and s2.attivita_id=:a and s2.operatore_id=:o)) "
         "order by m.cognome, m.nome"
-    ), {"s": sid, "a": s["attivita_id"] if s else None}).mappings().all()
+    ), {"s": sid, "a": s["attivita_id"] if s else None, "o": oid}).mappings().all()
     return {"sessione": dict(s) if s else None, "presenze": [dict(x) for x in pres],
             "minori": [dict(x) for x in minori]}
 

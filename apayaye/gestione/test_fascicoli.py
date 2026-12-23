@@ -201,6 +201,12 @@ if PG:
     cl.post(s + "/presenze", headers=T[2], json={"presenze": [{"minore_id": 2, "ore": 2}]})
     ok([m["id"] for m in cl.get(s, headers=T[2]).json()["minori"]] == [1, 2], "chi e' stato segnato resta in elenco")
 
+    def nuova(chi):
+        x_ = cl.post("/presenze/sessione", headers=T[chi], json={"attivita_id": a1, "data": "2026-11-17", "ore": 2}).json()["id"]
+        return [m["id"] for m in cl.get("/presenze/sessione/%s" % x_, headers=T[chi]).json()["minori"]]
+    ok(nuova(2) == [1, 2], "la volta dopo si ritrova chi ha gia' segnato")
+    ok(nuova(3) == [1], "ma non quelli segnati da un collega")
+
     # ponte
     ok(cl.get("/ponte/riepilogo").status_code == 401 and cl.get("/ponte/riepilogo", headers={"X-Ponte-Chiave": "no"}).status_code == 401, "ponte chiuso senza chiave")
     ok(cl.get("/ponte/riepilogo", headers=T[1]).status_code == 401, "un accesso normale non apre il ponte")

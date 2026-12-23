@@ -36,8 +36,8 @@
   .btn:disabled{opacity:.5;cursor:default}
   .btn.sm{padding:6px 10px;font-size:.82rem}
   .wrap{max-width:1100px;margin:0 auto;padding:18px}
-  .layout{display:grid;grid-template-columns:200px 1fr;gap:18px}
-  @media(max-width:760px){.layout{grid-template-columns:1fr}}
+  .layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+  @media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
   nav.side{display:flex;flex-direction:column;gap:4px}
   @media(max-width:760px){nav.side{flex-direction:row;flex-wrap:wrap}}
   nav.side button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;
@@ -482,7 +482,7 @@ function disegnaPresenti(s){
     return rigaMinore(mn, on, on?presSess.pres[mn.id]:oreDef);
   }).join("");
   box.innerHTML='<div class="card"><h2>Chi era presente'+(s?' · '+esc(s.attivita)+' · '+esc(s.data):'')+'</h2><div id="pr-msg2"></div>'+
-    '<p class="mini">Ci sono i minori iscritti a questa attività. Spunta i presenti e, se serve, correggi le ore.</p>'+
+    '<p class="mini">Ci sono i minori iscritti a questa attività e quelli che ci hai già segnato. Spunta i presenti e, se serve, correggi le ore.</p>'+
     '<div class="scroll"><table><thead><tr><th>Minore</th><th>Ore</th></tr></thead><tbody id="pr-righe">'+
     (righe||'<tr id="pr-vuoto"><td colspan="2" class="muted">Nessun minore è iscritto a questa attività. Cercalo qui sotto per cognome.</td></tr>')+'</tbody></table></div>'+
     '<div class="row" style="margin-top:12px;align-items:flex-end"><div><label for="pr-cerca">C’era qualcuno che non è in elenco?</label><input id="pr-cerca" autocomplete="off" placeholder="Prime lettere del cognome (almeno 3)"></div>'+
@@ -893,7 +893,7 @@ async function preparaFascicoli(){
   L.innerHTML='<div class="card" style="background:#f8fbfc"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Prospetto delle voci — '+esc(nomeMese)+'</h2>'+
     '<button class="btn g sm" id="fa-csv">Scarica prospetto (CSV)</button></div>'+
     (d.errore?'<div class="msg inf">Dropbox ha risposto: '+esc(d.errore)+'</div>':'')+
-    '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>N</th><th>Operatore</th><th>C.F.</th><th>Mese</th><th>Ore</th><th>Lordo</th><th>Ritenuta (F24)</th><th>Netto (bonifico)</th>'+colDbx+'<th></th></tr></thead><tbody>'+righe+
+    '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Riga</th><th>Operatore</th><th>C.F.</th><th>Mese</th><th>Ore</th><th>Lordo</th><th>Ritenuta (F24)</th><th>Netto (bonifico)</th>'+colDbx+'<th></th></tr></thead><tbody>'+righe+
     '<tr class="tot"><td colspan="5">Totali</td><td style="text-align:right"><b>'+eur(tL)+'</b></td><td style="text-align:right"><b>'+eur(tR)+'</b></td><td style="text-align:right"><b>'+eur(tN)+'</b></td>'+(conf?'<td></td><td></td><td></td>':'')+'<td></td></tr>'+
     '</tbody></table></div>'+
     '<p class="mini">Il <b>Lordo</b> è il compenso (ore × tariffa); la <b>Ritenuta</b> è l’F24; il <b>Netto</b> è il bonifico.'+(conf?' ✓ = il file c’è, con l’importo giusto; ✗ = manca o ha un importo diverso.':'')+'</p></div>'+
