@@ -67,14 +67,15 @@ Come collegarlo (variabili d'ambiente su Render, servizio del backend):
 4. La cartella del progetto è già impostata (`APAYAYE_ROOT`); l'endpoint
    `GET /rendicontazione/documenti` legge **solo** dentro quella cartella.
 
-## I fascicoli ReGiS (v3.5)
+## I fascicoli ReGiS (v3.6)
 - **Ricevuta e Allegato G sono quelli FIRMATI che l'operatore carica** in «I miei documenti» (tipo + mese obbligatorio),
   uniti in un PDF da `monta_pdf.py` (PDF, JPG, PNG, HEIC). L'app non ne genera più: una copia non firmata non vale. Se
   mancano, il pezzo 2 non si scrive e la schermata lo dice; il bonifico si scrive lo stesso.
 - **L'app non sa se un file è firmato**: lo guarda l'ufficio con «Vedi».
 - **Dove vanno** (Linee guida 2025 pag. 50-52, Circolare 2026 pag. 8-11): 1 Bonifico → Pagamenti a costi reali, categoria
   «Quietanza»; 2 Ricevuta e Allegato G → Giustificativi di spesa; 3 F24 → Lista Allegati Rendiconto, con il prospetto.
-- **La stampa dell'Allegato G** segue il modello ministeriale: attività per giorno, tre firme, A4 orizzontale.
+- **L'Allegato G lo compila l'operatore**, sul modello del Ministero (Gianluca, 23/12/2026): l'app NON lo genera, né
+  compilato né dalle timbrature. Dalla v3.6 i pulsanti che lo stampavano non ci sono più. Non rimetterli.
 - Un fascicolo già scritto non si sostituisce: chi ha già il pezzo 2 lo tiene.
 - **Nome e cartella** seguono lo schema della cartella vera: `…per ReGiS AAAA/AAAA MM - Mese/NN - AAAA MM GG -
   Apayaye - GdV - Cognome N. - mese - k Pezzo - importo.pdf`. Data, cartella e anno sono quelli del **pagamento**: la

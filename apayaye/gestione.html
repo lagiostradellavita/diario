@@ -167,7 +167,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
-var APP_VERSION = "3.5";
+var APP_VERSION = "3.6";
 var LS = {
   get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
   set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -326,7 +326,7 @@ function optSel(valori, sel, vuoto){
 }
 function catMsg(t,cls){ var e=$("cat-msg"); if(e) e.innerHTML='<div class="msg '+(cls||"inf")+'">'+esc(t)+'</div>'; }
 async function vistaCatalogo(m){
-  m.innerHTML='<div class="card"><h1>Catalogo del progetto</h1><p class="muted">Incarichi (ruoli e tariffe) e scuole: sono il riferimento per timbrature, Allegato G e ricevute.</p><div id="cat-msg"></div></div><div id="cat-inc" class="muted">Carico…</div><div id="cat-sc"></div>';
+  m.innerHTML='<div class="card"><h1>Catalogo del progetto</h1><p class="muted">Incarichi (ruoli e tariffe) e scuole: sono il riferimento per timbrature e ricevute.</p><div id="cat-msg"></div></div><div id="cat-inc" class="muted">Carico…</div><div id="cat-sc"></div>';
   try{ catDati=await api("/catalogo"); }catch(e){ $("cat-inc").innerHTML='<div class="msg err">'+esc(e.message)+'</div>'; return; }
   disegnaIncarichi(); disegnaScuole();
 }
@@ -525,7 +525,7 @@ async function salvaPresenze(){
 async function vistaDocumenti(m){
   if(soloOperatore(m,"I miei documenti")) return;
   m.innerHTML='<div class="card"><h1>I miei documenti</h1>'+
-    '<p class="muted">Ogni mese carica la <b>ricevuta</b> (o fattura) e l\'<b>Allegato G</b>, <b>già firmati</b>: l\'ufficio usa proprio questi file per la rendicontazione. Li stampi da <b>Timbratura</b>. Se ne ricarichi uno corretto, elimina quello vecchio con la ✕.</p><div id="doc-msg"></div>'+
+    '<p class="muted">Ogni mese carica la <b>ricevuta</b> (o fattura) e l\'<b>Allegato G</b>, <b>già firmati</b>: l\'ufficio usa proprio questi file per la rendicontazione. L\'Allegato G lo compili tu, sul modello del Ministero: l\'app non lo prepara. La ricevuta la stampi da <b>Timbratura</b>. Se ne ricarichi uno corretto, elimina quello vecchio con la ✕.</p><div id="doc-msg"></div>'+
     '<div class="row">'+
       '<div><label>Tipo</label><select id="doc-tipo">'+Object.keys(TIPIDOC).map(function(k){return '<option value="'+k+'">'+esc(TIPIDOC[k])+'</option>';}).join("")+'</select></div>'+
       '<div><label>Mese di lavoro</label><input id="doc-periodo" type="month"></div>'+
@@ -615,20 +615,18 @@ function disegnaTimbratura(){
       '</div>'+
       '<div style="margin-top:8px"><label>Nota (facolt.)</label><input id="tb-note" placeholder="es. supplenza, aula 3…"></div>'+
       '<div style="margin-top:12px"><button class="btn v" id="tb-entra">Timbra entrata</button></div>'+
-      '<p class="mini">Scegli l’incarico e la scuola: servono a costruire l’Allegato G e la ricevuta.</p></div>';
+      '<p class="mini">Scegli l’incarico e la scuola: servono a calcolare le ore e la ricevuta.</p></div>';
   }
   var mese=meseCorr(), auto=(c.operatore&&c.operatore.tipo==="autonomo");
   h+='<div class="card"><h2>Le tue timbrature</h2>'+
     '<div class="row" style="align-items:flex-end"><div><label>Mese</label><input id="tb-mese" type="month" value="'+mese+'"></div>'+
-    '<div style="flex:0"><label>&nbsp;</label><button class="btn g" id="tb-g">Allegato G del mese</button></div>'+
     (auto?'<div style="flex:0"><label>&nbsp;</label><button class="btn g" id="tb-ric">Ricevuta del mese</button></div>':'')+'</div>'+
     (auto?'':'<p class="mini">La ricevuta si genera per i <b>lavoratori autonomi</b>. Se sei un dipendente, la busta paga la trovi nella sezione <b>Buste paga</b>.</p>')+
-    '<p class="mini">Stampa, fai firmare e poi carica i file firmati in <b>I miei documenti</b>, scegliendo il mese.</p>'+
+    '<p class="mini">L’<b>Allegato G</b> lo compili tu, sul modello del Ministero. Poi carica ricevuta e Allegato G firmati in <b>I miei documenti</b>, scegliendo il mese.</p>'+
     '<div id="tb-lista" class="muted" style="margin-top:12px">Carico…</div></div>';
   $("tb-body").innerHTML=h;
   if(ap){ $("tb-esci").addEventListener("click", timbraEsci); }
   else { $("tb-entra").addEventListener("click", timbraEntra); }
-  $("tb-g").addEventListener("click", function(){ generaAllegatoG($("tb-mese").value); });
   if(auto) $("tb-ric").addEventListener("click", function(){ generaRicevuta($("tb-mese").value); });
   caricaTimbrature();
 }
@@ -673,29 +671,6 @@ function intestazioneProgetto(){
   return '<div class="muted">Progetto '+esc(progetto.titolo||"Apayaye")+' — PNRR M5C3, '+esc(MISURA)+' — '+
     'CLP '+esc(progetto.clp||"")+' · CUP '+esc(progetto.cup||"")+'</div>'+
     '<div class="muted">'+esc(progetto.soggetto||"La Giostra della Vita Società Cooperativa Sociale")+'</div>';
-}
-function generaAllegatoG(mese, op, righe){
-  // Il modello ministeriale (Allegato G): attivita' per giorno del mese, tre firme (Linee guida, pag. 51 e 56).
-  op=op||(timbCtx&&timbCtx.operatore)||{}; righe=righe||timbMese(mese);
-  if(!righe.length){ (window.opTimbMsg||tbMsg)("Nessuna timbratura chiusa in "+mese+".","err"); return; }
-  var am=mese.split("-"), nG=new Date(+am[0],+am[1],0).getDate(), att={}, perG={}, tot=0, g;
-  function ore(n){ return n?n.toFixed(2).replace(".",","):""; }
-  righe.forEach(function(t){ var o=Number(t.ore)||0, k=t.incarico||"Attività da indicare", d=new Date(t.entrata).getDate();
-    att[k]=att[k]||{tot:0}; att[k][d]=(att[k][d]||0)+o; att[k].tot+=o; perG[d]=(perG[d]||0)+o; tot+=o; });
-  function riga(nome, r, t, cls){ var h='<tr'+(cls?' class="'+cls+'"':'')+'><td class="att">'+esc(nome)+'</td>'; for(var i=1;i<=nG;i++) h+='<td>'+ore(r[i])+'</td>'; return h+'<td><b>'+ore(t)+'</b></td></tr>'; }
-  var testa=""; for(g=1;g<=nG;g++) testa+='<th>'+g+'</th>';
-  var nomeMese=new Date(+am[0],+am[1]-1,1).toLocaleDateString("it-IT",{month:"long"});
-  var h='<style>@page{size:A4 landscape;margin:9mm}body{margin:12px;font-size:11px}.g{table-layout:fixed}.g th,.g td{padding:3px 0;text-align:center;font-size:8.5px}.g .att{width:15%;text-align:left;padding:3px 4px;font-size:9.5px}.g th:last-child{width:5%}.d td{padding:4px 6px}.firme{display:flex;gap:28px;margin-top:26px}.firme div{flex:1;border-top:1px solid #15202b;padding-top:4px;text-align:center;margin-top:34px}</style>'+
-    '<div style="text-align:center;font-size:10px"><b>PIANO NAZIONALE DI RIPRESA E RESILIENZA (PNRR)</b> — MISSIONE 5 INCLUSIONE E COESIONE — COMPONENTE 3<br>'+esc(MISURA)+'<br>Finanziato dall’Unione europea – NextGenerationEU</div>'+
-    '<h1 style="text-align:center;margin:8px 0">Allegato G — Timesheet della risorsa umana impegnata nel progetto</h1>'+
-    '<table class="d"><tbody><tr><td><b>Mese</b> '+esc(nomeMese)+' <b>Anno</b> '+esc(am[0])+'</td><td><b>Progetto</b> '+esc(progetto.titolo||"Apayaye")+'</td><td><b>CUP</b> '+esc(progetto.cup||"")+' · <b>CLP</b> '+esc(progetto.clp||"")+'</td></tr>'+
-    '<tr><td><b>Cognome e nome</b> '+esc((op.cognome||"")+" "+(op.nome||""))+'</td><td><b>C.F. risorsa</b> '+esc(op.codice_fiscale||"____________________")+'</td><td><b>Ore settimanali da contratto</b> __________</td></tr>'+
-    '<tr><td colspan="3"><b>Beneficiario</b> '+esc(progetto.soggetto||"La Giostra della Vita Società Cooperativa Sociale")+'</td></tr></tbody></table>'+
-    '<table class="g"><thead><tr><th class="att">Attività</th>'+testa+'<th>Totale</th></tr></thead><tbody>'+
-    Object.keys(att).map(function(k){ return riga(k, att[k], att[k].tot); }).join("")+riga("Totale ore attività progetto", perG, tot, "tot")+'</tbody></table>'+
-    '<p>Data di compilazione ____________________</p>'+
-    '<div class="firme"><div>Firma dell’operatore</div><div>Firma del legale rappresentante dell’ente</div><div>Firma del responsabile di progetto</div></div>';
-  stampaFinestra("Allegato G "+mese, h);
 }
 function generaRicevuta(mese, op, righe){
   op=op||(timbCtx&&timbCtx.operatore)||{}; righe=righe||timbMese(mese);
@@ -813,10 +788,9 @@ async function caricaTimbratureAdmin(){
         '<div class="scroll" style="margin-top:6px"><table><thead><tr><th>Giorno</th><th>Entrata</th><th>Uscita</th><th>Ore</th><th>Incarico</th><th>Scuola</th></tr></thead><tbody>'+
         rr.map(function(t){ return '<tr><td>'+esc(soloData(t.entrata))+'</td><td>'+esc(soloOra(t.entrata))+'</td><td>'+esc(soloOra(t.uscita))+'</td><td>'+(t.ore!=null?t.ore:"")+'</td><td>'+esc(t.incarico||"")+'</td><td>'+esc(t.scuola||"")+'</td></tr>'; }).join("")+
         '</tbody></table></div>'+
-        '<div style="margin-top:8px"><button class="btn g sm" data-g="'+oid+'">Allegato G</button>'+(auto?' <button class="btn g sm" data-r="'+oid+'">Ricevuta</button>':'')+'</div></div>';
+        (auto?'<div style="margin-top:8px"><button class="btn g sm" data-r="'+oid+'">Ricevuta</button></div>':'')+'</div>';
     });
     L.innerHTML=h;
-    L.querySelectorAll("[data-g]").forEach(function(b){ b.addEventListener("click", function(){ generaAllegatoG(mese, opDi(b.getAttribute("data-g")), grp[b.getAttribute("data-g")]); }); });
     L.querySelectorAll("[data-r]").forEach(function(b){ b.addEventListener("click", function(){ generaRicevuta(mese, opDi(b.getAttribute("data-r")), grp[b.getAttribute("data-r")]); }); });
   }catch(e){ L.innerHTML='<div class="msg err">'+esc(e.message)+'</div>'; }
 }
@@ -875,7 +849,7 @@ async function apriPdfAuth(path){
 var fascMese="";
 async function vistaFascicoli(m){
   m.innerHTML='<div class="card"><h1>Fascicoli ReGiS</h1>'+
-    '<p class="muted">Monta i fascicoli dei <b>lavoratori autonomi</b> per ReGiS: prende <b>ricevuta e Allegato G firmati</b> che l’operatore ha caricato in “I miei documenti”, più <b>bonifico</b> e <b>F24</b> dalla cartella “Tutti i bonifici”, e scrive tutto, numerato, nella cartella ReGiS.</p>'+
+    '<p class="muted">Monta i fascicoli dei <b>lavoratori autonomi</b> per ReGiS: prende <b>ricevuta e Allegato G firmati</b> che l’operatore ha preparato e caricato in “I miei documenti”, più <b>bonifico</b> e <b>F24</b> dalla cartella “Tutti i bonifici”, e scrive tutto, numerato, nella cartella ReGiS.</p>'+
     '<details style="margin:8px 0"><summary><b>Dove va ogni file su ReGiS</b></summary><table style="margin-top:6px"><tbody>'+
     '<tr><td>1 Bonifico</td><td style="white-space:normal">Pagamenti a costi reali. Al caricamento scegli la categoria <b>«Quietanza»</b>.</td></tr>'+
     '<tr><td>2 Ricevuta e Allegato G</td><td style="white-space:normal">Giustificativi di spesa, collegati a quel pagamento.</td></tr>'+

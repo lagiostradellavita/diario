@@ -126,6 +126,9 @@ for t, raw in (("rotto", b"%PDF-1.4 rotto"), ("testo", b"ciao"), ("vuoto", b""),
     except ValueError as e:
         ok(t in str(e) and (t != "chiuso" or "password" in str(e)), "e dire quale: %s" % e)
 
+pag = open(os.path.join(QUI, "..", "gestione.html"), encoding="utf-8").read()
+ok("generaAllegatoG" not in pag and "Timesheet" not in pag, "l'app non compila l'Allegato G: lo fa l'operatore")
+
 # --- la cartella che non c'e' e Dropbox che non risponde ---
 vero = D.elenca
 
