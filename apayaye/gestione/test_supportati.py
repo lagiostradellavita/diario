@@ -11,7 +11,14 @@ in memoria. Se qualcuno la cambia, questa prova lo vede. Dati INVENTATI.
 import io, os, re, sqlite3, sys
 
 RADICE = os.path.dirname(os.path.abspath(__file__))
-FILE = os.path.join(RADICE, "backend", "app", "routers", "avanzamento.py")
+# ⚠ LA CARTELLA SERVITA. Il backend esiste in DUE copie divergenti:
+# backend/apayaye/ (quella che Render monta sotto /apayaye) e
+# apayaye/gestione/backend/app/ (una copia ferma). Il 30/12/2026 la rotta nuova
+# era finita SOLO nella seconda: pubblicata, provata, e mai servita a nessuno.
+# Il controllo guarda la prima, e pretende che la seconda le stia dietro.
+SERVITO = os.path.join(RADICE, "..", "..", "backend", "apayaye")
+COPIA = os.path.join(RADICE, "backend", "app")
+FILE = os.path.join(SERVITO, "routers", "avanzamento.py")
 
 ok, rosse = 0, 0
 
@@ -25,6 +32,11 @@ def prova(nome, atteso, avuto):
         rosse += 1
         print("  NO  " + nome + "  [atteso %r, avuto %r]" % (atteso, avuto))
 
+
+if not os.path.exists(FILE):
+    print("  NO  la rotta non c'e' nella cartella SERVITA (%s): e' il difetto del 30/12" % FILE)
+    print("\n1 prove, 1 rosse")
+    sys.exit(1)
 
 sorgente = io.open(FILE, encoding="utf-8").read()
 
@@ -78,6 +90,19 @@ prova("la query di adesso NON e' piu' quella", True, Q_SUP.strip() != vecchia)
 
 print("\n=== il conto non si fa a mano da nessun'altra parte ===")
 prova("una sola query conta i supportati", 1, len(re.findall(r"count\(distinct p\.minore_id\)", sorgente)))
+
+print("\n=== le DUE copie del backend dicono la stessa cosa ===")
+for f in ("routers/avanzamento.py", "regole/avanzamento.py"):
+    a = os.path.join(SERVITO, *f.split("/"))
+    b = os.path.join(COPIA, *f.split("/"))
+    # letti in modalita' testo: si confronta il CODICE, non i fine riga (Windows
+    # riscrive in CRLF appena tocca un file, e un diff di byte direbbe sempre «diverso»).
+    ca = io.open(a, encoding="utf-8").read() if os.path.exists(a) else None
+    cb = io.open(b, encoding="utf-8").read() if os.path.exists(b) else None
+    prova("c'e' nella cartella SERVITA: " + f, True, ca is not None)
+    if ca is None:
+        continue      # manca: gia' detto sopra, non si cade leggendo il resto
+    prova("la copia non e' rimasta indietro: " + f, True, ca == cb)
 
 print("\n%d prove, %d rosse" % (ok + rosse, rosse))
 sys.exit(1 if rosse else 0)
