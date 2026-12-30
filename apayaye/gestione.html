@@ -82,6 +82,24 @@
   ul.chk{list-style:none;padding:0;margin:0}
   ul.chk li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
   ul.chk li .chi{margin-left:auto;font-size:.78rem;color:var(--soft);white-space:nowrap}
+  /* Barra di avanzamento (spese e indicatori) */
+  .av-riga{padding:9px 0;border-bottom:1px solid var(--line)}
+  .av-riga:last-child{border-bottom:0}
+  .av-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .av-nome{font-weight:700}
+  .av-cod{display:inline-block;min-width:38px;font-weight:800;color:var(--mare-scuro)}
+  .av-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .av-perc{font-weight:800;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+  .av-barra{position:relative;height:13px;border-radius:7px;background:#e3ebf0;margin-top:5px;overflow:hidden}
+  .av-dentro{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--mare)}
+  .av-dentro.v{background:var(--verde)}
+  .av-dentro.a{background:var(--ambra)}
+  .av-dentro.r{background:var(--rosso)}
+  .av-sotto{color:var(--soft);font-size:.82rem;margin-top:4px}
+  .av-tot{background:#f7fafb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+  .av-nd{color:var(--soft);font-style:italic}
+  .av-card{display:flex;gap:14px;flex-wrap:wrap}
+  .av-card>div{flex:1;min-width:190px}
   /* Rendicontazione */
   .rc-band{display:flex;align-items:center;justify-content:space-between;gap:10px;
     background:#263038;color:#fff;border-radius:12px;padding:12px 16px;margin:-2px 0 12px}
@@ -254,6 +272,7 @@ var VOCI = [
   {id:"buste", et:"Buste paga", ruoli:["operatore"]},
   {id:"attivita", et:"Attività e ore", ruoli:["ufficio","admin","operatore"]},
   {id:"documenti", et:"Documenti", ruoli:["ufficio","admin","operatore"]},
+  {id:"avanzamento", et:"Avanzamento", ruoli:["ufficio","admin"]},
   {id:"indicatori", et:"Indicatori", ruoli:["ufficio","admin"]},
   {id:"operatori", et:"Operatori", ruoli:["ufficio","admin"]},
   {id:"fascicoli", et:"Fascicoli ReGiS", ruoli:["ufficio","admin"]},
@@ -287,6 +306,7 @@ function render(){
   if(vistaCorr==="importa") return vistaImporta(m);
   if(vistaCorr==="export") return vistaExport(m);
   if(vistaCorr==="rendic") return vistaRendic(m);
+  if(vistaCorr==="avanzamento") return vistaAvanzamento(m);
   if(vistaCorr==="indicatori") return vistaIndicatori(m);
   if(vistaCorr==="operatori") return vistaOperatori(m);
   if(vistaCorr==="fascicoli") return vistaFascicoli(m);
@@ -317,6 +337,85 @@ async function vistaIndicatori(m){
   h+='</div>';
   $("ind-body").innerHTML=h;
 }
+/* ---------- AVANZAMENTO (spese e indicatori) ---------- */
+/* Una barra per voce: percentuale E valori assoluti, sempre tutt'e due.
+   La barra si ferma a 100, la percentuale scritta no: una voce oltre il piano
+   si deve vedere. Dove il piano manca non c'e' barra, c'e' scritto che manca. */
+/* useGrouping esplicito: in italiano ICU NON raggruppa i numeri di quattro cifre
+   («4140,00» invece di «4.140,00»), e gli importi uscirebbero diversi dal resto. */
+function avEuro(n){ return n==null ? "\u2014" : n.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"})+"\u00a0\u20ac"; }
+function avOre(n){ return n==null ? "\u2014" : n.toLocaleString("it-IT",{maximumFractionDigits:2,useGrouping:"always"})+"\u00a0h"; }
+/* Il colore dice se la cosa va bene, e per le spese e per gli indicatori «bene» e'
+   il contrario: una spesa oltre il piano e' un guaio (rosso), un indicatore oltre il
+   target e' il risultato che si voleva (verde). */
+function avColore(p){ if(p==null) return ""; if(p>100) return " r"; if(p>=85) return " v"; if(p>=40) return " a"; return ""; }
+function avColoreInd(p){ if(p==null) return ""; if(p>=100) return " v"; if(p>=50) return " a"; return ""; }
+function avPerc(p){ return p==null ? '<span class="av-nd">non a piano</span>' : p.toLocaleString("it-IT",{maximumFractionDigits:1})+"%"; }
+
+function avBarra(perc, larghezza, colore){
+  return '<div class="av-barra"><div class="av-dentro'+((colore||avColore)(perc))+'" style="width:'+(larghezza||0)+'%"></div></div>';
+}
+
+function avRigaSpesa(r){
+  var titolo = (r.codice ? '<span class="av-cod">'+esc(r.codice)+'</span> ' : '') + esc(r.descrizione || "");
+  var h = '<div class="av-riga"><div class="av-cap"><div class="av-nome">'+titolo+'</div>'+
+    '<div class="av-num">'+avEuro(r.importo_fatto)+' <span class="muted">su '+avEuro(r.importo_piano)+'</span></div>'+
+    '<div class="av-perc">'+avPerc(r.percentuale)+'</div></div>'+
+    avBarra(r.percentuale, r.barra)+
+    '<div class="av-sotto">'+avOre(r.ore_fatte)+' di '+avOre(r.ore_piano)+
+    (r.ore_residue!=null ? ' \u00b7 restano '+avOre(r.ore_residue)+' e '+avEuro(r.importo_residuo) : '')+
+    (r.tariffa ? ' \u00b7 '+avEuro(r.tariffa)+'/h' : '')+
+    (r.oltre_il_piano ? ' \u00b7 <b style="color:var(--rosso)">oltre il piano</b>' : '')+
+    (r.senza_piano ? ' \u00b7 <span class="av-nd">monte ore non impostato nel Catalogo</span>' : '')+
+    '</div></div>';
+  return h;
+}
+
+function avRigaTot(t, etichetta){
+  return '<div class="av-tot"><div class="av-cap"><div class="av-nome">'+esc(etichetta)+'</div>'+
+    '<div class="av-num">'+avEuro(t.importo_fatto)+' <span class="muted">su '+avEuro(t.importo_piano)+'</span></div>'+
+    '<div class="av-perc">'+avPerc(t.percentuale)+'</div></div>'+
+    avBarra(t.percentuale, t.barra)+
+    '<div class="av-sotto">'+avOre(t.ore_fatte)+' di '+avOre(t.ore_piano)+' \u00b7 restano '+
+    avEuro(t.importo_residuo)+' su '+t.voci+' voci'+
+    (t.senza_piano ? ' \u00b7 '+t.senza_piano+' senza monte ore' : '')+'</div></div>';
+}
+
+function avRigaIndicatore(i){
+  var val = i.valore.toLocaleString("it-IT",{useGrouping:"always"});
+  var tgt = i.target!=null ? i.target.toLocaleString("it-IT",{useGrouping:"always"}) : "\u2014";
+  return '<div class="av-riga"><div class="av-cap"><div class="av-nome">'+esc(i.etichetta)+'</div>'+
+    '<div class="av-num"><b>'+val+'</b> <span class="muted">su '+tgt+'</span></div>'+
+    '<div class="av-perc">'+(i.target==null ? '\u2014' : avPerc(i.percentuale))+'</div></div>'+
+    avBarra(i.percentuale, i.barra, avColoreInd)+
+    '<div class="av-sotto">'+
+    (i.raggiunto ? '<b style="color:var(--verde)">target raggiunto</b>'
+                 : (i.mancano!=null ? 'ne mancano '+i.mancano : '<span class="av-nd">nessun target</span>'))+
+    (i.nota ? ' \u00b7 '+esc(i.nota) : '')+'</div></div>';
+}
+
+async function vistaAvanzamento(m){
+  m.innerHTML='<div class="card"><h1>Avanzamento</h1><p class="muted">Quanto si \u00e8 fatto di quello che era a piano: per ogni voce di costo e per gli indicatori del Ministero. Le ore vengono dalle timbrature chiuse, il piano dal monte ore del Catalogo.</p><div id="av-body" class="muted">Carico\u2026</div></div>';
+  var d; try{ d=await api("/avanzamento"); }catch(e){ $("av-body").innerHTML='<div class="msg inf">'+esc(e.message)+'</div>'; return; }
+  var t=d.spese.totale;
+  var h='<div class="av-card">'+
+    '<div class="card" style="text-align:center"><div class="mini">Maturato</div><div style="font-size:1.7rem;font-weight:800;color:var(--mare)">'+avEuro(t.importo_fatto)+'</div><div class="mini">su '+avEuro(t.importo_piano)+'</div></div>'+
+    '<div class="card" style="text-align:center"><div class="mini">Avanzamento della spesa</div><div style="font-size:1.7rem;font-weight:800;color:var(--mare)">'+avPerc(t.percentuale)+'</div><div class="mini">restano '+avEuro(t.importo_residuo)+'</div></div>'+
+    '<div class="card" style="text-align:center"><div class="mini">Ore</div><div style="font-size:1.7rem;font-weight:800;color:var(--mare)">'+avOre(t.ore_fatte)+'</div><div class="mini">di '+avOre(t.ore_piano)+'</div></div>'+
+    '</div>';
+  h+='<div class="card"><h2>Indicatori del Ministero</h2>';
+  d.indicatori.forEach(function(i){ h+=avRigaIndicatore(i); });
+  h+='<p class="mini" style="margin-top:8px">Target da '+esc(d.fonte_target||"")+'</p></div>';
+  d.spese.gruppi.forEach(function(g){
+    h+='<div class="card"><h2>Spese \u2014 '+esc(g.partner)+'</h2>';
+    if(!g.righe.length){ h+='<p class="muted">Nessuna voce.</p>'; }
+    g.righe.forEach(function(r){ h+=avRigaSpesa(r); });
+    h+=avRigaTot(g.totale, "Totale "+g.partner)+'</div>';
+  });
+  h+='<div class="card">'+avRigaTot(t, "Totale del progetto")+'</div>';
+  $("av-body").innerHTML=h;
+}
+
 /* ---------- CATALOGO (incarichi + scuole) ---------- */
 var catDati=null;
 var RUOLI=["Animatore","Tutor","Esperto","Formatore"];
