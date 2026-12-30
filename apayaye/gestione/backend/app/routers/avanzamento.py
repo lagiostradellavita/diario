@@ -43,15 +43,28 @@ def avanzamento(u: dict = Depends(SOLO_UFFICIO), db=Depends(get_session)):
         voci = [r for r in righe if r["partner"] == p]
         gruppi.append({"partner": p, "righe": voci, "totale": AV.totale(voci)})
 
-    # --- gli indicatori: gli stessi conteggi della schermata Indicatori
-    m = db.execute(text(
+    # --- gli indicatori
+    # ⚠ «Supportato» e' chi ha fatto attivita', NON chi e' iscritto (Gianluca, 30/12/2026:
+    # «devo valutare solamente chi ha fatto attivita', non tutti quelli iscritti»). Un minore
+    # iscritto che non ha mai partecipato non e' un minore supportato, e contarlo gonfierebbe
+    # l'indicatore che si dichiara al Ministero. Si guardano le presenze con ore > 0.
+    supportati = db.execute(text(
+        "select count(distinct p.minore_id) from presenze p "
+        "join minori m on m.id = p.minore_id "
+        "where p.ore > 0 and coalesce(m.stato,'') <> 'Rinunciatario'"
+    )).scalar() or 0
+    iscritti = db.execute(text(
         "select count(*) from minori where coalesce(stato,'') <> 'Rinunciatario'"
     )).scalar() or 0
+
     indicatori = [
-        AV.riga_indicatore("minori_supportati", "Minori supportati", int(m),
-                           nota="Minori in elenco, esclusi i rinunciatari."),
+        AV.riga_indicatore("minori_supportati", "Minori supportati", int(supportati),
+                           nota="Chi ha fatto almeno un'ora di attività, non chi è iscritto."),
         AV.riga_indicatore("organizzazioni", "Organizzazioni coinvolte", len(ORGANIZZAZIONI),
                            nota="Enti del terzo settore del partenariato."),
+        AV.riga_indicatore("iscritti", "Iscritti in anagrafica", int(iscritti),
+                           nota="Non è un indicatore del Ministero: serve a vedere "
+                                "quanti sono entrati e non hanno ancora fatto attività."),
     ]
 
     return {
