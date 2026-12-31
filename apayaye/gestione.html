@@ -20,9 +20,14 @@
     --mare:#1d7ea6; --mare-scuro:#145d79; --verde:#3e8f3f; --rosso:#c0392b; --ambra:#b9770e;
     --giallo:#fdf3cf;
     --f:"Nunito",system-ui,-apple-system,sans-serif;
+    /* (3.9) la grandezza del testo. 1 = com'era fino alla 3.8; si parte da 1,1 e si cambia con A- / A+ nella
+       barra in alto (Gianluca, 31/12/2026: «aumenta il testo e dammi la possibilita' di aumentarlo o diminuirlo»).
+       Quasi tutte le misure della pagina sono in rem, quindi basta cambiare il piede di html e scende tutto. */
+    --t:1.1;
   }
+  html{font-size:calc(16px * var(--t, 1))}
   *{box-sizing:border-box}
-  body{margin:0;font-family:var(--f);color:var(--ink);background:var(--bg);font-size:15px}
+  body{margin:0;font-family:var(--f);color:var(--ink);background:var(--bg);font-size:.95rem}
   a{color:var(--mare)}
   /* (3.8) iPhone: sotto l'orologio Safari sfuma la pagina un po' OLTRE la tacca, e la prima riga della barra
      finiva dentro la sfumatura (Gianluca, 31/12/2026: «spostala di mezzo centimetro piu' in basso»). env() da solo
@@ -40,12 +45,14 @@
   .btn:disabled{opacity:.5;cursor:default}
   .btn.sm{padding:6px 10px;font-size:.82rem}
   .wrap{max-width:1100px;margin:0 auto;padding:18px}
-  .layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+  .layout{display:grid;grid-template-columns:calc(200px * var(--t, 1)) minmax(0,1fr);gap:18px}
   @media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
   nav.side{display:flex;flex-direction:column;gap:4px}
   @media(max-width:760px){nav.side{flex-direction:row;flex-wrap:wrap}}
+  /* (3.9) ⚠ fino alla 3.8 qui NON c'era font-size: un <button> senza grandezza dichiarata prende quella del
+     browser (13,3 px), cioe' meno del resto della pagina - ed e' il motivo per cui il menu si leggeva piccolo. */
   nav.side button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;
-    font-family:var(--f);font-weight:700;color:var(--soft);cursor:pointer}
+    font-family:var(--f);font-weight:700;font-size:1.02rem;line-height:1.25;color:var(--soft);cursor:pointer}
   nav.side button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
   h1{font-size:1.3rem;margin:.1em 0 .4em}
@@ -111,7 +118,7 @@
   .rc-band span{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
   .rc-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
   .rc-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(20,40,55,.05)}
-  .rc-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;width:100%;border:0;background:#fff;text-align:left;font-family:var(--f)}
+  .rc-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;width:100%;border:0;background:#fff;text-align:left;font-family:var(--f);font-size:1rem}
   .rc-head:hover{background:#f6f9fb}
   .rc-check{width:26px;height:26px;border-radius:50%;background:#e4f2ec;color:var(--verde);display:grid;place-items:center;font-weight:800;flex:0 0 auto;font-size:.9rem}
   .rc-tit{flex:1;min-width:0}
@@ -143,14 +150,56 @@
   .tb-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .aggbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:5px 10px;font-family:var(--f);font-weight:700;font-size:.78rem;cursor:pointer}
   .aggbtn.nuovo{background:var(--ambra);border-color:var(--ambra);animation:pulsa 1.3s infinite}
+  .aggbtn:disabled{opacity:.45;cursor:default}
+  .tsz{display:inline-flex;align-items:center;gap:6px}
+  .tsz button{font-size:.95rem;padding:4px 10px;line-height:1.1;min-width:34px}
+  .tsz .quanto{font-size:.74rem;font-weight:700;opacity:.92;min-width:42px;text-align:center;
+    font-variant-numeric:tabular-nums}
   .spunta{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);margin:9px 0}
   .spunta input{width:auto;margin:0}
   @keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}
 </style>
+<script>
+/* TESTO-INIZIO - la grandezza del testo.
+   Sta qui, nella TESTA della pagina, perche' va applicata PRIMA che la pagina si disegni: se no il testo si
+   vedrebbe piccolo e poi salterebbe a ogni apertura. I passi sono dichiarati (non un numero libero: con un
+   numero libero si finisce a 103% e non si torna piu' indietro), e la scelta resta su questo telefono. */
+"use strict";
+var TESTO_PASSI = [0.9, 1, 1.1, 1.25, 1.4, 1.6];
+var TESTO_PRED = 1.1;           /* il punto di partenza: gia' piu' grande di com'era fino alla 3.8 (che era 1) */
+var TESTO_CHIAVE = "apayaye_testo";
+function testoLetta(){
+  var v = NaN;
+  try{ v = parseFloat(localStorage.getItem(TESTO_CHIAVE)); }catch(e){ /* niente */ }
+  return TESTO_PASSI.indexOf(v) >= 0 ? v : TESTO_PRED;
+}
+function testoApplica(v){
+  if(TESTO_PASSI.indexOf(v) < 0) v = TESTO_PRED;
+  try{ document.documentElement.style.setProperty("--t", String(v)); }catch(e){ /* niente */ }
+  var q = document.getElementById("testo-ora");
+  if(q) q.textContent = Math.round(v * 100) + "%";
+  var giu = document.getElementById("testo-giu"), su = document.getElementById("testo-su");
+  if(giu) giu.disabled = (v <= TESTO_PASSI[0]);
+  if(su) su.disabled = (v >= TESTO_PASSI[TESTO_PASSI.length - 1]);
+  return v;
+}
+function testoPasso(verso){
+  var i = TESTO_PASSI.indexOf(testoLetta());
+  if(i < 0) i = TESTO_PASSI.indexOf(TESTO_PRED);
+  i = i + verso;
+  if(i < 0) i = 0;
+  if(i > TESTO_PASSI.length - 1) i = TESTO_PASSI.length - 1;
+  var v = TESTO_PASSI[i];
+  try{ localStorage.setItem(TESTO_CHIAVE, String(v)); }catch(e){ /* niente */ }
+  return testoApplica(v);
+}
+testoApplica(testoLetta());
+/* TESTO-FINE */
+</script>
 </head>
 <body>
 <div class="topbar">
-  <div class="tb-left"><img src="apayaye-mark.png" alt="Apayaye" style="height:24px;width:auto;vertical-align:middle;margin-right:8px"><b>Gestione Apayaye</b><span class="ver" id="ver"></span><button class="aggbtn" id="aggiorna" title="Aggiorna all'ultima versione">↻ Aggiorna</button></div>
+  <div class="tb-left"><img src="apayaye-mark.png" alt="Apayaye" style="height:24px;width:auto;vertical-align:middle;margin-right:8px"><b>Gestione Apayaye</b><span class="ver" id="ver"></span><button class="aggbtn" id="aggiorna" title="Aggiorna all'ultima versione">↻ Aggiorna</button><span class="tsz"><button class="aggbtn" id="testo-giu" type="button" title="Testo più piccolo" aria-label="Testo più piccolo">A−</button><span class="quanto" id="testo-ora">110%</span><button class="aggbtn" id="testo-su" type="button" title="Testo più grande" aria-label="Testo più grande">A+</button></span></div>
   <div class="who" id="who"></div>
 </div>
 
@@ -189,7 +238,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
-var APP_VERSION = "3.8";
+var APP_VERSION = "3.9";
 /* (3.8) I 5 mm VERI sull'iPhone. Sull'iPhone 1 mm ~ 5,5 punti, quindi mezzo centimetro = 27,5 punti; la pagina
    rimpicciolita si misura con screen.width / innerWidth, come nell'app della contabilita' (v1924-v1926). Fuori dal
    telefono (schermo largo piu' di 820 punti) vale zero, e la barra resta dov'e'. */
@@ -228,6 +277,13 @@ function controllaAggiornamenti(){
   }).catch(function(){});
 }
 try{ $("aggiorna").addEventListener("click", ricaricaUltima); }catch(e){}
+/* i due tasti della grandezza: la regola sta nella testa della pagina (TESTO-INIZIO), qui si attaccano soltanto.
+   La chiamata rifa' anche l'etichetta e i tasti ai capi, che lassu' non esistevano ancora. */
+try{
+  $("testo-giu").addEventListener("click", function(){ testoPasso(-1); });
+  $("testo-su").addEventListener("click", function(){ testoPasso(1); });
+  testoApplica(testoLetta());
+}catch(e){}
 setTimeout(controllaAggiornamenti, 3000); setInterval(controllaAggiornamenti, 120000);
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function normTxt(s){ return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
