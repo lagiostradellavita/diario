@@ -24,7 +24,11 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:var(--f);color:var(--ink);background:var(--bg);font-size:15px}
   a{color:var(--mare)}
+  /* (3.8) iPhone: sotto l'orologio Safari sfuma la pagina un po' OLTRE la tacca, e la prima riga della barra
+     finiva dentro la sfumatura (Gianluca, 31/12/2026: «spostala di mezzo centimetro piu' in basso»). env() da solo
+     non basta: --scendi sono i 5 mm veri, calcolati in JS (vedi spostaBarra), e vale ZERO fuori dal telefono. */
   .topbar{background:linear-gradient(90deg,#1d7ea6,#145d79);color:#fff;padding:12px 18px;
+    padding-top:calc(12px + env(safe-area-inset-top, 0px) + var(--scendi, 0px));
     display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .topbar b{font-weight:800;font-size:1.1rem}
   .topbar .who{font-size:.86rem;opacity:.95;display:flex;gap:10px;align-items:center}
@@ -185,7 +189,22 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
-var APP_VERSION = "3.7";
+var APP_VERSION = "3.8";
+/* (3.8) I 5 mm VERI sull'iPhone. Sull'iPhone 1 mm ~ 5,5 punti, quindi mezzo centimetro = 27,5 punti; la pagina
+   rimpicciolita si misura con screen.width / innerWidth, come nell'app della contabilita' (v1924-v1926). Fuori dal
+   telefono (schermo largo piu' di 820 punti) vale zero, e la barra resta dov'e'. */
+function spostaBarra(){
+  var z = 1, sw = 0;
+  try{ sw = (window.screen && window.screen.width) || 0; var iw = window.innerWidth;
+       if(sw && iw) z = sw / iw; }catch(e){ /* niente */ }
+  if(!(z >= 0.25 && z <= 1.5)) z = 1;
+  var telefono = sw > 0 && sw <= 820;
+  var px = telefono ? Math.round(27.5 / z) : 0;
+  try{ document.documentElement.style.setProperty("--scendi", px + "px"); }catch(e){ /* niente */ }
+  return px;
+}
+spostaBarra();
+window.addEventListener("resize", spostaBarra);
 var LS = {
   get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
   set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
