@@ -1014,7 +1014,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
       <h1>I vostri dati e la privacy</h1>
       <p>Prima di continuare, vi chiediamo di leggere come trattiamo i dati vostri e dei bambini.</p>
       <ul class="privpunti">
-        <li><b>Cosa salviamo.</b> Nome ed email dell'adulto; per ogni bambino il nome, la foto se la mettete, età, classe e i risultati dei giochi.</li>
+        <li><b>Cosa salviamo.</b> Nome ed email dell'adulto; per ogni bambino il nome, la classe e i risultati dei giochi; la foto e la data di nascita solo se le mettete.</li>
         <li><b>A cosa serve.</b> Solo a far funzionare i giochi e a ritrovare i progressi su un altro telefono, tablet o computer.</li>
         <li><b>Non li diamo a nessuno.</b> Niente vendita, niente pubblicità, niente profilazione. Li vede solo la cooperativa; i fornitori tecnici che custodiscono l'archivio non possono usarli per sé.</li>
         <li><b>La voce non vi ascolta.</b> L'app non usa il microfono e non registra niente.</li>
@@ -1046,7 +1046,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
   <section id="who" hidden>
     <p class="logo"><span class="l1">Leggo</span> e <span class="l2">Conto</span></p>
     <div class="top"><h1>Chi gioca oggi?</h1></div>
-    <p class="note">Tocca la tua foto. Ogni bambino ha i suoi premi e i suoi risultati.</p>
+    <p class="note">Tocca il tuo nome. Ogni bambino ha i suoi premi e i suoi risultati.</p>
     <button class="btn guida" type="button" data-guida="who"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spk"/></svg>Ascolta</button>
     <div class="players" id="playerGrid" style="margin-top:14px"></div>
     <div class="proprieta"><img data-logo alt="La Giostra della Vita"><span>© La Giostra della Vita<br><small>Tutti i diritti riservati</small><br><small class="versione" data-versione></small></span></div>
@@ -1058,14 +1058,14 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
       <div id="pfDati" class="pf-passo">
       <div class="photo"><div class="av" id="pfAv"></div>
         <div style="display:flex;flex-direction:column;gap:8px">
-          <label class="btn filebtn" for="pfFile">Scegli una foto</label>
+          <label class="btn filebtn" for="pfFile">Scegli una foto (facoltativa)</label>
           <input type="file" id="pfFile" accept="image/*" hidden>
           <button class="btn" type="button" id="pfNoPhoto">Togli la foto</button>
         </div></div>
       <div class="row2">
         <label for="pfNome">Nome<input type="text" id="pfNome" maxlength="20" autocomplete="off"></label>
         <label for="pfCognome">Cognome<input type="text" id="pfCognome" maxlength="30" autocomplete="off"></label>
-        <label for="pfNascita">Data di nascita<input type="date" id="pfNascita" min="2005-01-01"></label>
+        <label for="pfNascita">Data di nascita (facoltativa)<input type="date" id="pfNascita" min="2005-01-01"></label>
       </div>
       <div><b>Sesso</b><div class="seg" id="pfGen" style="margin-top:8px"><button class="btn" type="button" data-gen="m">Maschio</button><button class="btn" type="button" data-gen="f">Femmina</button></div></div>
       </div>
@@ -1178,7 +1178,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2027-01-02 16:00';
+const APP_VERSIONE = '2027-01-02 18:00';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2119,7 +2119,7 @@ const NOMI_PIANO = { sociale: 'Giostra Sociale (gratuito)', prova: 'Prova gratui
 const giorniMancanti = d => d ? Math.ceil((new Date(d) - Date.now()) / 864e5) : null;
 const dataIt = d => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 // i dati che servono per scegliere giochi e livello: senza, prima di giocare si compila il profilo
-const profiloIncompleto = p => !p || !p.info.nome || !p.info.nascita || !p.info.classe || !p.info.genere;
+const profiloIncompleto = p => !p || !p.info.nome || !p.info.classe || !p.info.genere;
 function startApp() {
   renderHome();
   if (store.profiles.length > 1) { renderWho(); show('who'); }
@@ -8529,7 +8529,7 @@ var guidaDetta = {}, guidaInAttesa = null;
 function guidaTesto(k) {
   if (k === 'accesso') return "Ciao! Questa è Leggo e Conto: tanti giochi per imparare a leggere e a contare. Per cominciare, un grande scrive la sua email e la sua password, e tocca Entra. Se non avete ancora l'accesso, toccate: Prova gratis 30 giorni, e vi mandiamo per email una password provvisoria.";
   if (k === 'mondo') return `Dove vuoi giocare${prof.info.nome ? ', ' + prof.info.nome : ''}? Con i dinosauri, nello spazio, con gli eroi dei cartoni, con gli animali, con le bambole o con le cantanti del kei pop? Tocca il tuo mondo.`;
-  if (k === 'who') return 'Ciao! Chi gioca oggi? Tocca la tua foto. Se sei nuovo, tocca Aggiungi.';
+  if (k === 'who') return 'Ciao! Chi gioca oggi? Tocca il tuo nome. Se sei nuovo, tocca Aggiungi.';
   if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare ${allaMedia(prof) ? "con l'italiano, l'aritmetica, la geometria o tutte le materie" : annoAlto(prof) ? 'con le lettere, i numeri, la geometria, le scienze o tutte le materie' : classeStudio(prof) ? 'con le lettere, con i numeri o con le materie della tua classe' : 'con le lettere o con i numeri'}. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
   return '';
 }
@@ -8563,10 +8563,10 @@ function paintDraft() {
   $('#pfVoices').innerHTML = persGrid(draft.persona);
 }
 ['Nome', 'Cognome'].forEach(f => $('#pf' + f).addEventListener('input', e => { draft.info[f.toLowerCase()] = e.target.value.trim(); if (f === 'Nome') paintDraft(); }));
-$('#pfNascita').addEventListener('change', e => { draft.info.nascita = e.target.value; draft.info.eta = etaDa(e.target.value) || draft.info.eta; });
+$('#pfNascita').addEventListener('change', e => { draft.info.nascita = e.target.value; draft.info.eta = e.target.value ? etaDa(e.target.value) || draft.info.eta : ''; });
 [['#pfPrimaria', 'primaria', 5], ['#pfMedia', 'media', 3]].forEach(([el, sc, n]) => { $(el).innerHTML = Array.from({ length: n }, (_, i) => `<button class="btn" type="button" data-classe="${classeDi(sc, i + 1)}">${i + 1}ª</button>`).join(''); });
 $('#pfScegli').addEventListener('click', e => { const b = e.target.closest('[data-classe]'); if (b) { draft.info.classe = b.dataset.classe; $('#pfMsg').hidden = true; paintDraft(); } });
-const mancaDati = () => [!draft.info.nome && 'il nome', !draft.info.nascita && 'la data di nascita', !draft.info.genere && 'il sesso', !draft.info.foto && 'la foto'].filter(Boolean);
+const mancaDati = () => [!draft.info.nome && 'il nome', !draft.info.genere && 'il sesso'].filter(Boolean);
 $('#pfAvanti').onclick = () => {
   const manca = mancaDati(); if (manca.length) { msgOn('#pfMsg', 'Manca ' + manca.join(', ')); return; }
   passoProfilo(2); window.scrollTo(0, 0); if (save.settings.voice) say($('#profTitle').textContent + ' Tocca la tua classe, poi Salva.');
@@ -8588,7 +8588,7 @@ $('#pfFile').addEventListener('change', e => {
   img.src = url; e.target.value = '';
 });
 $('#pfSave').onclick = () => {
-  // nome, data di nascita, classe, sesso e foto servono tutti: dicono che giochi mostrare e come parlare
+  // servono nome, sesso e classe: dicono che giochi mostrare e come parlare. Foto, cognome e data di nascita sono facoltativi
   const manca = mancaDati(); if (!scuolaDi(draft.info.classe)) manca.push('la classe');
   if (manca.length) { msgOn('#pfMsg', 'Manca ' + manca.join(', ')); return; }
   let p = draft.id && store.profiles.find(x => x.id === draft.id);
