@@ -1151,7 +1151,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2026-12-02 00:29';
+const APP_VERSIONE = '2027-01-02 09:40';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2528,14 +2528,14 @@ const GAMES = {
   cifre: { cat: 'mat', name: 'Unità e Decine di Saltino', desc: 'Distingui unità e decine: abaco, blocchi, cifre colorate',
     types: [['cambio', '10 unità = 1 decina'], ['abaco', "L'abaco"], ['quanteda', 'Quante decine? Quante unità?'], ['scomponi', 'Scomponi il numero'], ['costruisci', 'Conta i blocchi'], ['posto', 'Tocca la cifra'], ['dettato', 'Dettato'], ['ricalca', 'Ricalca']],
     diffs: ['Fino a 20', 'Fino a 99', 'Con le centinaia'] },
-  numa: { cat: 'mat', name: 'I Numeri di Numa', desc: 'Tabelline, doppio e metà, confronti, pari e dispari, sequenze, problemi, soldi e orologio',
-    types: [['tabelline', 'Le tabelline'], ['doppio', 'Doppio e metà'], ['confronta', 'Più grande o più piccolo'], ['pari', 'Pari e dispari'], ['sequenza', 'Che numero viene dopo?'], ['problemi', 'I problemi'], ['soldi', 'I soldi e il resto'], ['orologio', "L'orologio"]],
+  numa: { cat: 'mat', name: 'I Numeri di Numa', desc: 'Tabelline, doppio e metà, confronti, pari e dispari, sequenze, problemi, soldi, euro, orologio, numeri ordinali e file in ordine',
+    types: [['tabelline', 'Le tabelline'], ['doppio', 'Doppio e metà'], ['confronta', 'Più grande o più piccolo'], ['pari', 'Pari e dispari'], ['sequenza', 'Che numero viene dopo?'], ['problemi', 'I problemi'], ['soldi', 'I soldi e il resto'], ['orologio', "L'orologio"], ['ordinali', 'Primo, secondo, terzo'], ['ordine', 'Metti in ordine'], ['euro', 'Conta gli euro']],
     diffs: ['Fino a 20', 'Fino a 50', 'Fino a 100'] },
   calc: { cat: 'mat', name: 'I Conti di Lola', desc: 'Contare, addizioni e sottrazioni',
     types: [['conta', 'Conta e somma'], ['calcola', 'Quanto fa?'], ['mancante', 'Il numero che manca'], ['amici', 'Amici del 10'], ['problemi', 'Problemi']],
     diffs: ['Fino a 10', 'Fino a 20', 'Fino a 100'] },
-  forme: { cat: 'mat', name: 'Le Forme di Tina', desc: 'Le figure geometriche e dove stanno le cose',
-    types: [['ftrova', 'Trova la forma'], ['fnome', 'Come si chiama?'], ['flati', 'Quanti lati?'], ['fconta', 'Conta le forme'], ['posizione', 'Sopra, sotto, dentro']],
+  forme: { cat: 'mat', name: 'Le Forme di Tina', desc: 'Figure, posizioni, grande e piccolo, ritmi e classificazioni',
+    types: [['ftrova', 'Trova la forma'], ['fnome', 'Come si chiama?'], ['flati', 'Quanti lati?'], ['fconta', 'Conta le forme'], ['posizione', 'Sopra, sotto, dentro'], ['concetti', 'Grande, lungo, alto, vicino'], ['ritmi', 'Che cosa viene dopo?'], ['classifica', "Quale non c'entra?"]],
     diffs: ['4 forme', '8 forme', '10 forme, girate'] },
   // scuola media: si vede solo ai profili di prima, seconda o terza media (allaMedia)
   frazioni: { cat: 'mat', media: true, name: 'Le Frazioni di Sofia', desc: 'Segmenti, frazioni e volte: un mezzo, un terzo, un quarto, un quinto',
@@ -2670,10 +2670,10 @@ function makeQ(g, d, type) {
   if (g === 'scienze') return scDomanda(type, d);
   if (g === 'vocabolario' || g === 'vocabolario_m') return vocDomanda(g === 'vocabolario_m', type, d);
   if (g === 'scienzine') return scPDomanda(type, d);
-  if (g === 'numa') return ({ tabelline: nTabelline, doppio: nDoppio, confronta: nConfronta, pari: nPari, sequenza: nSequenza, problemi: nProblemi, soldi: nSoldi, orologio: nOrologio })[type](d);
+  if (g === 'numa') return ({ tabelline: nTabelline, doppio: nDoppio, confronta: nConfronta, pari: nPari, sequenza: nSequenza, problemi: nProblemi, soldi: nSoldi, orologio: nOrologio, ordinali: nOrdinali, ordine: nOrdine, euro: nEuro })[type](d);
   if (g === 'problemi_m') return ({ decimali: pDecimali, arrotonda: pArrotonda, romani: pRomani, problemi: pProblemi })[type](d);
   if (g === 'frazioni') return ({ parte: qFrParte, volte: qFrVolte, dellafraz: qFrDellaFraz, dellevolte: qFrDelleVolte, inverso: qFrInverso })[type](d);
-  if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione })[type](d);
+  if (g === 'forme') return ({ ftrova: qFTrova, fnome: qFNome, flati: qFLati, fconta: qFConta, posizione: qPosizione, concetti: qConcetti, ritmi: qRitmi, classifica: qClassifica })[type](d);
   if (g === 'lettere') return ({ iniziale: qIniziale, vocale: qVocale, maiusc: qMaiusc, suono: qSuono })[type](d);
   if (g === 'frasi') return ({ frasi: qFrase, ordina: qOrdina, completa: qCompleta, vero: qVero, treno: qTreno, intruso: q => qTreno(q, true), senso: qSenso, pezzi: qPezzi })[type](d);
   if (g === 'italiano') return ({ articolo: qArticolo, plurale: qPlurale, doppie: qDoppie })[type](d);
@@ -4461,7 +4461,7 @@ const NOMI_PB = ['Luca', 'Sara', 'Marco', 'Giulia', 'Paolo', 'Anna', 'Tommaso', 
 const COSE_PB = [['figurine', 'figurina'], ['caramelle', 'caramella'], ['biglie', 'biglia'], ['matite', 'matita'], ['mele', 'mela'], ['adesivi', 'adesivo']];
 const virgola = x => (Math.round(x * 1000) / 1000).toString().replace('.', ',');
 const vicini = (r, quanti, min = 0) => { const s = new Set(); for (const d of shuffle([1, -1, 2, -2, 10, -10, 3, -3])) { if (s.size >= quanti) break; if (r + d >= min && r + d !== r) s.add(r + d); } return [...s]; };
-const qN = (chiave, text, say, giusta, sbagliate, spiega, extra = {}) => qScelta(nuova(() => ({ chiave, text, say: say || text, giusta, sbagliate, formato: extra.parole ? undefined : numF, parole: !!extra.parole, quante: extra.quante || 3, spiega, ...extra })));
+const qN = (chiave, text, say, giusta, sbagliate, spiega, extra = {}) => qScelta(nuova(() => ({ chiave, text, say: say || text, giusta, sbagliate, formato: extra.parole ? undefined : numF, parole: !!extra.parole, fig: extra.fig, quante: extra.quante || 3, spiega, ...extra })));
 const maxDi = d => [20, 50, 100][d];
 
 function nTabelline(d) {
@@ -4517,6 +4517,98 @@ function nOrologio(d) {
   const h = rnd(1, 12), piu = rnd(1, d === 0 ? 2 : 5), r = ((h + piu - 1) % 12) + 1;
   return qN(`ora${h}${piu}`, `Sono le ${h}. Che ore saranno fra ${piu} or${piu === 1 ? 'a' : 'e'}?`, '', `Le ${r}`, [`Le ${((r) % 12) + 1}`, `Le ${((r + 10) % 12) + 1}`, `Le ${h}`].filter(x => x !== `Le ${r}`),
     `La risposta giusta è: le ${r}. Si contano ${piu} or${piu === 1 ? 'a' : 'e'} in avanti partendo dalle ${h}${h + piu > 12 ? ': dopo le 12 si ricomincia da 1' : ''}.`, { parole: true });
+}
+
+// ---- prima elementare: numeri ordinali, ordine, monete
+const ORDINALI = ['primo', 'secondo', 'terzo', 'quarto', 'quinto', 'sesto', 'settimo', 'ottavo', 'nono', 'decimo'];
+const IN_FILA = [['🐶', 'il cane'], ['🐱', 'il gatto'], ['🐭', 'il topo'], ['🐰', 'il coniglio'], ['🐻', "l'orso"], ['🐸', 'la rana'], ['🐷', 'il maiale'], ['🐮', 'la mucca'], ['🦊', 'la volpe'], ['🐼', 'il panda']];
+function nOrdinali(d) {
+  const n = [4, 6, 10][d], fila = shuffle(IN_FILA).slice(0, n), i = rnd(0, n - 1), [e, nome] = fila[i];
+  const fem = /^la /.test(nome), ord = k => ORDINALI[k].replace(/o$/, fem ? 'a' : 'o');
+  const fig = `<p class="hint">La fila comincia da sinistra ▶</p><div class="manypics">${fila.map(x => `<span>${x[0]}</span>`).join('')}</div>`;
+  const altri = shuffle([...Array(n).keys()].filter(k => k !== i));
+  const Nome = nome[0].toUpperCase() + nome.slice(1);
+  return qScelta(nuova(() => ({ chiave: `ord${e}${i}`, text: `In che posto è ${nome}?`, say: `La fila comincia da sinistra. In che posto è ${nome}?`, fig, parole: true, giusta: ord(i), sbagliate: altri.map(ord), quante: nOpt(d),
+    spiega: `La risposta giusta è ${ord(i)}: contando da sinistra, ${Nome} è al posto numero ${i + 1}.` })));
+}
+function nOrdine(d) {
+  const su = Math.random() < .5, n = d === 0 ? 3 : 4, s = new Set();
+  while (s.size < n) s.add(rnd(0, maxDi(d)));
+  const giusta = [...s].sort((a, b) => su ? a - b : b - a);
+  const riga = a => a.join(' - ');
+  const altre = [riga([...giusta].reverse())];
+  let guardia = 0;
+  while (altre.length < 2 && guardia++ < 50) { const x = riga(shuffle(giusta)); if (x !== riga(giusta) && !altre.includes(x)) altre.push(x); }
+  const come = su ? 'dal più piccolo al più grande' : 'dal più grande al più piccolo';
+  return qScelta(nuova(() => ({ chiave: `fila${riga(giusta)}`, text: `Quale fila va ${come}?`, say: `Quale fila di numeri va ${come}?`, parole: true, giusta: riga(giusta), sbagliate: altre,
+    spiega: `La risposta giusta è ${riga(giusta)}: i numeri vanno ${come}.` })));
+}
+function monetaSVG(v) {
+  if (v >= 5) return `<svg viewBox="0 0 90 50" width="90" height="50" aria-hidden="true"><rect x="2" y="2" width="86" height="46" rx="6" fill="${{ 5: '#C9CDD2', 10: '#F5A9A0', 20: '#9CC8F0' }[v]}" stroke="#1E1838" stroke-width="3"/><text x="45" y="33" text-anchor="middle" font-size="22" font-weight="700" fill="#1E1838">${v} €</text></svg>`;
+  return `<svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${v === 2 ? '#E4C15A' : '#D9DDE2'}" stroke="#1E1838" stroke-width="3"/><circle cx="30" cy="30" r="18" fill="${v === 2 ? '#D9DDE2' : '#E4C15A'}"/><text x="30" y="37" text-anchor="middle" font-size="19" font-weight="700" fill="#1E1838">${v} €</text></svg>`;
+}
+function nEuro(d) {
+  const tagli = [[1, 2], [1, 2, 5], [1, 2, 5, 10, 20]][d];
+  let pezzi, tot;
+  do { pezzi = Array.from({ length: rnd(2, [4, 4, 5][d]) }, () => pick(tagli)).sort((a, b) => b - a); tot = pezzi.reduce((a, b) => a + b, 0); } while (tot > maxDi(d));
+  const fig = `<div class="manypics">${pezzi.map(monetaSVG).join('')}</div>`;
+  return qN(`euro${pezzi.join('.')}`, 'Quanti euro sono in tutto?', '', tot, vicini(tot, 3, 1), `La risposta giusta è ${tot} euro: ${pezzi.join(' + ')} = ${tot}.`, { fig });
+}
+
+// ---- prima elementare: grande e piccolo, lungo e corto, ritmi, classificare
+const dis = (dentro, vb = '0 0 100 100') => `<svg class="shp" viewBox="${vb}" aria-hidden="true">${dentro}</svg>`;
+const OB = 'stroke="#1E1838" stroke-width="3" stroke-linejoin="round"';
+const pallaD = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FF7A45" ${OB}/>`;
+const casaD = `<path d="M6 58 L22 42 L38 58 V82 H6 Z" fill="#9B6BFF" ${OB}/>`;
+const alberoD = h => `<rect x="44" y="${92 - h * .45}" width="12" height="${h * .45}" fill="#8C5426" ${OB}/><circle cx="50" cy="${92 - h * .45 - h * .25}" r="${h * .28}" fill="#FFC400" ${OB}/>`;
+const CONCETTI = [
+  { k: 'grande', t: 'Tocca la palla più grande', v: [40, 26, 14], f: r => dis(pallaD(50, 50, r)) },
+  { k: 'piccolo', t: 'Tocca la palla più piccola', v: [14, 26, 40], f: r => dis(pallaD(50, 50, r)) },
+  { k: 'lungo', t: 'Tocca la matita più lunga', v: [90, 62, 36], f: l => dis(`<rect x="5" y="42" width="${l - 14}" height="16" fill="#FFC400" ${OB}/><path d="M${l - 9} 42 L${l + 5} 50 L${l - 9} 58 Z" fill="#F8DFC0" ${OB}/>`) },
+  { k: 'corto', t: 'Tocca la matita più corta', v: [36, 62, 90], f: l => dis(`<rect x="5" y="42" width="${l - 14}" height="16" fill="#FFC400" ${OB}/><path d="M${l - 9} 42 L${l + 5} 50 L${l - 9} 58 Z" fill="#F8DFC0" ${OB}/>`) },
+  { k: 'alto', t: "Tocca l'albero più alto", v: [88, 64, 42], f: h => dis(alberoD(h)) },
+  { k: 'basso', t: "Tocca l'albero più basso", v: [42, 64, 88], f: h => dis(alberoD(h)) },
+  { k: 'tanti', t: 'Dove ci sono più palline?', v: [9, 6, 3], f: n => dis(Array.from({ length: n }, (_, i) => pallaD(22 + (i % 3) * 28, 22 + Math.floor(i / 3) * 28, 11)).join('')) },
+  { k: 'pochi', t: 'Dove ci sono meno palline?', v: [3, 6, 9], f: n => dis(Array.from({ length: n }, (_, i) => pallaD(22 + (i % 3) * 28, 22 + Math.floor(i / 3) * 28, 11)).join('')) },
+  { k: 'vicino', t: 'Dove la palla è più vicina alla casa?', v: [50, 68, 88], f: x => dis(casaD + pallaD(x, 74, 9)) },
+  { k: 'lontano', t: 'Dove la palla è più lontana dalla casa?', v: [88, 68, 50], f: x => dis(casaD + pallaD(x, 74, 9)) },
+  { k: 'aperto', t: 'Tocca la linea aperta', v: [1, 0, 0], uguali: true, f: a => dis(a ? `<path d="M68 19 A36 36 0 1 0 85 42" fill="none" stroke="#1E1838" stroke-width="6" stroke-linecap="round"/>` : `<circle cx="50" cy="50" r="36" fill="none" stroke="#1E1838" stroke-width="6"/>`) },
+  { k: 'chiuso', t: 'Tocca la linea chiusa', v: [0, 1, 1], uguali: true, f: a => dis(a ? `<path d="M68 19 A36 36 0 1 0 85 42" fill="none" stroke="#1E1838" stroke-width="6" stroke-linecap="round"/>` : `<circle cx="50" cy="50" r="36" fill="none" stroke="#1E1838" stroke-width="6"/>`) },
+];
+// v[0] e' sempre la risposta giusta
+function qConcetti(d) {
+  let C, i = 0; do { C = pick(CONCETTI); i++; } while (giaVisto(i, 'c' + C.k) && i < 20); remember('c' + C.k);
+  const vals = d === 0 || C.uguali ? [C.v[0], C.v[2]] : C.v;
+  const voci = shuffle(vals.map((v, j) => ({ k: String(j), html: C.f(v), cls: 'shape-opt' })));
+  let op;
+  return Q({ text: C.t, spiega: 'Guarda la risposta giusta: è quella colorata.',
+    mount(st, ct) { st.hidden = true; op = choiceUI(ct, voci, '0'); },
+    reveal() { op.reveal(); } });
+}
+const RITMI = [['AB'], ['AAB', 'ABB', 'ABC'], ['AABB', 'ABCD', 'ABAC']];
+function qRitmi(d) {
+  const base = pick(RITMI[d]), forme = shuffle(['cerchio', 'quadrato', 'triangolo', 'stella', 'cuore', 'rombo']), col = shuffle([0, 1, 2, 3]);
+  const pezzo = l => { const j = 'ABCD'.indexOf(l); return { f: forme[j], c: col[j] }; };
+  const len = base.length * 2 + rnd(0, base.length - 1), seq = Array.from({ length: len }, (_, i) => base[i % base.length]), giusta = base[len % base.length];
+  const lettere = [...new Set(base)];
+  while (lettere.length < 3) lettere.push('ABCD'[lettere.length]);
+  const svg = l => shapeSVG(pezzo(l).f, pezzo(l).c);
+  remember(`r${base}${forme[0]}${col[0]}${len}`);
+  const voci = shuffle([giusta, ...shuffle(lettere.filter(l => l !== giusta)).slice(0, 2)]).map(l => ({ k: l, html: svg(l), cls: 'shape-opt' }));
+  let op;
+  return Q({ text: 'Che cosa viene dopo?', say: 'Guarda il ritmo. Che cosa viene dopo?', spiega: 'Guarda la risposta giusta: il ritmo si ripete sempre uguale.',
+    mount(st, ct) { st.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px">${seq.map(l => `<span style="width:52px">${svg(l)}</span>`).join('')}<span class="eqq">?</span></div>`; op = choiceUI(ct, voci, giusta); },
+    reveal() { op.reveal(); } });
+}
+const CLASSI = [['frutti', ['🍎', '🍌', '🍇', '🍓', '🍐', '🍊', '🍒']], ['animali', ['🐶', '🐱', '🐰', '🐮', '🐷', '🐸', '🦁']], ['mezzi di trasporto', ['🚗', '🚌', '🚲', '✈️', '🚂', '⛵', '🚁']], ['vestiti', ['👕', '👖', '👗', '🧦', '🧥', '🧢', '👟']], ['cose per la scuola', ['✏️', '📏', '📚', '✂️', '🎒', '🖍️', '📒']]];
+function qClassifica(d) {
+  const [A, B] = shuffle(CLASSI), n = [3, 4, 5][d], fuori = pick(B[1]);
+  const tutti = shuffle([...shuffle(A[1]).slice(0, n - 1), fuori]);
+  remember(`cl${A[0]}${fuori}`);
+  let op;
+  return Q({ text: "Quale non c'entra?", say: "Quale non c'entra con gli altri?", spiega: `La risposta giusta è quella colorata: tutti gli altri sono ${A[0]}.`,
+    mount(st, ct) { st.hidden = true; op = choiceUI(ct, tutti.map(x => ({ k: x, html: x, cls: 'pic-opt' })), fuori); },
+    reveal() { op.reveal(); } });
 }
 
 // 1a media
