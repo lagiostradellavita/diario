@@ -475,6 +475,8 @@ h2{font-size:1.6rem}
 .photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .filebtn{display:inline-block;cursor:pointer}
 .seg{display:flex;gap:10px;flex-wrap:wrap}
+.pf-passo{display:flex;flex-direction:column;gap:14px}.pf-passo[hidden]{display:none}
+#pfPrimaria .btn,#pfMedia .btn{min-width:64px}
 .seg button{font-size:1.25rem}
 .seg button[aria-pressed="true"]{background:var(--sun);box-shadow:0 0 0 5px var(--sun-deep)}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
@@ -776,6 +778,8 @@ label.sw a{color:inherit;font-weight:700}
 /* lettura grande: chi sta imparando a leggere ha bisogno di lettere grandi, dappertutto */
 html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 #qText{font-size:clamp(2.1rem,8.4vw,2.9rem);line-height:1.15}
+@media (max-width:480px){.opts .opt:has(.fr-n){font-size:clamp(1rem,5vw,1.6rem)!important;padding:10px 4px!important}.opts .opt .fr-n{white-space:nowrap}}
+#qText.lunga{font-size:clamp(1.2rem,5.6vw,2.1rem);line-height:1.2}
 #qSub{font-size:1.75rem}
 .frase{font-size:clamp(2.35rem,9.4vw,3.1rem);line-height:1.5}
 .dom{font-size:2.05rem;line-height:1.2}
@@ -1034,6 +1038,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
   <section id="profilo" hidden>
     <div class="top"><button class="btn icon" id="profBack" aria-label="Indietro"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><h1 id="profTitle">Il mio profilo</h1></div>
     <div class="form" style="margin-top:16px">
+      <div id="pfDati" class="pf-passo">
       <div class="photo"><div class="av" id="pfAv"></div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <label class="btn filebtn" for="pfFile">Scegli una foto</label>
@@ -1044,12 +1049,17 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
         <label for="pfNome">Nome<input type="text" id="pfNome" maxlength="20" autocomplete="off"></label>
         <label for="pfCognome">Cognome<input type="text" id="pfCognome" maxlength="30" autocomplete="off"></label>
         <label for="pfNascita">Data di nascita<input type="date" id="pfNascita" min="2005-01-01"></label>
-        <label for="pfScuola">Scuola<select id="pfScuola"><option value="">–</option><option value="infanzia">Scuola dell'infanzia</option><option value="primaria">Primaria (elementari)</option><option value="media">Secondaria di primo grado (media)</option></select></label>
-        <label for="pfClasse">Classe<select id="pfClasse"><option value="">–</option></select></label>
       </div>
       <div><b>Sesso</b><div class="seg" id="pfGen" style="margin-top:8px"><button class="btn" type="button" data-gen="m">Maschio</button><button class="btn" type="button" data-gen="f">Femmina</button></div></div>
+      </div>
+      <div id="pfScegli" class="pf-passo">
+        <div><b>Scuola dell'infanzia</b><div class="seg" style="margin-top:8px"><button class="btn" type="button" data-classe="Scuola dell'infanzia">Infanzia</button></div></div>
+        <div><b>Primaria (elementari)</b><div class="seg" id="pfPrimaria" style="margin-top:8px"></div></div>
+        <div><b>Secondaria di primo grado (media)</b><div class="seg" id="pfMedia" style="margin-top:8px"></div></div>
+      </div>
       <p class="msg" id="pfMsg" hidden></p>
       <div id="pfVoices" hidden></div>
+      <button class="btn go" type="button" id="pfAvanti" style="font-size:1.6rem" hidden>Avanti</button>
       <button class="btn go" type="button" id="pfSave" style="font-size:1.6rem">Salva</button>
       <button class="btn danger" type="button" id="pfDel">Elimina questo profilo</button>
     </div>
@@ -1151,7 +1161,7 @@ html{font-size:calc(clamp(18px,calc(13px + 1.1vw),26px) * var(--testo,1.12))}
 const API_BASE = 'https://diario-salute-api.onrender.com';
 // la versione la scrive la pubblicazione (build_repo.sh) con data e ora; qui si confronta con
 // quella sul sito, cosi' la famiglia vede se ha l'ultima o se deve aggiornare
-const APP_VERSIONE = '2027-01-02 09:40';
+const APP_VERSIONE = '2027-01-02 12:00';
 /* ---------- utilità ---------- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
@@ -2007,11 +2017,6 @@ const newInfo = () => ({ nome: '', cognome: '', nascita: '', eta: '', classe: ''
 const scuolaDi = c => /media/i.test(c || '') ? 'media' : /infanzia/i.test(c || '') ? 'infanzia' : /primaria/i.test(c || '') ? 'primaria' : '';
 const classeDi = (sc, n) => sc === 'infanzia' ? "Scuola dell'infanzia" : sc && n ? `${n}ª ${sc}` : '';
 const etaDa = d => { if (!d) return ''; const n = new Date(d + 'T12:00:00'), o = new Date(); let e = o.getFullYear() - n.getFullYear(); if (o.getMonth() < n.getMonth() || (o.getMonth() === n.getMonth() && o.getDate() < n.getDate())) e--; return e > 0 && e < 30 ? String(e) : ''; };
-function classiPer(sc, scelta) {
-  const n = sc === 'primaria' ? 5 : sc === 'media' ? 3 : 0;
-  $('#pfClasse').innerHTML = sc === 'infanzia' ? '<option value="i">—</option>' : '<option value="">–</option>' + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}ª</option>`).join('');
-  $('#pfClasse').disabled = sc === 'infanzia' || !sc; $('#pfClasse').value = sc === 'infanzia' ? 'i' : (scelta || '');
-}
 function loadStore() {
   try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (s && s.profiles && s.profiles.length) return s; } catch (e) {}
   const old = load(), p = { id: uid(), info: { ...newInfo(), nome: old.name || '' }, data: old };
@@ -2605,13 +2610,40 @@ const PROGRAMMA = {
 const MESI_NOMI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const meseScuola = m => (m - 9 + 12) % 12;     // settembre = 0
 function statoProgramma(k) {
-  const r = PROGRAMMA[k]; if (!r) return '';
+  const r = PROGRAMMA[k]; if (!r || annoAlto(prof)) return '';   // e' il calendario della 1a media
   const n = meseScuola(new Date().getMonth() + 1);
   return n < meseScuola(r[0]) ? 'dopo' : n > meseScuola(r[1]) ? 'fatto' : 'adesso';
 }
 const etichettaProgramma = k => { const st = statoProgramma(k), r = PROGRAMMA[k];
   return st === 'adesso' ? 'In classe adesso' : st === 'dopo' ? `Più avanti (da ${MESI_NOMI[r[0] - 1]})` : st === 'fatto' ? 'Già fatto: da ripassare' : ''; };
 const DIFF = ['Facile', 'Medio', 'Difficile'];
+// GIOCHI DELLA MEDIA APERTI ALLA 4a E 5a PRIMARIA. Per ogni esercizio: il livello piu' alto in
+// quarta e in quinta (0 facile, 1 medio, 2 difficile; -1 = non si vede). Scelti leggendo le domande
+// una per una: quello che manca qui (potenze, insiemi, M.C.D., Sistema Internazionale...) resta alla media.
+const PER_PRIMARIA = {
+  grammatica: { t: { parte: [0, 1], trova: [0, 1], nomi: [1, 1] }, diffs: ['Tre risposte', 'Quattro risposte, tutti i nomi'] },
+  verbi: { t: { tempo: [1, 2], persona: [1, 1], coniug: [0, 1] } },
+  ortografia: { t: { spazi: [0, 0], parole: [0, 0] }, diffs: ['Accenti, acca e apostrofi'] },
+  numeri: { t: { operazioni: [1, 2], espressioni: [-1, 1], proprieta: [0, 2], valore: [0, 2] }, desc: ['Operazioni, proprietà e valore delle cifre', 'Operazioni, espressioni, proprietà e valore delle cifre'], diffs: ['Numeri piccoli', 'Numeri grandi', 'Numeri ancora più grandi'] },
+  problemi_m: { t: { decimali: [1, 2], arrotonda: [-1, 1], romani: [1, 2], problemi: [1, 2] }, desc: ['Numeri decimali, numeri romani e problemi', 'Numeri decimali, arrotondamenti, numeri romani e problemi'] },
+  frazioni: { t: { parte: [1, 2], volte: [1, 2], dellafraz: [1, 2], dellevolte: [1, 2], inverso: [-1, 2] } },
+  divisibilita: { t: { criteri: [0, 1], multidivi: [0, 1], primi: [-1, 1] }, desc: ['Multipli, divisori e divisibilità', 'Multipli, divisori, divisibilità e numeri primi'] },
+  grafici: { t: { ortogramma: [1, 2], ideogramma: [1, 2], aerogramma: [-1, 1], cartesiano: [-1, 1], tipo: [-1, 0], statistica: [-1, 1] }, desc: ['Leggere ortogrammi e ideogrammi', 'Ortogrammi, ideogrammi, aerogrammi, diagrammi, media e moda'] },
+  misure: { t: { equivalenze: [0, 1] }, desc: ['Le equivalenze: lunghezza, massa e capacità', 'Le equivalenze: lunghezza, massa e capacità'] },
+  geometria: { t: { enti: [0, 0], rette: [0, 0], segmenti: [0, 1] }, nomi: { enti: 'Punto, retta, segmento' }, desc: ['Punto, retta, semiretta e segmento', 'Punto, retta, semiretta e segmento'] },
+  angoli: { t: { angoli: [0, 0] }, desc: ['Acuto, retto, ottuso e piatto', 'Acuto, retto, ottuso e piatto'] },
+  figure: { t: { triangoli: [0, 1], perimetri: [1, 2] }, desc: ['I triangoli e i perimetri', 'I triangoli per lati e per angoli, i perimetri'] },
+};
+// 4 o 5 se il bambino e' in quarta o quinta primaria, altrimenti 0
+const annoAlto = p => { const { sc, n } = gradoDi(p && p.info); return sc === 'primaria' && n >= 4 ? n : 0; };
+const apertoPrimaria = (g, p = prof) => !!PER_PRIMARIA[g] && !!annoAlto(p);
+const maxTipo = (g, t) => { const n = annoAlto(prof); return n && PER_PRIMARIA[g] ? (PER_PRIMARIA[g].t[t] || [-1, -1])[n - 4] : 2; };
+const tipiDi = g => GAMES[g].types.filter(([t]) => maxTipo(g, t) >= 0).map(([t, nome]) => [t, (apertoPrimaria(g) && (PER_PRIMARIA[g].nomi || {})[t]) || nome]);
+const maxLivello = g => Math.max(...tipiDi(g).map(([t]) => maxTipo(g, t)));
+const descDi = g => (apertoPrimaria(g) && PER_PRIMARIA[g].desc ? PER_PRIMARIA[g].desc[annoAlto(prof) - 4] : GAMES[g].desc);
+const diffsDi = g => ((apertoPrimaria(g) && PER_PRIMARIA[g].diffs) || GAMES[g].diffs).slice(0, maxLivello(g) + 1);
+// in questi giochi si parte da Facile e il livello si ricorda gioco per gioco: quello generale in 4a e 5a e' Difficile
+const livelloDi = g => apertoPrimaria(g) ? Math.min((save.last.livelli || {})[g] || 0, maxLivello(g)) : save.last.diff;
 const ART = {
   sillabe: `<svg viewBox="0 0 200 56" aria-hidden="true"><text x="100" y="45" text-anchor="middle" class="lab" style="font-size:44px"><tspan style="fill:var(--sy1)">CA</tspan><tspan style="fill:var(--ink)">-</tspan><tspan style="fill:var(--sy2)">SA</tspan></text></svg>`,
   leggo: `<svg viewBox="0 0 200 56" aria-hidden="true"><text x="100" y="45" text-anchor="middle" class="lab" style="font-size:40px"><tspan style="fill:var(--sy1)">LEG</tspan><tspan style="fill:var(--sy2)">GO</tspan><tspan style="fill:var(--ink)">!</tspan></text></svg>`,
@@ -2626,8 +2658,8 @@ const ART = {
 let run = null;
 function startRound() {
   if (!GAMES[save.last.game]) save.last.game = 'frasi';
-  const g = save.last.game, d = save.last.diff;
-  const all = GAMES[g].types.map(t => t[0]);
+  const g = save.last.game, d = livelloDi(g);
+  const all = tipiDi(g).map(t => t[0]);
   const types = (save.last.types[g] || tipiDiPartenza(g)).filter(t => all.includes(t));
   run = { stel: 0, comete: 0, game: g, diff: d, types: types.length ? types : all, len: +save.settings.len || 10, i: 0, res: [], pts: 0, streak: 0, recent: recentiDi(g, d), bag: [], q: null, attempts: 0, locked: false, keys: null };
   $('#pHero').innerHTML = heroSvg(g); document.documentElement.dataset.hero = g; save.last.cat = GAMES[g].cat;
@@ -2639,7 +2671,7 @@ function pickType() {
   return run.bag.pop();
 }
 // di partenza si scelgono gli argomenti gia' fatti in classe e quello del momento, non quelli che verranno
-function tipiDiPartenza(g) { const t = GAMES[g].types.map(x => x[0]), ok = t.filter(k => statoProgramma(g + ':' + k) !== 'dopo'); return ok.length ? ok : t; }
+function tipiDiPartenza(g) { const t = tipiDi(g).map(x => x[0]), ok = t.filter(k => statoProgramma(g + ':' + k) !== 'dopo'); return ok.length ? ok : t; }
 // le domande gia' fatte: si ricordano le ultime 30 scelte (parole, numeri, forme, frasi) per
 // gioco, difficolta' e bambino, anche fra una partita e l'altra e dopo aver chiuso l'app. Con 5
 // e azzerate a ogni partita, una domanda su quattro tornava nella stessa partita da 10
@@ -2688,8 +2720,8 @@ function nextQ() {
   if (!run) return;
   if (run.i >= run.len) return finish();
   run.keys = null; run.attempts = 0; run.locked = false;
-  const q = run.q = makeQ(run.game, run.diff, pickType());
-  $('#qText').innerHTML = q.html;
+  const tipo = pickType(), q = run.q = makeQ(run.game, Math.min(run.diff, maxTipo(run.game, tipo)), tipo);
+  $('#qText').innerHTML = q.html; $('#qText').classList.toggle('lunga', !!annoAlto(prof) && $('#qText').textContent.length > 40);   // in 4a e 5a le domande lunghe si scrivono piu' piccole
   $('#qSub').innerHTML = q.subHtml; $('#qSub').hidden = !q.subHtml;
   $('#nextRow').hidden = true; $('#spiegaBox').textContent = '';
   const st = $('#stage'), ct = $('#controls');
@@ -4031,7 +4063,7 @@ function mEspressioni(d) {
 const PROPR = ['commutativa', 'associativa', 'distributiva', 'dissociativa', 'invariantiva'];
 function mProprieta(d) {
   return qScelta(nuova(() => {
-    const p = pick(d === 0 ? ['commutativa', 'associativa', 'distributiva'] : PROPR), a = rnd(2, 9), b = rnd(2, 9), c = rnd(2, 9);
+    const p = pick(d === 0 ? ['commutativa', 'associativa', 'distributiva'] : PROPR), a = rnd(2, 9), b = pick([2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== a)), c = rnd(2, 9);
     const es = {
       commutativa: pick([`${a} + ${b} = ${b} + ${a}`, `${a} × ${b} = ${b} × ${a}`]),
       associativa: pick([`(${a} + ${b}) + ${c} = ${a} + (${b} + ${c})`, `(${a} × ${b}) × ${c} = ${a} × (${b} × ${c})`]),
@@ -4374,7 +4406,7 @@ function grAerogramma(d) {
     const t = pick(TEMI_G), n = 4, cat = t.cat.slice(0, n); let perc;
     do { perc = [rnd(1, 9) * 5, rnd(1, 9) * 5, rnd(1, 9) * 5]; } while (perc.reduce((a, b) => a + b, 0) >= 95); perc.push(100 - perc.reduce((a, b) => a + b, 0));
     const tot = pick(d === 0 ? [100, 200] : [200, 400, 500, 300, 600].filter(x => perc.every(p => x * p % 100 === 0))), i = rnd(0, n - 1), v = tot * perc[i] / 100;
-    return { chiave: `ga${perc}${tot}${i}`, text: `Su ${tot} ${t.unita} intervistati. ${t.dom(cat[i])}`, say: `Sono stati intervistati ${tot} ${t.unita}. ${t.dom(cat[i])}`, fig: aerogrammaSVG(cat, perc, t.titolo),
+    return { chiave: `ga${perc}${tot}${i}`, text: `Su ${tot} ${t.unita} ${t.unita === 'libri' ? 'letti' : 'intervistati'}. ${t.dom(cat[i])}`, say: `Sono stati ${t.unita === 'libri' ? 'letti' : 'intervistati'} ${tot} ${t.unita}. ${t.dom(cat[i])}`, fig: aerogrammaSVG(cat, perc, t.titolo),
       giusta: v, sbagliate: [perc[i], tot - v, v + tot / 20].filter(x => Number.isInteger(x) && x > 0 && x !== v), formato: numF };
   }));
 }
@@ -4419,7 +4451,7 @@ function grStatistica(d) {
       if (xs.some(x => x <= 0)) return { chiave: 'm0', text: 'Qual è la media di 2, 4 e 6?', say: 'Qual è la media aritmetica di 2, 4 e 6?', giusta: 4, sbagliate: [12, 6, 3], formato: numF };
       return { chiave: `sm${xs}`, text: `Qual è la media aritmetica di ${xs.join(', ')}?`, say: `Qual è la media aritmetica di ${xs.join(', ')}?`, giusta: m, sbagliate: [xs.reduce((a, b) => a + b, 0), m + 1, Math.max(...xs)].filter(x => x !== m), formato: numF }; }
     const base = shuffle([rnd(1, 4), rnd(5, 8), rnd(9, 12), rnd(13, 16)]), moda = base[0], xs = shuffle([moda, moda, moda, base[1], base[1], base[2], base[3]]);
-    if (tipo === 'moda') return { chiave: `mo${xs}`, text: `Voti: ${xs.join(', ')}. Qual è la moda?`, say: `Questi sono dei voti: ${xs.join(', ')}. Qual è la moda?`, giusta: moda, sbagliate: [base[1], Math.max(...xs), xs.length], formato: numF };
+    if (tipo === 'moda') return { chiave: `mo${xs}`, text: `Punti: ${xs.join(', ')}. Qual è la moda?`, say: `Questi sono i punti di una gara: ${xs.join(', ')}. Qual è la moda?`, giusta: moda, sbagliate: [base[1], Math.max(...xs), xs.length], formato: numF };
     return { chiave: `fr${xs}`, text: `Dati: ${xs.join(', ')}. Quante volte compare ${base[1]}?`, say: `Nei dati ${xs.join(', ')}, quante volte compare ${base[1]}?`, giusta: 2, sbagliate: [3, 1, base[1]], formato: numF };
   }));
 }
@@ -4435,7 +4467,8 @@ function converti(n, dec, e) { let m = n, nd = dec - e; if (nd < 0) { m = n * 10
 function msEquivalenze(d) {
   return qScelta(nuova(() => {
     const g = pick(Object.keys(SCALE)), sc = SCALE[g]; let ia, ib;
-    do { ia = rnd(0, 6); ib = rnd(0, 6); } while (ia === ib || Math.abs(ia - ib) > (d === 0 ? 2 : 3));
+    const anno = annoAlto(prof), da = anno && g === 'capacità' ? 1 : 0;   // in primaria niente kL; in quarta solo verso le misure piu' piccole, senza virgola
+    do { ia = rnd(da, 6); ib = rnd(da, 6); } while (ia === ib || (anno === 4 && ib < ia) || Math.abs(ia - ib) > (d === 0 ? 2 : 3));
     const dec = d === 0 ? 0 : rnd(0, d === 1 ? 1 : 2), n = rnd(d === 0 ? 1 : 11, d === 0 ? 99 : 999), e = ib - ia, val = decIt(n, dec);
     const giusta = converti(n, dec, e), sb = [converti(n, dec, e + 1), converti(n, dec, e - 1), converti(n, dec, -e)];
     return { chiave: `eq${n}${dec}${sc[ia]}${sc[ib]}`, text: `${val} ${sc[ia]} = ? ${sc[ib]}`, html: `${val} ${sc[ia]} = <span class="buco">?</span> ${sc[ib]}`, say: `${val.replace(',', ' virgola ')} ${sc[ia]} quanti ${sc[ib]} sono?`,
@@ -4637,7 +4670,7 @@ function pRomani(d) {
   return qN(`rom-${x}`, `Quanto vale il numero romano ${rx}?`, '', x, vicini(x, 3, 1), spiega);
 }
 function pProblemi(d) {
-  const t = pick(['resto', 'gruppi', 'media', 'tot']);
+  const t = pick(annoAlto(prof) === 4 ? ['resto', 'gruppi', 'tot'] : ['resto', 'gruppi', 'media', 'tot']);   // la media si fa in quinta
   if (t === 'resto') { const c = rnd(3, [12, 25, 40][d]), n = rnd(2, 4), tot = c * n, paga = [20, 50, 100, 200].find(x => x > tot), r = paga - tot;
     return qN(`pr-r${c}${n}`, `Un libro costa ${c} €. Ne compri ${n} e paghi con ${paga} €. Quanto ricevi di resto?`, '', r, [paga - c, r + c, tot].filter(x => x > 0 && x !== r),
       `La risposta giusta è ${r} €: prima la spesa, ${n} × ${c} = ${tot} €; poi il resto, ${paga} − ${tot} = ${r} €.`); }
@@ -5328,7 +5361,7 @@ function entiSVG(k) {
 }
 function geEnti(d) {
   return qScelta(nuova(() => {
-    const tipo = pick(d === 0 ? ['riconosci', 'defin'] : ['riconosci', 'defin', 'nome']);
+    const tipo = annoAlto(prof) ? 'riconosci' : pick(d === 0 ? ['riconosci', 'defin'] : ['riconosci', 'defin', 'nome']);
     if (tipo === 'riconosci') { const k = pick(['punto', 'retta', 'semiretta', 'segmento']); return { chiave: `ri${k}`, text: 'Che cos\'è questo ente geometrico?', say: "Guarda il disegno. Che cos'è?", fig: entiSVG(k), giusta: k, sbagliate: shuffle(['punto', 'retta', 'semiretta', 'segmento'].filter(x => x !== k)), parole: true }; }
     const pool = d === 0 ? ENTI.slice(0, 5) : ENTI, [n, def] = pick(pool), altri = shuffle(pool.filter(x => x[0] !== n));
     if (tipo === 'defin') return { chiave: `de${n}`, text: `Qual è la definizione di «${n}»?`, say: `Qual è la definizione di ${n}?`, giusta: def, sbagliate: altri.map(x => x[1]), parole: true };
@@ -5337,7 +5370,7 @@ function geEnti(d) {
 }
 function geTriangoli(d) {
   return qScelta(nuova(() => {
-    const tipo = pick(d === 0 ? ['lati', 'terzo'] : ['lati', 'terzo', 'angoli']);
+    const tipo = annoAlto(prof) === 4 ? 'lati' : pick(d === 0 ? ['lati', 'terzo'] : ['lati', 'terzo', 'angoli']);
     if (tipo === 'lati') { const k = pick(['equilatero', 'isoscele', 'scaleno']), a = rnd(4, 15); let b = a, c = a;
       if (k === 'isoscele') { do { c = rnd(3, 2 * a - 1); } while (c === a); } if (k === 'scaleno') { do { b = rnd(3, 15); c = rnd(3, 15); } while (b === a || c === a || b === c || a + b <= c || a + c <= b || b + c <= a); }
       return { chiave: `tl${a}${b}${c}`, text: `Un triangolo ha i lati di ${a} cm, ${b} cm e ${c} cm. È:`, say: `Un triangolo ha i lati di ${a}, ${b} e ${c} centimetri. Che triangolo è?`, giusta: k, sbagliate: ['equilatero', 'isoscele', 'scaleno'].filter(x => x !== k), parole: true }; }
@@ -5442,13 +5475,13 @@ function applicaTesto() { document.documentElement.style.setProperty('--testo', 
 function renderHome() {
   applicaMondo(); applicaTesto();
   // alla scuola media le due porte si chiamano Italiano e Matematica, e la grafica e' da ragazzi
-  const med = allaMedia(prof);
+  const med = allaMedia(prof), alto = annoAlto(prof);
   if (med) document.documentElement.dataset.eta = 'media'; else delete document.documentElement.dataset.eta;
-  $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : 'Leggere, sillabe, parole e frasi';
-  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria, scienze' : 'Lettere o numeri'; }
-  $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : 'Contare, conti e forme';
+  $('.cat-let .cat-name').textContent = med ? 'Italiano' : 'Lettere'; $('.cat-let .cat-desc').textContent = med ? 'Analisi grammaticale, verbi e ortografia' : alto ? 'Grammatica, verbi, ortografia, parole e frasi' : 'Leggere, sillabe, parole e frasi';
+  { const sm = $('#mPlay small'); if (sm) sm.textContent = med ? 'Italiano, aritmetica, geometria, scienze' : alto ? 'Lettere, numeri, geometria, scienze' : 'Lettere o numeri'; }
+  $('.cat-mat .cat-name').textContent = med ? 'Aritmetica' : 'Numeri'; $('.cat-mat .cat-desc').textContent = med ? 'Insiemi, numeri, potenze, divisibilità, frazioni e grafici' : alto ? 'Operazioni, problemi, frazioni, multipli e grafici' : 'Contare, conti e forme';
   $('.cat-sci').hidden = !med && gradoDi(prof.info).sc === 'infanzia'; $('.cat-sci .cat-desc').textContent = med ? 'Metodo scientifico, materia, calore e temperatura' : 'Animali, piante, corpo umano, acqua e cielo';
-  $('.cat-geo').hidden = !med; $('.cat-geo .cat-desc').textContent = 'Misure, punti e rette, angoli, triangoli e perimetri';
+  $('.cat-geo').hidden = !med && !alto; $('.cat-geo .cat-desc').textContent = 'Misure, punti e rette, angoli, triangoli e perimetri';
   if (prof.info.genere) document.documentElement.dataset.gen = prof.info.genere; else delete document.documentElement.dataset.gen;
   const li = lvlInfo(save.xp), g = save.last.game;
   $('#hiName').textContent = prof.info.nome || gx('campione', 'campionessa');
@@ -5466,7 +5499,7 @@ function renderHome() {
   $('#voiceChips').innerHTML = persGrid(pc); renderVociTel();
   $$('#velBtns [data-vel]').forEach(b => b.setAttribute('aria-pressed', String((save.settings.vel || 'normale') === b.dataset.vel)));
   $('#welcome').textContent = welcomeMsg();
-  window.gameCard = ([k, G]) => `<button class="gcard gc-row hero-${k}${statoProgramma(k) ? ' st-' + statoProgramma(k) : ''}" data-g="${k}"><span class="gc-ic">${heroSvg(k)}</span><span class="gc-txt">${G.media && statoProgramma(k) ? `<span class="prog prog-${statoProgramma(k)}">${etichettaProgramma(k)}</span>` : ''}<b>${G.name}</b><small>${G.desc}</small><span class="gbest" aria-label="Stelle migliori per difficoltà">${[0, 1, 2].map(d => `<span title="${DIFF[d]}">${miniStars(statOf(k, d).best)}</span>`).join('')}</span></span><span class="gc-go" aria-hidden="true">›</span></button>`;
+  window.gameCard = ([k, G]) => `<button class="gcard gc-row hero-${k}${statoProgramma(k) ? ' st-' + statoProgramma(k) : ''}" data-g="${k}"><span class="gc-ic">${heroSvg(k)}</span><span class="gc-txt">${G.media && statoProgramma(k) ? `<span class="prog prog-${statoProgramma(k)}">${etichettaProgramma(k)}</span>` : ''}<b>${G.name}</b><small>${descDi(k)}</small><span class="gbest" aria-label="Stelle migliori per difficoltà">${diffsDi(k).map((_, d) => `<span title="${DIFF[d]}">${miniStars(statOf(k, d).best)}</span>`).join('')}</span></span><span class="gc-go" aria-hidden="true">›</span></button>`;
   const minis = c => `<span class="mini">${giochiDi(c).map(([k]) => heroSvg(k)).join('')}</span>`;
   $('#artLet').innerHTML = toyBlocks(['A', 'B', 'C'], 'let') + minis('let'); $('#artMat').innerHTML = toyBlocks(['1', '2', '3'], 'mat') + minis('mat');
   $('#artGeo').innerHTML = toyBlocks(['▲', '●', '■'], 'mat') + minis('geo');
@@ -5510,13 +5543,13 @@ function diffConsigliata(info) {
   return 0;
 }
 const nomeGrado = info => { const { sc, n } = gradoDi(info); return sc === 'infanzia' ? "la scuola dell'infanzia" : sc && n ? `la ${n}ª ${sc}` : ''; };
-const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && !!G.media === allaMedia(prof) && (gradoDi(prof.info).sc !== 'infanzia' || PER_INFANZIA.includes(k)))
-  .sort(([a], [b]) => (ORDINE_STATO[statoProgramma(a)] ?? 1) - (ORDINE_STATO[statoProgramma(b)] ?? 1) || (statoProgramma(a) === 'dopo' ? meseScuola(PROGRAMMA[a][0]) - meseScuola(PROGRAMMA[b][0]) : 0) || (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
+const giochiDi = c => Object.entries(GAMES).filter(([k, G]) => G.cat === c && (!!G.media === allaMedia(prof) || apertoPrimaria(k)) && (gradoDi(prof.info).sc !== 'infanzia' || PER_INFANZIA.includes(k)))
+  .sort(([a], [b]) => (apertoPrimaria(b) - apertoPrimaria(a)) || (ORDINE_STATO[statoProgramma(a)] ?? 1) - (ORDINE_STATO[statoProgramma(b)] ?? 1) || (statoProgramma(a) === 'dopo' ? meseScuola(PROGRAMMA[a][0]) - meseScuola(PROGRAMMA[b][0]) : 0) || (ORDINE_MEDIA.indexOf(a) + 1 || 99) - (ORDINE_MEDIA.indexOf(b) + 1 || 99));
 // prima l'argomento del momento, poi quelli gia' fatti, in fondo quelli che verranno
 const ORDINE_STATO = { adesso: 0, fatto: 1, '': 1, dopo: 2 };
 function renderList() {
   const c = save.last.cat || 'mat';
-  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria', sci: 'Scienze' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : c === 'sci' ? 'Scienze' : 'Giochi con i numeri';
+  $('#listTitle').textContent = allaMedia(prof) ? ({ let: 'Italiano', mat: 'Aritmetica', geo: 'Geometria', sci: 'Scienze' }[c] || 'Matematica') : c === 'let' ? 'Giochi con le lettere' : c === 'sci' ? 'Scienze' : c === 'geo' ? 'Geometria' : 'Giochi con i numeri';
   $('#gamesList').innerHTML = giochiDi(c).map(gameCard).join('');
 }
 function openList(c) { save.last.cat = c; persist(); renderList(); show('lista'); }
@@ -5535,14 +5568,15 @@ function renderCat() {
   const c = save.last.cat || 'mat', g = save.last.game;
   $('#catTitle').textContent = GAMES[g].name;
   document.documentElement.dataset.hero = g;
-  $('#gameHead').innerHTML = `<span class="gc-ic">${heroSvg(g)}</span><p>${GAMES[g].desc}</p>`;
-  const on = save.last.types[g] || tipiDiPartenza(g);
-  $('#exToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 7h9M11.5 13h9M11.5 19h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${$('#typeChips').hidden ? 'Scegli gli esercizi' : 'Chiudi gli esercizi'} (${on.length} su ${GAMES[g].types.length})`;
-  $('#typeChips').innerHTML = GAMES[g].types.map(([k, n]) => { const st = statoProgramma(g + ':' + k);
+  $('#gameHead').innerHTML = `<span class="gc-ic">${heroSvg(g)}</span><p>${descDi(g)}</p>`;
+  const tipi = tipiDi(g), scelti = (save.last.types[g] || tipiDiPartenza(g)).filter(t => tipi.some(x => x[0] === t)), on = scelti.length ? scelti : tipi.map(x => x[0]);
+  const liv = livelloDi(g), cons = apertoPrimaria(g) ? 0 : diffConsigliata(prof.info);
+  $('#exToggle').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 7h9M11.5 13h9M11.5 19h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${$('#typeChips').hidden ? 'Scegli gli esercizi' : 'Chiudi gli esercizi'} (${on.length} su ${tipi.length})`;
+  $('#typeChips').innerHTML = tipi.map(([k, n]) => { const st = statoProgramma(g + ':' + k);
     return `<button class="chip${st ? ' st-' + st : ''}" data-t="${k}" aria-pressed="${on.includes(k)}">${n}${st === 'adesso' ? ' <small>· in classe adesso</small>' : st === 'dopo' ? ' <small>· più avanti</small>' : ''}</button>`; }).join('');
   { const adesso = GAMES[g].types.filter(([k]) => statoProgramma(g + ':' + k) === 'adesso').map(t => t[1]), el = $('#progOra');
     el.hidden = !adesso.length; el.innerHTML = adesso.length ? `In classe a ${MESI_NOMI[new Date().getMonth()]}: <b>${adesso.join(', ')}</b>. Le domande insistono su questo.` : ''; }
-  $('#diffBtns').innerHTML = DIFF.map((n, d) => `<button class="dbtn ${d === save.last.diff ? 'sel' : ''}" data-d="${d}" aria-pressed="${d === save.last.diff}"><span class="pips">${[0, 1, 2].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>${n}<small>${GAMES[g].diffs[d]}</small>${d === diffConsigliata(prof.info) && nomeGrado(prof.info) ? `<small class="cons">consigliato per ${nomeGrado(prof.info)}</small>` : ''}</button>`).join('');
+  $('#diffBtns').innerHTML = DIFF.slice(0, diffsDi(g).length).map((n, d) => `<button class="dbtn ${d === liv ? 'sel' : ''}" data-d="${d}" aria-pressed="${d === liv}"><span class="pips">${[0, 1, 2].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>${n}<small>${diffsDi(g)[d]}</small>${d === cons && nomeGrado(prof.info) ? `<small class="cons">consigliato per ${nomeGrado(prof.info)}</small>` : ''}</button>`).join('');
 }
 $$('[data-cat]').forEach(b => b.onclick = () => {
   SND.tick(); const c = b.dataset.cat; openList(c);
@@ -5587,7 +5621,7 @@ function guidaTesto(k) {
   if (k === 'accesso') return "Ciao! Questa è Leggo e Conto: tanti giochi per imparare a leggere e a contare. Per cominciare, un grande scrive la sua email e la sua password, e tocca Entra. Se non avete ancora l'accesso, toccate: Prova gratis 30 giorni, e vi mandiamo per email una password provvisoria.";
   if (k === 'mondo') return `Dove vuoi giocare${prof.info.nome ? ', ' + prof.info.nome : ''}? Con i dinosauri, nello spazio, con gli eroi dei cartoni, con gli animali, con le bambole o con le cantanti del kei pop? Tocca il tuo mondo.`;
   if (k === 'who') return 'Ciao! Chi gioca oggi? Tocca la tua foto. Se sei nuovo, tocca Aggiungi.';
-  if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare ${allaMedia(prof) ? "con l'italiano, l'aritmetica o la geometria" : 'con le lettere o con i numeri'}. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
+  if (k === 'home') return `${welcomeMsg()} Tocca Gioca, per giocare ${allaMedia(prof) ? "con l'italiano, l'aritmetica o la geometria" : annoAlto(prof) ? 'con le lettere, i numeri, la geometria o le scienze' : 'con le lettere o con i numeri'}. Con La voce, scegli chi ti legge le domande. In I miei premi, trovi le stelline che hai vinto.`;
   return '';
 }
 function guida(k) {
@@ -5599,23 +5633,35 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-guid
 let draft = null, delArm = false;
 function openProfile(p, primaVolta) {
   draft = { id: p ? p.id : null, info: { ...(p ? p.info : newInfo()) }, persona: p ? (p.data.settings.persona || 'cartoon') : 'cartoon', primaVolta: !!primaVolta };
-  $('#profTitle').textContent = primaVolta ? 'Prima di giocare: chi sei?' : p ? 'Il mio profilo' : 'Nuovo giocatore';
-  $('#profBack').hidden = !!primaVolta;   // senza i dati non si entra nei giochi
   $('#pfNome').value = draft.info.nome; $('#pfCognome').value = draft.info.cognome; $('#pfNascita').value = draft.info.nascita || '';
-  const sc = scuolaDi(draft.info.classe); $('#pfScuola').value = sc; classiPer(sc, ((draft.info.classe || '').match(/^(\d)/) || [])[1]); $('#pfMsg').hidden = true;
+  $('#pfMsg').hidden = true;
   $('#pfDel').hidden = !p || store.profiles.length < 2; delArm = false; $('#pfDel').textContent = 'Elimina questo profilo';
-  paintDraft(); show('profilo');
+  paintDraft(); passoProfilo(primaVolta || !p ? 1 : 0); show('profilo');
+}
+// al primo accesso e per un giocatore nuovo: prima i dati (passo 1), poi la classe (passo 2).
+// Chi riapre il suo profilo vede tutto insieme (passo 0)
+function passoProfilo(n) {
+  draft.passo = n; $('#pfMsg').hidden = true;
+  $('#pfDati').hidden = n === 2; $('#pfScegli').hidden = n === 1; $('#pfAvanti').hidden = n !== 1; $('#pfSave').hidden = n === 1;
+  $('#profTitle').textContent = n === 2 ? `${draft.info.nome}, che classe fai?` : draft.primaVolta ? 'Prima di giocare: chi sei?' : n === 1 ? 'Nuovo giocatore' : 'Il mio profilo';
+  $('#profBack').hidden = draft.primaVolta && n === 1;   // senza i dati non si entra nei giochi
 }
 function paintDraft() {
   $('#pfAv').innerHTML = avatarHTML({ id: draft.id || 'x', info: draft.info });
   $('#pfNoPhoto').hidden = !draft.info.foto;
   $$('#pfGen [data-gen]').forEach(b => b.setAttribute('aria-pressed', String(draft.info.genere === b.dataset.gen)));
+  $$('#pfScegli [data-classe]').forEach(b => b.setAttribute('aria-pressed', String(draft.info.classe === b.dataset.classe)));
   $('#pfVoices').innerHTML = persGrid(draft.persona);
 }
 ['Nome', 'Cognome'].forEach(f => $('#pf' + f).addEventListener('input', e => { draft.info[f.toLowerCase()] = e.target.value.trim(); if (f === 'Nome') paintDraft(); }));
 $('#pfNascita').addEventListener('change', e => { draft.info.nascita = e.target.value; draft.info.eta = etaDa(e.target.value) || draft.info.eta; });
-$('#pfScuola').addEventListener('change', e => { classiPer(e.target.value, ''); draft.info.classe = classeDi(e.target.value, ''); });
-$('#pfClasse').addEventListener('change', e => { draft.info.classe = classeDi($('#pfScuola').value, e.target.value); });
+[['#pfPrimaria', 'primaria', 5], ['#pfMedia', 'media', 3]].forEach(([el, sc, n]) => { $(el).innerHTML = Array.from({ length: n }, (_, i) => `<button class="btn" type="button" data-classe="${classeDi(sc, i + 1)}">${i + 1}ª</button>`).join(''); });
+$('#pfScegli').addEventListener('click', e => { const b = e.target.closest('[data-classe]'); if (b) { draft.info.classe = b.dataset.classe; $('#pfMsg').hidden = true; paintDraft(); } });
+const mancaDati = () => [!draft.info.nome && 'il nome', !draft.info.nascita && 'la data di nascita', !draft.info.genere && 'il sesso', !draft.info.foto && 'la foto'].filter(Boolean);
+$('#pfAvanti').onclick = () => {
+  const manca = mancaDati(); if (manca.length) { msgOn('#pfMsg', 'Manca ' + manca.join(', ')); return; }
+  passoProfilo(2); window.scrollTo(0, 0); if (save.settings.voice) say($('#profTitle').textContent + ' Tocca la tua classe, poi Salva.');
+};
 $('#pfGen').addEventListener('click', e => { const b = e.target.closest('[data-gen]'); if (b) { draft.info.genere = b.dataset.gen; paintDraft(); } });
 $('#pfVoices').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; draft.persona = b.dataset.p; draft.personaScelta = true; paintDraft(); const P = PERSONAS[b.dataset.p], old = save.settings.persona; save.settings.persona = b.dataset.p; say(`Ciao! Sono ${P.name}.`); save.settings.persona = old; });
 $('#pfNoPhoto').onclick = () => { draft.info.foto = ''; paintDraft(); };
@@ -5633,17 +5679,19 @@ $('#pfFile').addEventListener('change', e => {
   img.src = url; e.target.value = '';
 });
 $('#pfSave').onclick = () => {
-  // nome, data di nascita, scuola, classe, sesso e foto servono tutti: dicono che giochi mostrare e come parlare
-  const manca = [!draft.info.nome && 'il nome', !draft.info.nascita && 'la data di nascita', !$('#pfScuola').value && 'la scuola', !draft.info.classe && 'la classe', !draft.info.genere && 'il sesso', !draft.info.foto && 'la foto'].filter(Boolean);
+  // nome, data di nascita, classe, sesso e foto servono tutti: dicono che giochi mostrare e come parlare
+  const manca = mancaDati(); if (!scuolaDi(draft.info.classe)) manca.push('la classe');
   if (manca.length) { msgOn('#pfMsg', 'Manca ' + manca.join(', ')); return; }
   let p = draft.id && store.profiles.find(x => x.id === draft.id);
   const nuovo = !p;
   if (!p) { p = { id: uid(), info: {}, data: clone(DEF) }; store.profiles.push(p); }
   if (nuovo && !draft.personaScelta && /media/i.test(draft.info.classe || '') && draft.info.genere !== 'm') draft.persona = 'maestra';
   const classeCambiata = nuovo || (p.info.classe || '') !== (draft.info.classe || '');
+  const aperti = Object.keys(GAMES).filter(k => apertoPrimaria(k, p));   // con la classe di prima
   p.info = { ...draft.info }; p.data = normalize(p.data); p.data.settings.persona = draft.persona;
   // con una classe nuova si riparte dal livello giusto per quella classe; poi si puo' cambiare a mano
-  if (classeCambiata) { p.data.last.diff = diffConsigliata(p.info); if (gradoDi(p.info).sc === 'infanzia' && !PER_INFANZIA.includes(p.data.last.game)) p.data.last.game = 'l20'; }
+  if (classeCambiata) { p.data.last.diff = diffConsigliata(p.info); if (gradoDi(p.info).sc === 'infanzia' && !PER_INFANZIA.includes(p.data.last.game)) p.data.last.game = 'l20';
+    aperti.forEach(k => delete p.data.last.types[k]); p.data.last.livelli = {}; }
   switchTo(p.id);
   if (!persist()) { toast('Spazio pieno: prova con una foto più piccola', '', 'help'); return; }
   renderHome(); $('#profBack').hidden = false;
@@ -5654,14 +5702,14 @@ $('#pfDel').onclick = () => {
   if (!delArm) { delArm = true; $('#pfDel').textContent = 'Tocca ancora: si cancellano anche premi e risultati'; return; }
   store.profiles = store.profiles.filter(x => x.id !== draft.id); switchTo(store.profiles[0].id); renderWho(); show('who');
 };
-$('#profBack').onclick = () => { renderHome(); show('home'); };
+$('#profBack').onclick = () => { if (draft && draft.passo === 2) { passoProfilo(1); return; } renderHome(); show('home'); };
 $('#meAv').onclick = () => openProfile(prof);
 $('#switchBtn').onclick = () => { renderWho(); show('who'); };
-$('#diffBtns').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; save.last.diff = +b.dataset.d; persist(); renderCat(); SND.tick(); });
+$('#diffBtns').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; if (apertoPrimaria(save.last.game)) save.last.livelli = { ...save.last.livelli, [save.last.game]: +b.dataset.d }; else save.last.diff = +b.dataset.d; persist(); renderCat(); SND.tick(); });
 $('#typeChips').addEventListener('click', e => {
   const b = e.target.closest('[data-t]'); if (!b) return;
-  const g = save.last.game, all = GAMES[g].types.map(t => t[0]);
-  let on = (save.last.types[g] || all).slice();
+  const g = save.last.game, all = tipiDi(g).map(t => t[0]);
+  let on = (save.last.types[g] || all).filter(t => all.includes(t));
   on = on.includes(b.dataset.t) ? on.filter(t => t !== b.dataset.t) : on.concat(b.dataset.t);
   if (!on.length) { toast('Lascia almeno un esercizio', '', 'help'); return; }
   save.last.types[g] = on; persist(); renderCat();
@@ -5673,7 +5721,7 @@ $('#nextBtn').onclick = () => nextQ();
 $('#again').onclick = () => startRound();
 $('#menu').onclick = () => { renderCat(); show('cat'); };
 $$('.back').forEach(b => b.onclick = () => { renderHome(); show('home'); });
-$('#mPlay').onclick = () => { SND.tick(); show('scelta'); if (save.settings.voice) say(allaMedia(prof) ? 'Con cosa vuoi giocare? Italiano, aritmetica o geometria?' : 'Con cosa vuoi giocare? Con le lettere o con i numeri?'); };
+$('#mPlay').onclick = () => { SND.tick(); show('scelta'); if (save.settings.voice) say(allaMedia(prof) ? 'Con cosa vuoi giocare? Italiano, aritmetica o geometria?' : annoAlto(prof) ? 'Con cosa vuoi giocare? Con le lettere, i numeri, la geometria o le scienze?' : 'Con cosa vuoi giocare? Con le lettere o con i numeri?'); };
 $('#mVoice').onclick = () => { SND.tick(); renderHome(); show('voce'); };
 $('#grVoce').onclick = () => { SND.tick(); renderHome(); show('voce'); };
 $('#mPrizes').onclick = () => { SND.tick(); renderHome(); renderAlbum(); show('album'); };
